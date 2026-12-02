@@ -3,6 +3,8 @@ import { Building2, Check, CreditCard, LockKeyhole, MapPin, Smartphone, Truck } 
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
+import { isSupabaseConfigured, supabase } from "../../utils/supabase";
+import { openCulqiCheckout } from "../../utils/culqi";
 
 const initialForm = {
   name: "",
@@ -29,6 +31,7 @@ export default function Checkout() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [orderReference, setOrderReference] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
     ? [...provinces.byRegionId(selectedDepartment.id)].sort((a, b) => a.name.localeCompare(b.name, "es"))
@@ -50,36 +53,87 @@ export default function Checkout() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const order = await createOrder({
-      customer: {
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-      },
-      delivery: form.delivery,
-      payment: form.payment,
-      shipping: {
-        department: form.department,
-        city: form.city,
-        district: form.district,
-        address: form.address,
-      },
-      items: cart.map((product) => ({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        quantity: product.quantity,
-      })),
-      total: cartTotal,
-    });
-    setOrderReference(order.id);
-    setSubmitted(true);
-    clearCart();
-    showToast({
-      title: "Solicitud preparada",
-      message: "Tu solicitud ya fue enviada a la administración.",
-      type: "success",
-    });
+    setIsSubmitting(true);
+
+    try {
+      const orderId = `SS-${Date.now().toString().slice(-6)}`;
+      let paymentStatus = "pending";
+      let paymentReference = null;
+
+      if (form.payment === "card" || form.payment === "yape") {
+        if (!isSupabaseConfigured || !supabase) {
+          throw new Error("Configura Supabase antes de habilitar pagos online.");
+        }
+
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          throw new Error("Inicia sesión antes de pagar online para proteger tu pedido.");
+        }
+
+        const sourceId = await openCulqiCheckout({
+          amount: Math.round(cartTotal * 100),
+          email: form.email,
+          description: `Pedido ${orderId} en SexShop`,
+        });
+        const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
+          body: {
+            sourceId,
+            amount: Math.round(cartTotal * 100),
+            email: form.email,
+            description: `Pedido ${orderId} en SexShop`,
+            orderId,
+          },
+        });
+
+        if (error) throw error;
+        paymentStatus = "paid";
+        paymentReference = data?.charge?.id || null;
+      }
+
+      const order = await createOrder({
+        id: orderId,
+        customer: {
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+        },
+        delivery: form.delivery,
+        payment: form.payment,
+        shipping: {
+          department: form.department,
+          city: form.city,
+          district: form.district,
+          address: form.address,
+        },
+        items: cart.map((product) => ({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          quantity: product.quantity,
+        })),
+        total: cartTotal,
+        payment_status: paymentStatus,
+        payment_reference: paymentReference,
+      });
+      setOrderReference(order.id);
+      setSubmitted(true);
+      clearCart();
+      showToast({
+        title: paymentStatus === "paid" ? "Pago confirmado" : "Solicitud preparada",
+        message: paymentStatus === "paid"
+          ? "Tu pago fue procesado correctamente."
+          : "Tu solicitud ya fue enviada a la administración.",
+        type: "success",
+      });
+    } catch (error) {
+      showToast({
+        title: "No se pudo completar el pedido",
+        message: error.message || "Revisa los datos e inténtalo nuevamente.",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!cart.length) {
@@ -200,11 +254,21 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
-            <p className="checkout-payment-note"><Building2 size={15} /> El pago se habilitará al confirmar tu solicitud.</p>
+            <p className="checkout-payment-note">
+              <Building2 size={15} />
+              {form.payment === "plin"
+                ? "La solicitud quedará pendiente de confirmación."
+                : "El pago seguro se procesará mediante Culqi."}
+            </p>
           </section>
 
-          <button className="checkout-primary-button checkout-submit" type="submit">
-            Confirmar solicitud de pedido <Check size={18} />
+          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting
+              ? "Procesando..."
+              : form.payment === "plin"
+                ? "Confirmar solicitud de pedido"
+                : "Pagar con Culqi"}
+            {!isSubmitting && <Check size={18} />}
           </button>
         </form>
 

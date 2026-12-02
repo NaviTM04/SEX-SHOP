@@ -16,6 +16,10 @@ export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
+export function isAdminUser(user) {
+  return user?.app_metadata?.role === "admin";
+}
+
 // Categorías oficiales soportadas en la tienda
 export const CATALOG_CATEGORIES = [
   { id: "para-ella", label: "Para Ella", route: "/para-ella" },

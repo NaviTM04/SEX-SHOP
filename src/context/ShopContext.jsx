@@ -137,8 +137,10 @@ export function ShopProvider({ children }) {
           localStorage.setItem("sexshop-custom-products", JSON.stringify(updated));
           return data;
         }
+        if (error) throw error;
       } catch (err) {
         console.error("Error guardando en Supabase:", err);
+        throw err;
       }
     }
 
@@ -164,8 +166,10 @@ export function ShopProvider({ children }) {
           setCustomProducts(prev => prev.map(p => p.id === id ? data : p));
           return data;
         }
+        if (error) throw error;
       } catch (err) {
         console.error("Error actualizando en Supabase:", err);
+        throw err;
       }
     }
 
@@ -181,9 +185,11 @@ export function ShopProvider({ children }) {
   const deleteCustomProduct = async (id) => {
     if (isSupabaseConfigured && supabase && typeof id === "number") {
       try {
-        await supabase.from("products").delete().eq("id", id);
+        const { error } = await supabase.from("products").delete().eq("id", id);
+        if (error) throw error;
       } catch (err) {
         console.error("Error eliminando en Supabase:", err);
+        throw err;
       }
     }
 
@@ -428,7 +434,7 @@ export function ShopProvider({ children }) {
   const createOrder = async (orderData) => {
     const order = {
       ...orderData,
-      id: `SS-${Date.now().toString().slice(-6)}`,
+      id: orderData.id || `SS-${Date.now().toString().slice(-6)}`,
       createdAt: new Date().toISOString(),
       status: "pending",
     };
@@ -444,8 +450,11 @@ export function ShopProvider({ children }) {
             items: order.items,
             total: order.total,
             delivery: order.delivery,
-            payment: order.payment,
-            status: order.status,
+      payment: order.payment,
+      status: order.status,
+      user_id: order.user_id,
+      payment_status: order.payment_status || "pending",
+      payment_reference: order.payment_reference || null,
           }])
           .select()
           .single();

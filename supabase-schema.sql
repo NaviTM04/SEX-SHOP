@@ -28,40 +28,10 @@ CREATE INDEX IF NOT EXISTS idx_products_created_at ON public.products(created_at
 -- Habilitar Row Level Security (RLS)
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
--- 2. Políticas de Seguridad (Cualquiera puede ver productos, cualquiera con anon key o admin puede gestionar)
-CREATE POLICY "Lectura pública de productos" 
-  ON public.products 
-  FOR SELECT 
-  USING (is_active = true OR true);
-
-CREATE POLICY "Inserción de productos" 
-  ON public.products 
-  FOR INSERT 
-  WITH CHECK (true);
-
-CREATE POLICY "Actualización de productos" 
-  ON public.products 
-  FOR UPDATE 
-  USING (true);
-
-CREATE POLICY "Eliminación de productos" 
-  ON public.products 
-  FOR DELETE 
-  USING (true);
-
 -- 3. Crear Storage Bucket para imágenes de productos (público)
 INSERT INTO storage.buckets (id, name, public) 
 VALUES ('product-images', 'product-images', true)
 ON CONFLICT (id) DO NOTHING;
-
--- Políticas de Storage para lectura y subida pública de imágenes
-CREATE POLICY "Imágenes públicas de productos"
-  ON storage.objects FOR SELECT
-  USING (bucket_id = 'product-images');
-
-CREATE POLICY "Subida de imágenes de productos"
-  ON storage.objects FOR INSERT
-  WITH CHECK (bucket_id = 'product-images');
 
 -- 4. Solicitudes de pedido recibidas desde el checkout
 CREATE TABLE IF NOT EXISTS public.orders (
@@ -81,17 +51,85 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON public.orders(status);
 
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Recepción pública de solicitudes"
-  ON public.orders
-  FOR INSERT
-  WITH CHECK (true);
+-- ============================================================================
+-- 5. Endurecimiento de seguridad para producción
+-- ============================================================================
+-- Asigna el rol desde Supabase Dashboard > Authentication > Users > User
+-- Metadata > app_metadata: { "role": "admin" }.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
+$$;
 
-CREATE POLICY "Lectura de solicitudes para administración"
-  ON public.orders
-  FOR SELECT
-  USING (true);
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id),
+  ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending',
+  ADD COLUMN IF NOT EXISTS payment_reference TEXT;
 
-CREATE POLICY "Actualización de estado de solicitudes"
-  ON public.orders
-  FOR UPDATE
-  USING (true);
+ALTER TABLE public.orders
+  ALTER COLUMN user_id SET DEFAULT auth.uid();
+
+-- Reemplazar políticas abiertas por políticas de mínimo privilegio.
+DROP POLICY IF EXISTS "Lectura pública de productos" ON public.products;
+DROP POLICY IF EXISTS "Inserción de productos" ON public.products;
+DROP POLICY IF EXISTS "Actualización de productos" ON public.products;
+DROP POLICY IF EXISTS "Eliminación de productos" ON public.products;
+
+CREATE POLICY "Lectura pública de productos activos"
+  ON public.products FOR SELECT
+  USING (is_active = true OR public.is_admin());
+
+CREATE POLICY "Solo admin puede insertar productos"
+  ON public.products FOR INSERT
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "Solo admin puede actualizar productos"
+  ON public.products FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "Solo admin puede eliminar productos"
+  ON public.products FOR DELETE
+  USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Recepción pública de solicitudes" ON public.orders;
+DROP POLICY IF EXISTS "Lectura de solicitudes para administración" ON public.orders;
+DROP POLICY IF EXISTS "Actualización de estado de solicitudes" ON public.orders;
+
+CREATE POLICY "Clientes pueden crear solicitudes pendientes"
+  ON public.orders FOR INSERT
+  WITH CHECK (status = 'pending' AND total >= 0);
+
+CREATE POLICY "Solo admin puede leer solicitudes"
+  ON public.orders FOR SELECT
+  USING (public.is_admin());
+
+CREATE POLICY "Solo admin puede actualizar solicitudes"
+  ON public.orders FOR UPDATE
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Imágenes públicas de productos" ON storage.objects;
+DROP POLICY IF EXISTS "Subida de imágenes de productos" ON storage.objects;
+
+CREATE POLICY "Lectura pública de imágenes de productos"
+  ON storage.objects FOR SELECT
+  USING (bucket_id = 'product-images');
+
+CREATE POLICY "Solo admin puede subir imágenes"
+  ON storage.objects FOR INSERT
+  WITH CHECK (bucket_id = 'product-images' AND public.is_admin());
+
+CREATE POLICY "Solo admin puede actualizar imágenes"
+  ON storage.objects FOR UPDATE
+  USING (bucket_id = 'product-images' AND public.is_admin())
+  WITH CHECK (bucket_id = 'product-images' AND public.is_admin());
+
+CREATE POLICY "Solo admin puede eliminar imágenes"
+  ON storage.objects FOR DELETE
+  USING (bucket_id = 'product-images' AND public.is_admin());

@@ -17,7 +17,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CATALOG_CATEGORIES, isSupabaseConfigured } from "../../utils/supabase";
+import { CATALOG_CATEGORIES, isSupabaseConfigured, supabase } from "../../utils/supabase";
 import ProductFormModal from "./ProductFormModal";
 import AdminLogin from "./AdminLogin";
 import { useShop } from "../../context/ShopContext";
@@ -26,7 +26,7 @@ export default function AdminDashboard() {
   const { showToast, customProducts, addCustomProduct, updateCustomProduct, deleteCustomProduct, refreshProducts, isProductsLoading, orders, updateOrderStatus, refreshOrders, isOrdersLoading } = useShop();
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return sessionStorage.getItem("sexshop_admin_auth") === "true";
+    return false;
   });
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,6 +36,7 @@ export default function AdminDashboard() {
 
   const handleLogout = () => {
     sessionStorage.removeItem("sexshop_admin_auth");
+    supabase?.auth.signOut();
     setIsAuthenticated(false);
     showToast({
       title: "Sesión cerrada",

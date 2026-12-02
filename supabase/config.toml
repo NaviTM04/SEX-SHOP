@@ -1,0 +1,2 @@
+[functions.create-culqi-charge]
+verify_jwt = true
