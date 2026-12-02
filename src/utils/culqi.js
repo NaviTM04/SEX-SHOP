@@ -1,6 +1,18 @@
 const CULQI_SCRIPT_URL = "https://checkout.culqi.com/js/v4";
+const publicKey = import.meta.env.VITE_CULQI_PUBLIC_KEY;
 
 let culqiScriptPromise;
+
+export const isPaymentSimulation =
+  import.meta.env.VITE_PAYMENT_MODE === "simulation" || !publicKey;
+
+export function createSimulatedPayment({ amount }) {
+  return {
+    status: "simulated",
+    reference: `SIM-${Date.now().toString(36).toUpperCase()}`,
+    amount,
+  };
+}
 
 function loadCulqiScript() {
   if (window.Culqi) return Promise.resolve(window.Culqi);
@@ -19,7 +31,6 @@ function loadCulqiScript() {
 }
 
 export async function openCulqiCheckout({ amount, email, description }) {
-  const publicKey = import.meta.env.VITE_CULQI_PUBLIC_KEY;
   if (!publicKey) {
     throw new Error("Falta configurar VITE_CULQI_PUBLIC_KEY en el archivo .env.");
   }

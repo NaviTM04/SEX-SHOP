@@ -4,7 +4,11 @@ import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
-import { openCulqiCheckout } from "../../utils/culqi";
+import {
+  createSimulatedPayment,
+  isPaymentSimulation,
+  openCulqiCheckout,
+} from "../../utils/culqi";
 
 const initialForm = {
   name: "",
@@ -31,6 +35,7 @@ export default function Checkout() {
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
   const [orderReference, setOrderReference] = useState("");
+  const [completedPaymentStatus, setCompletedPaymentStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
@@ -61,33 +66,41 @@ export default function Checkout() {
       let paymentReference = null;
 
       if (form.payment === "card" || form.payment === "yape") {
-        if (!isSupabaseConfigured || !supabase) {
-          throw new Error("Configura Supabase antes de habilitar pagos online.");
-        }
+        if (isPaymentSimulation) {
+          const simulatedPayment = createSimulatedPayment({
+            amount: Math.round(cartTotal * 100),
+          });
+          paymentStatus = simulatedPayment.status;
+          paymentReference = simulatedPayment.reference;
+        } else {
+          if (!isSupabaseConfigured || !supabase) {
+            throw new Error("Configura Supabase antes de habilitar pagos online.");
+          }
 
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) {
-          throw new Error("Inicia sesión antes de pagar online para proteger tu pedido.");
-        }
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (!sessionData.session) {
+            throw new Error("Inicia sesión antes de pagar online para proteger tu pedido.");
+          }
 
-        const sourceId = await openCulqiCheckout({
-          amount: Math.round(cartTotal * 100),
-          email: form.email,
-          description: `Pedido ${orderId} en SexShop`,
-        });
-        const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
-          body: {
-            sourceId,
+          const sourceId = await openCulqiCheckout({
             amount: Math.round(cartTotal * 100),
             email: form.email,
             description: `Pedido ${orderId} en SexShop`,
-            orderId,
-          },
-        });
+          });
+          const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
+            body: {
+              sourceId,
+              amount: Math.round(cartTotal * 100),
+              email: form.email,
+              description: `Pedido ${orderId} en SexShop`,
+              orderId,
+            },
+          });
 
-        if (error) throw error;
-        paymentStatus = "paid";
-        paymentReference = data?.charge?.id || null;
+          if (error) throw error;
+          paymentStatus = "paid";
+          paymentReference = data?.charge?.id || null;
+        }
       }
 
       const order = await createOrder({
@@ -116,13 +129,20 @@ export default function Checkout() {
         payment_reference: paymentReference,
       });
       setOrderReference(order.id);
+      setCompletedPaymentStatus(paymentStatus);
       setSubmitted(true);
       clearCart();
       showToast({
-        title: paymentStatus === "paid" ? "Pago confirmado" : "Solicitud preparada",
+        title: paymentStatus === "paid"
+          ? "Pago confirmado"
+          : paymentStatus === "simulated"
+            ? "Simulación completada"
+            : "Solicitud preparada",
         message: paymentStatus === "paid"
           ? "Tu pago fue procesado correctamente."
-          : "Tu solicitud ya fue enviada a la administración.",
+          : paymentStatus === "simulated"
+            ? "El pedido se guardó en modo simulación. No se realizó ningún cobro."
+            : "Tu solicitud ya fue enviada a la administración.",
         type: "success",
       });
     } catch (error) {
@@ -153,11 +173,12 @@ export default function Checkout() {
       <main className="checkout-page checkout-success">
         <div className="checkout-success-icon"><Check size={38} /></div>
         <span className="checkout-eyebrow">TODO LISTO</span>
-        <h1>Solicitud preparada</h1>
-        <p>
-          Hemos preparado tu pedido. El siguiente paso será completar el pago
-          mediante el método seleccionado.
-        </p>
+           <h1>Pedido preparado</h1>
+           <p>
+           {completedPaymentStatus === "simulated"
+             ? "La simulación se completó correctamente. No se realizó ningún cobro."
+             : "Hemos preparado tu pedido. El siguiente paso será completar el pago mediante el método seleccionado."}
+           </p>
         <div className="checkout-success-reference">
           <span>Referencia de pedido</span>
            <strong>{orderReference}</strong>
@@ -254,6 +275,8 @@ export default function Checkout() {
               <Building2 size={15} />
               {form.payment === "plin"
                 ? "La solicitud quedará pendiente de confirmación."
+                : isPaymentSimulation
+                  ? "Modo simulación: no se realizará ningún cobro real."
                 : "El pago seguro se procesará mediante Culqi."}
             </p>
           </section>
