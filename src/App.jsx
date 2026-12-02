@@ -34,7 +34,6 @@ const AboutStore = lazy(() => import("./Pages/about/AboutStore"));
 const PrivacySecurity = lazy(() => import("./Pages/legal/PrivacySecurity"));
 const PaymentMethods = lazy(() => import("./Pages/legal/PaymentMethods"));
 const DiscreetShipping = lazy(() => import("./Pages/legal/DiscreetShipping"));
-const StorePickup = lazy(() => import("./Pages/help/StorePickup"));
 const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 
 import "./App.css";
@@ -74,7 +73,6 @@ function App() {
           <Route path="/privacidad-y-seguridad" element={<PrivacySecurity />} />
           <Route path="/metodos-de-pago" element={<PaymentMethods />} />
           <Route path="/envios-discretos" element={<DiscreetShipping />} />
-          <Route path="/recojo-en-tienda" element={<StorePickup />} />
 
           {/* Panel Administrador */}
           <Route path="/admin" element={<AdminDashboard />} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, Check, CreditCard, LockKeyhole, MapPin, Smartphone, Truck } from "lucide-react";
+import { Building2, Check, CreditCard, LockKeyhole, Smartphone, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
@@ -232,10 +232,6 @@ export default function Checkout() {
               <label className={`checkout-choice ${form.delivery === "delivery" ? "is-selected" : ""}`}>
                 <input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} />
                 <Truck size={19} /><span><strong>Envío discreto</strong><small>Calcularemos el costo según tu ubicación.</small></span>
-              </label>
-              <label className={`checkout-choice ${form.delivery === "pickup" ? "is-selected" : ""}`}>
-                <input type="radio" name="delivery" value="pickup" checked={form.delivery === "pickup"} onChange={updateField} />
-                <MapPin size={19} /><span><strong>Recojo en tienda</strong><small>Coordina la fecha después de confirmar.</small></span>
               </label>
             </div>
           </section>

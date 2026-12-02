@@ -57,9 +57,8 @@ function Footer() {
                 CONTACTO
               </a>
               <span>SERVICIO AL CLIENTE</span>
-              <Link to="/mi-cuenta">MI CUENTA</Link>
-              <Link to="/recojo-en-tienda">RECOJO EN TIENDA</Link>
-              <span>TÉRMINOS Y CONDICIONES</span>
+               <Link to="/mi-cuenta">MI CUENTA</Link>
+               <span>TÉRMINOS Y CONDICIONES</span>
             </nav>
 
             <div className="footer-claims-card" aria-label="Libro de Reclamaciones">
