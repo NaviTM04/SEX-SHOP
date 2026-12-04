@@ -34,6 +34,14 @@ export const CATALOG_CATEGORIES = [
 
 // Helper para subir imagen al Storage Bucket 'product-images'
 export async function uploadProductImage(file) {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file?.type)) {
+    throw new Error("El formato de imagen no está permitido.");
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("La imagen no puede superar los 5 MB.");
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     // Si no está configurado Supabase, generamos un blob preview en memoria
     return URL.createObjectURL(file);

@@ -4,7 +4,8 @@ const publicKey = import.meta.env.VITE_CULQI_PUBLIC_KEY;
 let culqiScriptPromise;
 
 export const isPaymentSimulation =
-  import.meta.env.VITE_PAYMENT_MODE === "simulation" || !publicKey;
+  import.meta.env.DEV &&
+  (import.meta.env.VITE_PAYMENT_MODE === "simulation" || !publicKey);
 
 export function createSimulatedPayment({ amount }) {
   return {

@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
   delivery TEXT NOT NULL,
   payment TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
+  idempotency_key TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -69,7 +70,8 @@ $$;
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending',
-  ADD COLUMN IF NOT EXISTS payment_reference TEXT;
+  ADD COLUMN IF NOT EXISTS payment_reference TEXT,
+  ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
 
 ALTER TABLE public.orders
   ALTER COLUMN user_id SET DEFAULT auth.uid();
@@ -98,12 +100,12 @@ CREATE POLICY "Solo admin puede eliminar productos"
   USING (public.is_admin());
 
 DROP POLICY IF EXISTS "Recepción pública de solicitudes" ON public.orders;
+DROP POLICY IF EXISTS "Clientes pueden crear solicitudes pendientes" ON public.orders;
 DROP POLICY IF EXISTS "Lectura de solicitudes para administración" ON public.orders;
 DROP POLICY IF EXISTS "Actualización de estado de solicitudes" ON public.orders;
 
-CREATE POLICY "Clientes pueden crear solicitudes pendientes"
-  ON public.orders FOR INSERT
-  WITH CHECK (status = 'pending' AND total >= 0);
+-- Los pedidos se crean exclusivamente desde la Edge Function con service_role.
+-- No se permite INSERT directo desde el navegador/anon key.
 
 CREATE POLICY "Solo admin puede leer solicitudes"
   ON public.orders FOR SELECT
@@ -113,6 +115,46 @@ CREATE POLICY "Solo admin puede actualizar solicitudes"
   ON public.orders FOR UPDATE
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'orders_total_nonnegative'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders
+      ADD CONSTRAINT orders_total_nonnegative CHECK (total >= 0);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'orders_status_valid'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders
+      ADD CONSTRAINT orders_status_valid
+      CHECK (status IN ('pending', 'contacted', 'completed', 'cancelled'));
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'orders_payment_status_valid'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders
+      ADD CONSTRAINT orders_payment_status_valid
+      CHECK (payment_status IN ('pending', 'processing', 'paid', 'failed', 'refunded', 'simulated'));
+  END IF;
+END $$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_payment_reference
+  ON public.orders(payment_reference)
+  WHERE payment_reference IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency_key
+  ON public.orders(idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 DROP POLICY IF EXISTS "Imágenes públicas de productos" ON storage.objects;
 DROP POLICY IF EXISTS "Subida de imágenes de productos" ON storage.objects;

@@ -62,8 +62,14 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
   if (!isOpen) return null;
 
   const handleFileSelect = (file) => {
-    if (!file || !file.type.startsWith("image/")) {
-      alert("Por favor selecciona un archivo de imagen válido (JPG, PNG, WEBP).");
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxFileSize = 5 * 1024 * 1024;
+    if (!file || !allowedTypes.includes(file.type)) {
+      alert("Solo se permiten imágenes JPG, PNG o WEBP.");
+      return;
+    }
+    if (file.size > maxFileSize) {
+      alert("La imagen no puede superar los 5 MB.");
       return;
     }
     setImageFile(file);
@@ -98,6 +104,17 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
     if (!formData.price || Number(formData.price) <= 0) {
       alert("Por favor ingresa un precio válido mayor a 0.");
       return;
+    }
+    if (formData.image && !imageFile) {
+      try {
+        const imageUrl = new URL(formData.image);
+        if (imageUrl.protocol !== "https:") {
+          throw new Error("invalid protocol");
+        }
+      } catch {
+        alert("La URL de imagen no es válida.");
+        return;
+      }
     }
 
     try {

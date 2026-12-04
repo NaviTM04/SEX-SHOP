@@ -151,6 +151,15 @@ function MiCuenta() {
       return;
     }
 
+    if (isRegistering && password.length < 12) {
+      showToast({
+        title: "Contraseña demasiado corta",
+        message: "Usa al menos 12 caracteres para proteger tu cuenta.",
+        type: "error",
+      });
+      return;
+    }
+
     try {
       setIsEmailLoading(true);
 
@@ -247,10 +256,10 @@ function MiCuenta() {
   const handleUpdatePassword = async (event) => {
     event.preventDefault();
 
-    if (recoveryPassword.length < 6) {
+    if (recoveryPassword.length < 12) {
       showToast({
         title: "Contraseña demasiado corta",
-        message: "Usa al menos 6 caracteres.",
+        message: "Usa al menos 12 caracteres.",
         type: "error",
       });
       return;

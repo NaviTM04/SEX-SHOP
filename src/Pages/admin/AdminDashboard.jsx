@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { 
   Plus, 
   Search, 
@@ -96,6 +96,12 @@ export default function AdminDashboard() {
   }, [customProducts, searchTerm, selectedCategory]);
 
   const pendingOrders = orders.filter((order) => order.status === "pending").length;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      refreshOrders();
+    }
+  }, [isAuthenticated, refreshOrders]);
 
   const orderStatusLabels = {
     pending: "Pendiente",

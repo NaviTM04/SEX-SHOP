@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Building2, Check, CreditCard, LockKeyhole, Smartphone, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
@@ -37,6 +37,7 @@ export default function Checkout() {
   const [orderReference, setOrderReference] = useState("");
   const [completedPaymentStatus, setCompletedPaymentStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const checkoutAttemptRef = useRef(null);
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
     ? [...provinces.byRegionId(selectedDepartment.id)].sort((a, b) => a.name.localeCompare(b.name, "es"))
@@ -61,50 +62,44 @@ export default function Checkout() {
     setIsSubmitting(true);
 
     try {
+      const idempotencyKey = checkoutAttemptRef.current || crypto.randomUUID();
+      checkoutAttemptRef.current = idempotencyKey;
       const orderId = `SS-${Date.now().toString().slice(-6)}`;
       let paymentStatus = "pending";
       let paymentReference = null;
+      let savedOrder;
 
       if (form.payment === "card" || form.payment === "yape") {
         if (isPaymentSimulation) {
           const simulatedPayment = createSimulatedPayment({
             amount: Math.round(cartTotal * 100),
           });
-          paymentStatus = simulatedPayment.status;
+          paymentStatus = "pending";
           paymentReference = simulatedPayment.reference;
-        } else {
-          if (!isSupabaseConfigured || !supabase) {
-            throw new Error("Configura Supabase antes de habilitar pagos online.");
-          }
-
-          const { data: sessionData } = await supabase.auth.getSession();
-          if (!sessionData.session) {
-            throw new Error("Inicia sesión antes de pagar online para proteger tu pedido.");
-          }
-
-          const sourceId = await openCulqiCheckout({
-            amount: Math.round(cartTotal * 100),
-            email: form.email,
-            description: `Pedido ${orderId} en SexShop`,
-          });
-          const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
-            body: {
-              sourceId,
-              amount: Math.round(cartTotal * 100),
-              email: form.email,
-              description: `Pedido ${orderId} en SexShop`,
-              orderId,
-            },
-          });
-
-          if (error) throw error;
-          paymentStatus = "paid";
-          paymentReference = data?.charge?.id || null;
+        } else if (!isSupabaseConfigured || !supabase) {
+          throw new Error("Configura Supabase antes de habilitar pagos online.");
         }
       }
 
-      const order = await createOrder({
+      if (!isPaymentSimulation) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          throw new Error("Inicia sesión antes de confirmar tu pedido.");
+        }
+      }
+
+      let sourceId = null;
+      if (!isPaymentSimulation && (form.payment === "card" || form.payment === "yape")) {
+        sourceId = await openCulqiCheckout({
+          amount: Math.round(cartTotal * 100),
+          email: form.email,
+          description: `Pedido ${orderId} en SexShop`,
+        });
+      }
+
+      const orderPayload = {
         id: orderId,
+        idempotency_key: idempotencyKey,
         customer: {
           name: form.name,
           email: form.email,
@@ -127,21 +122,40 @@ export default function Checkout() {
         total: cartTotal,
         payment_status: paymentStatus,
         payment_reference: paymentReference,
-      });
-      setOrderReference(order.id);
-      setCompletedPaymentStatus(paymentStatus);
+        localOnly: isPaymentSimulation,
+      };
+
+      if (isPaymentSimulation) {
+        savedOrder = await createOrder(orderPayload);
+      } else {
+        const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
+          body: {
+            sourceId,
+            order: orderPayload,
+          },
+        });
+        if (error) throw error;
+        savedOrder = data?.order;
+        paymentStatus = savedOrder?.payment_status || "pending";
+        paymentReference = savedOrder?.payment_reference || null;
+      }
+
+      if (!savedOrder?.id) throw new Error("No se pudo registrar el pedido.");
+      setOrderReference(savedOrder.id);
+      setCompletedPaymentStatus(isPaymentSimulation ? "simulated" : paymentStatus);
       setSubmitted(true);
+      checkoutAttemptRef.current = null;
       clearCart();
       showToast({
-        title: paymentStatus === "paid"
-          ? "Pago confirmado"
-          : paymentStatus === "simulated"
-            ? "Simulación completada"
+        title: isPaymentSimulation
+          ? "Simulación completada"
+          : paymentStatus === "paid"
+            ? "Pago confirmado"
             : "Solicitud preparada",
-        message: paymentStatus === "paid"
-          ? "Tu pago fue procesado correctamente."
-          : paymentStatus === "simulated"
-            ? "El pedido se guardó en modo simulación. No se realizó ningún cobro."
+        message: isPaymentSimulation
+          ? "El pedido se guardó en modo simulación. No se realizó ningún cobro."
+          : paymentStatus === "paid"
+            ? "Tu pago fue procesado correctamente."
             : "Tu solicitud ya fue enviada a la administración.",
         type: "success",
       });
@@ -177,7 +191,9 @@ export default function Checkout() {
            <p>
            {completedPaymentStatus === "simulated"
              ? "La simulación se completó correctamente. No se realizó ningún cobro."
-             : "Hemos preparado tu pedido. El siguiente paso será completar el pago mediante el método seleccionado."}
+            : completedPaymentStatus === "paid"
+              ? "Tu pago fue confirmado correctamente."
+              : "Hemos preparado tu pedido. El siguiente paso será completar el pago mediante el método seleccionado."}
            </p>
         <div className="checkout-success-reference">
           <span>Referencia de pedido</span>

@@ -6,7 +6,7 @@ import {
   useState,
   useCallback
 } from "react";
-import { supabase, isSupabaseConfigured } from "../utils/supabase";
+import { isAdminUser, supabase, isSupabaseConfigured } from "../utils/supabase";
 
 const ShopContext = createContext(null);
 
@@ -27,6 +27,7 @@ export function ShopProvider({ children }) {
     }
   });
   const [orders, setOrders] = useState(() => {
+    if (isSupabaseConfigured) return [];
     try {
       return JSON.parse(localStorage.getItem("sexshop-orders")) || [];
     } catch {
@@ -84,6 +85,9 @@ export function ShopProvider({ children }) {
   const fetchOrdersFromSupabase = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!isAdminUser(sessionData.session?.user)) return;
+
       setIsOrdersLoading(true);
       const { data, error } = await supabase
         .from("orders")
@@ -321,10 +325,14 @@ export function ShopProvider({ children }) {
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem("sexshop-orders", JSON.stringify(orders));
+    if (!isSupabaseConfigured) {
+      localStorage.setItem("sexshop-orders", JSON.stringify(orders));
+    }
   }, [orders]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return undefined;
+
     const handleOrdersStorage = (event) => {
       if (event.key !== "sexshop-orders") return;
       try {
@@ -439,7 +447,7 @@ export function ShopProvider({ children }) {
       status: "pending",
     };
 
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase && !orderData.localOnly) {
       try {
         const { data, error } = await supabase
           .from("orders")
@@ -464,9 +472,10 @@ export function ShopProvider({ children }) {
           setOrders((current) => [savedOrder, ...current]);
           return savedOrder;
         }
-        if (error) console.warn("Supabase create order warning:", error.message);
+        if (error) throw error;
       } catch (err) {
         console.warn("Error guardando solicitud:", err);
+        throw err;
       }
     }
 
