@@ -1,2 +1,5 @@
 [functions.create-culqi-charge]
 verify_jwt = true
+
+[functions.culqi-webhook]
+verify_jwt = false
