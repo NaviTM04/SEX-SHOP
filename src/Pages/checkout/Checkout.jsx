@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Building2, Check, CreditCard, LockKeyhole, Smartphone, Truck } from "lucide-react";
+import { Building2, Check, CreditCard, LockKeyhole, Smartphone, Truck, ArrowLeft, ArrowRight, MapPin, ShieldCheck, ShoppingBag, Package, Headphones } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
@@ -10,6 +10,8 @@ import {
   openCulqiCheckout,
 } from "../../utils/culqi";
 
+import "./Checkout.css";
+
 const initialForm = {
   name: "",
   email: "",
@@ -19,13 +21,13 @@ const initialForm = {
   district: "",
   address: "",
   delivery: "delivery",
-  payment: "yape",
+  payment: "card",
 };
 
 const paymentMethods = [
+  { id: "card", label: "Tarjeta de crédito o débito", description: "", icon: CreditCard },
   { id: "yape", label: "Yape", description: "Pago móvil", icon: Smartphone },
   { id: "plin", label: "Plin", description: "Pago móvil", icon: Smartphone },
-  { id: "card", label: "Tarjeta", description: "Débito o crédito", icon: CreditCard },
 ];
 
 const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -33,6 +35,12 @@ const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "e
 export default function Checkout() {
   const { cart, cartCount, cartTotal, showToast, createOrder, clearCart } = useShop();
   const [form, setForm] = useState(initialForm);
+  const [editingAddress, setEditingAddress] = useState(true);
+  const addressFieldsRef = useRef(null);
+  const saveAddress = () => {
+    const fields = [...addressFieldsRef.current.querySelectorAll("input, select")];
+    if (fields.every((field) => field.reportValidity())) setEditingAddress(false);
+  };
   const [submitted, setSubmitted] = useState(false);
   const [orderReference, setOrderReference] = useState("");
   const [completedPaymentStatus, setCompletedPaymentStatus] = useState("");
@@ -170,7 +178,7 @@ export default function Checkout() {
     }
   };
 
-  if (!cart.length) {
+  if (!cart.length && !submitted) {
     return (
       <main className="checkout-page checkout-empty">
         <div className="checkout-empty-icon"><CreditCard size={36} /></div>
@@ -205,23 +213,16 @@ export default function Checkout() {
   }
 
   return (
-    <main className="checkout-page">
-      <div className="checkout-header">
-        <div>
-          <span className="checkout-eyebrow">COMPRA SEGURA Y DISCRETA</span>
-          <h1>Finaliza tu compra</h1>
-          <p>Completa tus datos y elige cómo quieres recibir y pagar tu pedido.</p>
-        </div>
-        <LockKeyhole className="checkout-header-icon" aria-hidden="true" />
-      </div>
-
+    <main className="checkout-page checkout-reference">
+      <div className="checkout-header"><div><h1>Finaliza tu compra</h1><p>Completa tus datos y elige tu método de pago</p></div></div>
       <div className="checkout-layout">
         <form className="checkout-form" onSubmit={handleSubmit}>
+          <ol className="checkout-steps" aria-label="Progreso de compra">
+            {["Envío", "Pago", "Confirmación"].map((step, index) => <li key={step} className={index === (editingAddress ? 0 : 1) ? "is-current" : ""} aria-current={index === (editingAddress ? 0 : 1) ? "step" : undefined}><span>{index + 1}</span><strong>{step}</strong></li>)}
+          </ol>
           <section className="checkout-card">
-            <div className="checkout-section-heading">
-              <span>01</span>
-              <div><h2>Ubicación de entrega</h2><p>Primero selecciona dónde recibirás tu pedido.</p></div>
-            </div>
+            <div className="checkout-section-heading"><Truck size={32} /><h2>Datos de envío</h2>{!editingAddress && <button type="button" className="checkout-edit" onClick={() => setEditingAddress(true)}>Cambiar dirección</button>}</div>
+            {editingAddress ? <div className="checkout-address-editor" ref={addressFieldsRef}>
             <div className="checkout-fields checkout-fields--two">
               <label>
                 Departamento
@@ -246,84 +247,47 @@ export default function Checkout() {
               </label>
               <label className="checkout-field--wide">Dirección<input name="address" value={form.address} onChange={updateField} required autoComplete="street-address" /></label>
             </div>
-          </section>
-
-          <section className="checkout-card">
-            <div className="checkout-section-heading">
-              <span>02</span>
-              <div><h2>Datos de contacto</h2><p>Los usaremos para confirmar tu pedido.</p></div>
-            </div>
+              <h3>Datos de contacto</h3>
             <div className="checkout-fields checkout-fields--two">
               <label>Nombre completo<input name="name" value={form.name} onChange={updateField} required autoComplete="name" /></label>
               <label>Teléfono<input name="phone" value={form.phone} onChange={updateField} required inputMode="tel" autoComplete="tel" /></label>
               <label className="checkout-field--wide">Correo electrónico<input name="email" type="email" value={form.email} onChange={updateField} required autoComplete="email" /></label>
             </div>
+              <button type="button" className="checkout-save" onClick={saveAddress}>Guardar datos <Check size={16} /></button>
+            </div> : <div className="checkout-address-preview"><MapPin size={28} /><div><strong>{form.address}</strong><span>{form.district}, {form.city}, {form.department}</span><small>{form.name} · {form.phone}</small></div></div>}
+            <h3 className="checkout-delivery-title">Método de envío</h3>
+            <div className="checkout-delivery-options"><label className="checkout-choice is-selected"><input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} /><Truck size={23} /><span><strong>Envío estándar</strong><small>Entrega discreta a todo el Perú</small></span><b>Por calcular</b></label></div>
           </section>
-
-          <section className="checkout-card">
-            <div className="checkout-section-heading">
-              <span>03</span>
-              <div><h2>Entrega discreta</h2><p>Protegemos tu privacidad en cada envío.</p></div>
-            </div>
-            <div className="checkout-delivery-options">
-              <label className={`checkout-choice ${form.delivery === "delivery" ? "is-selected" : ""}`}>
-                <input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} />
-                <Truck size={19} /><span><strong>Envío discreto</strong><small>Calcularemos el costo según tu ubicación.</small></span>
-              </label>
-            </div>
-          </section>
-
-          <section className="checkout-card">
-            <div className="checkout-section-heading">
-              <span>04</span>
-              <div><h2>Forma de pago</h2><p>Selecciona tu método preferido.</p></div>
-            </div>
+          <section className="checkout-card checkout-payment-card">
+            <div className="checkout-section-heading"><CreditCard size={32} /><h2>Método de pago</h2></div>
             <div className="checkout-payment-options">
-              {paymentMethods.map(({ id, label, description, icon: Icon }) => (
-                <label className={`checkout-payment ${form.payment === id ? "is-selected" : ""}`} key={id}>
+              {paymentMethods.map(({ id, label, icon: Icon }) => (
+                <label className={"checkout-payment " + (form.payment === id ? "is-selected" : "")} key={id}>
                   <input type="radio" name="payment" value={id} checked={form.payment === id} onChange={updateField} />
-                  <Icon size={19} />
-                  <span><strong>{label}</strong><small>{description}</small></span>
+                  {id === "card" ? <Icon size={28} /> : <span className={"checkout-wallet checkout-wallet--" + id}>{id === "yape" ? "yape" : "plin"}</span>}<strong>{label}</strong>
                 </label>
               ))}
             </div>
-            <p className="checkout-payment-note">
-              <Building2 size={15} />
-              {form.payment === "plin"
-                ? "La solicitud quedará pendiente de confirmación."
-                : isPaymentSimulation
-                  ? "Modo simulación: no se realizará ningún cobro real."
-                : "El pago seguro se procesará mediante Culqi."}
-            </p>
+            <p className="checkout-payment-note"><Building2 size={15} />{form.payment === "plin" ? "La solicitud quedará pendiente de confirmación." : isPaymentSimulation ? "Modo simulación: no se realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
+            <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
           </section>
-
-          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? "Procesando..."
-              : form.payment === "plin"
-                ? "Confirmar solicitud de pedido"
-                : "Pagar con Culqi"}
-            {!isSubmitting && <Check size={18} />}
-          </button>
+          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}><LockKeyhole size={25} />{isSubmitting ? "Procesando..." : "Continuar con el pago"}{!isSubmitting && <ArrowRight size={23} />}</button>
+          <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} />Volver al carrito</Link>
         </form>
-
-        <aside className="checkout-summary">
-          <span className="checkout-summary-label">TU SELECCIÓN</span>
-          <h2>Resumen de compra</h2>
-          <div className="checkout-summary-products">
-            {cart.map((product) => (
-              <div className="checkout-summary-product" key={product.id}>
-                <span>{product.quantity} × {product.name}</span>
-                <strong>S/ {(product.price * product.quantity).toFixed(2)}</strong>
-              </div>
-            ))}
-          </div>
-          <div className="checkout-summary-line"><span>{cartCount} productos</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
-          <div className="checkout-summary-line"><span>Envío</span><strong>Por calcular</strong></div>
-          <div className="checkout-summary-total"><span>Total</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
-          <p className="checkout-summary-security"><LockKeyhole size={16} /> Tus datos se tratarán de forma confidencial.</p>
+        <aside className="checkout-sidebar">
+          <section className="checkout-summary">
+            <h2><ShoppingBag size={30} />Resumen de tu compra</h2>
+            <div className="checkout-summary-products">{cart.map((product) => <div className="checkout-summary-product" key={product.id}><div className="checkout-product-image">{product.image ? <img src={product.image} alt={product.name} /> : <ShoppingBag size={32} />}</div><div className="checkout-product-copy"><span>{product.name}</span><small>Cantidad: {product.quantity}</small></div><strong>S/ {(product.price * product.quantity).toFixed(2)}</strong></div>)}</div>
+            <div className="checkout-summary-line"><span>Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small></span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
+            <div className="checkout-summary-line"><span>Envío</span><strong>Por calcular</strong></div>
+            <div className="checkout-summary-total"><span>Total</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
+            <p className="checkout-shipping-note">El costo de envío se confirmará según tu ubicación.</p>
+            <div className="checkout-security"><ShieldCheck size={35} /><div><strong>Compra segura y discreta</strong><span>Tus datos están protegidos</span></div></div>
+          </section>
+          <div className="checkout-package"><div className="checkout-package-art" aria-hidden="true"><Package size={78} strokeWidth={1.2} /><span>✦</span></div><div><h2>Empaque discreto</h2><p>Tu pedido llega en una caja sin etiquetas</p></div></div>
         </aside>
       </div>
+      <div className="checkout-trust"><span><Truck />Envíos a todo el Perú</span><span><ShieldCheck />Compra segura y discreta</span><span><Headphones />Atención personalizada</span><span className="checkout-payment-brands"><b>VISA</b><i aria-label="Mastercard">●●</i><b>yape</b></span></div>
     </main>
   );
 }
