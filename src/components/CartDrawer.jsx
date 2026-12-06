@@ -38,6 +38,56 @@ function DrawerThumb({ item }) {
   );
 }
 
+function EmptyCartIllustration() {
+  return (
+    <svg
+      className="cd-empty-illustration"
+      viewBox="0 0 260 260"
+      role="img"
+      aria-label="Bolsa de compra con un corazón y una prenda"
+    >
+      <circle cx="130" cy="130" r="112" fill="#fff3f5" />
+      <path
+        d="M96 91V70a34 34 0 0 1 68 0v21"
+        fill="none"
+        stroke="#b5122f"
+        strokeLinecap="round"
+        strokeWidth="8"
+      />
+      <path
+        d="M77 91h106l12 105a15 15 0 0 1-15 17H80a15 15 0 0 1-15-17L77 91Z"
+        fill="#fff"
+        stroke="#b5122f"
+        strokeLinejoin="round"
+        strokeWidth="8"
+      />
+      <path
+        d="M130 157s-22-13-22-29a13 13 0 0 1 22-9 13 13 0 0 1 22 9c0 16-22 29-22 29Z"
+        fill="none"
+        stroke="#b5122f"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="6"
+      />
+      <path
+        d="m157 163 18-15 25 18-12 14-14-7-7 24-19-1-5-19-16 8-12-15 20-15 12 8Z"
+        fill="#b5122f"
+        stroke="#94102a"
+        strokeLinejoin="round"
+        strokeWidth="3"
+      />
+      <path
+        d="m151 164 11 6 11-6m-20 13 10 6 11-6m-18 12 8 5 9-5"
+        fill="none"
+        stroke="#ffdce3"
+        strokeLinecap="round"
+        strokeWidth="2.5"
+      />
+      <path d="M46 126l4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Zm165-65 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" fill="#d2a044" />
+    </svg>
+  );
+}
+
 export default function CartDrawer() {
   // El carrito no usa cupones: el total es el subtotal del carrito.
   const { cart, cartTotal, cartCount, cartDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart } = useShop();
@@ -246,14 +296,16 @@ export default function CartDrawer() {
             </footer>
           </>
         ) : (
-          <div className="cart-drawer-empty">
-            <span>
-              <ShoppingBag size={34} />
-            </span>
+          <div className="cart-drawer-empty cd-empty">
+            <div className="cd-empty-art">
+              <EmptyCartIllustration />
+            </div>
             <h3>Tu carrito está vacío</h3>
             <p>Explora la tienda y encuentra algo especial.</p>
             <button type="button" onClick={closeCartDrawer}>
+              <ShoppingBag size={23} />
               Explorar productos
+              <ArrowRight size={23} />
             </button>
           </div>
         )}

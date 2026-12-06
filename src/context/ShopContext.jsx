@@ -352,9 +352,9 @@ export function ShopProvider({ children }) {
     if (!isAlreadyFavorite) {
       animateFavoriteArrival();
       showToast({
-        title: "Añadido a tus favoritos",
+        title: "¡Añadido a tus favoritos!",
         message: product.name,
-        type: "success",
+        type: "favorite",
       });
     } else {
       showToast({
