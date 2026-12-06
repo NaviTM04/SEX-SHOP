@@ -187,88 +187,6 @@
   font-weight: 700;
 }
 
-.cd-coupon-card {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #fdf1f2;
-}
-
-.cd-coupon-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cd-coupon-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.cd-coupon-icon {
-  color: #b8001c;
-  flex-shrink: 0;
-}
-
-.cd-coupon-left strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: #1c1819;
-}
-
-.cd-coupon-left span {
-  font-size: 11px;
-  color: #6b6366;
-}
-
-.cd-coupon-toggle {
-  padding: 7px 16px;
-  border-radius: 99px;
-  border: 1px solid #dfb4ba;
-  background: #fff;
-  color: #b8001c;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cd-coupon-form {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.cd-coupon-form input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 12px;
-  border-radius: 99px;
-  border: 1px solid #dfd8da;
-  background: #fff;
-  font-size: 12px;
-}
-
-.cd-coupon-form button {
-  padding: 8px 14px;
-  border-radius: 99px;
-  border: 0;
-  background: #b8001c;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cd-coupon-msg {
-  margin: 8px 0 0;
-  font-size: 11px;
-  color: #8f1025;
-  font-weight: 600;
-}
-
 .cd-footer {
   padding: 16px 22px 18px;
   border-top: 1px solid #f0eaec;
@@ -287,10 +205,6 @@
 .cd-summary-row small {
   color: #6b6366;
   font-weight: 400;
-}
-
-.cd-summary-discount {
-  color: #2e7d32;
 }
 
 .cd-shipping-row span {

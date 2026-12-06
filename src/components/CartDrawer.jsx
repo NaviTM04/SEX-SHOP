@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,7 +11,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Tag,
   Trash2,
   Truck,
   X,
@@ -40,11 +39,8 @@ function DrawerThumb({ item }) {
 }
 
 export default function CartDrawer() {
+  // El carrito no usa cupones: el total es el subtotal del carrito.
   const { cart, cartTotal, cartCount, cartDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart } = useShop();
-  const [couponOpen, setCouponOpen] = useState(false);
-  const [couponCode, setCouponCode] = useState("");
-  const [couponMessage, setCouponMessage] = useState("");
-  const [discountRate, setDiscountRate] = useState(0);
 
   useEffect(() => {
     if (!cartDrawerOpen) return undefined;
@@ -56,22 +52,6 @@ export default function CartDrawer() {
       document.body.classList.remove("cart-drawer-open");
     };
   }, [cartDrawerOpen, closeCartDrawer]);
-
-  const handleApplyCoupon = (event) => {
-    event.preventDefault();
-    const code = couponCode.trim().toUpperCase();
-    if (!code) return;
-    if (code === "OSADIA10" || code === "BIENVENIDA10") {
-      setDiscountRate(0.1);
-      setCouponMessage("Cupón aplicado: 10% de descuento.");
-    } else {
-      setDiscountRate(0);
-      setCouponMessage("Código no válido. Prueba con OSADIA10.");
-    }
-  };
-
-  const discountAmount = cartTotal * discountRate;
-  const finalTotal = Math.max(0, cartTotal - discountAmount);
 
   return (
     <div
@@ -187,37 +167,6 @@ export default function CartDrawer() {
                   </article>
                 );
               })}
-
-              <div className="cd-coupon-card">
-                <div className="cd-coupon-row">
-                  <div className="cd-coupon-left">
-                    <Tag size={20} className="cd-coupon-icon" />
-                    <div>
-                      <strong>¿Tienes un cupón?</strong>
-                      <span>Aplica tu código aquí</span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="cd-coupon-toggle"
-                    onClick={() => setCouponOpen((prev) => !prev)}
-                  >
-                    Aplicar
-                  </button>
-                </div>
-                {couponOpen && (
-                  <form className="cd-coupon-form" onSubmit={handleApplyCoupon}>
-                    <input
-                      type="text"
-                      placeholder="Ingresa tu código (ej. OSADIA10)"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                    />
-                    <button type="submit">Usar</button>
-                  </form>
-                )}
-                {couponMessage && <p className="cd-coupon-msg">{couponMessage}</p>}
-              </div>
             </div>
 
             <footer className="cd-footer">
@@ -227,12 +176,6 @@ export default function CartDrawer() {
                 </span>
                 <strong>S/ {cartTotal.toFixed(2)}</strong>
               </div>
-              {discountAmount > 0 && (
-                <div className="cd-summary-row cd-summary-discount">
-                  <span>Descuento cupón</span>
-                  <strong>-S/ {discountAmount.toFixed(2)}</strong>
-                </div>
-              )}
               <div className="cd-summary-row cd-shipping-row">
                 <span>
                   Envío <Info size={13} />
@@ -242,7 +185,7 @@ export default function CartDrawer() {
 
               <div className="cd-total-row">
                 <span>Total</span>
-                <strong>S/ {finalTotal.toFixed(2)}</strong>
+                <strong>S/ {cartTotal.toFixed(2)}</strong>
               </div>
 
               <div className="cd-payments" aria-label="Métodos de pago">
