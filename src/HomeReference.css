@@ -259,6 +259,70 @@
   color: #76676c;
 }
 
+/* Pie de página: refuerza contraste, tamaño y lectura de enlaces. */
+.site-footer {
+  background: #180e13;
+  color: #fff7f9;
+}
+
+.site-footer .footer-newsletter {
+  background: #fff4f5;
+  color: #2a2024;
+}
+
+.site-footer .footer-newsletter-copy h2 {
+  color: #2a2024;
+}
+
+.site-footer .footer-newsletter-copy p {
+  color: #62565b;
+}
+
+.site-footer .footer-main {
+  color: #fff7f9;
+}
+
+.site-footer .footer-brand p,
+.site-footer .footer-member p {
+  color: #e4d6dc;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.site-footer .footer-column h2,
+.site-footer .footer-member h2 {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.site-footer .footer-column > a {
+  color: #f1e6ea;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.site-footer .footer-column > a:hover,
+.site-footer .footer-member > a:hover {
+  color: #ffb3c6;
+}
+
+.site-footer .footer-member > a {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.site-footer .footer-member-note {
+  color: #ffd3df;
+}
+
+.site-footer .footer-legal {
+  border-top-color: rgb(255 255 255 / 18%);
+  color: #d5c5cc;
+  font-size: 11px;
+}
+
 /* Carrusel de catálogos con imágenes redondas y títulos debajo. */
 .categories-carousel .category-card,
 .categories-carousel .category-card.position-0 {
