@@ -11,6 +11,9 @@ import {
   Headphones,
   Menu,
   X,
+  ShoppingCart,
+  LayoutGrid,
+  ChevronDown,
   House
 } from "lucide-react";
 
@@ -45,6 +48,7 @@ function highlightSearchMatch(value, query) {
 function Header() {
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
+  const isHome = pathname === "/";
   const isCatalogPage = [
     "/para-ella",
     "/para-el",
@@ -116,7 +120,7 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isCatalogPage ? " header--catalog-sticky" : ""}`}>
+    <header className={`header${isHome ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
       <div className="top-bar">
         <span className="free-shipping-notice">
           <Truck /> Envío gratis desde S/ 150*
@@ -152,7 +156,7 @@ function Header() {
         >
           <input
             type="text"
-            placeholder="¿Qué deseas explorar hoy?"
+            placeholder={isHome ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
             aria-label="Buscar productos"
             value={searchTerm}
             onChange={(event) => {
@@ -199,6 +203,7 @@ function Header() {
         </form>
 
         <div className="header-actions">
+          {isHome && <button className="store-search-trigger" type="button" aria-label="Ir a buscar productos" onClick={() => document.querySelector(".header--storefront .search-box input")?.focus()}><Search /></button>}
           <Link to="/mi-cuenta" aria-label="Mi cuenta">
             <UserRound />
             <span className="header-action-label">Mi cuenta</span>
@@ -213,7 +218,7 @@ function Header() {
           </button>
 
           <button className="header-cart-trigger" type="button" onClick={openCartDrawer}>
-            <ShoppingBag />
+            {isHome ? <ShoppingCart /> : <ShoppingBag />}
             <span className="header-action-label">Mi carrito</span>
             <i className="header-count" key={cartCount}>
               {cartCount}
@@ -234,6 +239,7 @@ function Header() {
       </div>
 
       <nav id="main-navigation" className={`navigation${isMenuOpen ? " is-open" : ""}`}>
+        {isHome && <Link className="store-nav-categories" to="/buscar"><Menu /><strong>Categorías</strong><ChevronDown size={15} /></Link>}
         {navigation.map((item) => (
           <NavLink
             key={item.path}
@@ -246,23 +252,21 @@ function Header() {
       </nav>
 
       <nav className="mobile-bottom-nav" aria-label="Accesos rápidos">
-        <Link to="/" aria-label="Inicio">
+        <Link to="/" aria-label="Inicio" aria-current={isHome ? "page" : undefined}>
           <House />
           <span>Inicio</span>
         </Link>
-        <Link to="/buscar" aria-label="Buscar productos">
-          <Search />
-          <span>Buscar</span>
-        </Link>
+        {isHome ? <a href="#categorias" aria-label="Categorías"><LayoutGrid /><span>Categorías</span></a> : <Link to="/buscar" aria-label="Buscar productos"><Search /><span>Buscar</span></Link>}
         <button type="button" onClick={openFavoritesDrawer} aria-label="Abrir favoritos">
           <Heart />
           <span>Favoritos</span>
         </button>
         <button type="button" onClick={openCartDrawer} aria-label="Abrir carrito">
-          <ShoppingBag />
+          {isHome ? <ShoppingCart /> : <ShoppingBag />}
           <span>Carrito</span>
           {cartCount > 0 && <i>{cartCount}</i>}
         </button>
+        {isHome && <Link to="/mi-cuenta" aria-label="Mi cuenta"><UserRound /><span>Mi cuenta</span></Link>}
       </nav>
     </header>
   );

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Header from "./components/Header";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -37,10 +37,12 @@ const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 
 import "./App.css";
 import "./HomeReference.css";
+import "./Storefront.css";
 
 function App() {
+  const isHome = useLocation().pathname === "/";
   return (
-    <>
+    <div className={isHome ? "app-shell app-shell--home" : "app-shell"}>
       <IntroSplash />
       <SmoothScroll />
       <Header />
@@ -85,7 +87,7 @@ function App() {
       <CartDrawer />
       <FavoritesDrawer />
       <LuxuryToast />
-    </>
+    </div>
   );
 }
 

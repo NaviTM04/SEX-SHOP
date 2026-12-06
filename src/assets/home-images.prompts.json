@@ -1,0 +1,17 @@
+{
+  "generator": "Built-in image_gen",
+  "assets": [
+    {
+      "path": "src/assets/home-lingerie-hero.png",
+      "prompt": "Create a wide 2.2:1 aspect ratio premium lingerie fashion ecommerce hero photograph. No text, no logo, no UI. Composition: left half dark rich crimson burgundy flowing satin with clean empty negative space for later text overlay. Right half a clearly adult woman approximately 30 years old with long brunette hair modeling an elegant red lace bra with opaque lined cups, tasteful professional fashion catalog pose, one hand touching her hair, framed from head to waist, confident relaxed expression. Fully covered breasts, no nudity, no sexual activity. Soft fashion studio lighting, crimson satin backdrop and silky drape, luxe red warm palette. A commercial fashion photograph, highly detailed garment texture. Keep face visible near upper right, subject occupies rightmost 52% only."
+    },
+    {
+      "path": "src/assets/home-product-sprite.png",
+      "prompt": "Generate a single ecommerce product photography sprite sheet asset, exact 3 columns by 2 rows equal square cells, overall 3:2 rectangle. No gaps, no lines, no text, no letters, no people, no models. All cells same very pale blush pink background #f9e6e6 with soft studio shadows. Each product centered with generous 12% empty padding. Top left: elegant red lace bra with opaque cups, front view, apparel flat lay. Top middle: elegant black floral lace bodysuit lingerie with opaque lining, front view apparel flat lay. Top right: small bright pink smooth handheld personal massager, sleek non-anatomical industrial product design. Bottom left: black satin sleep eye mask. Bottom middle: pair of silver costume handcuffs alone, catalog product still life. Bottom right: peach-colored cube gift box with lush shiny red satin bow and ribbon. High-end realistic ecommerce product photos, isolated simple compositions. Precise equal six-cell grid for later CSS background positioning."
+    },
+    {
+      "path": "src/assets/home-desktop-products.png",
+      "prompt": "A single ecommerce apparel and cosmetics product photography sprite sheet, exactly three equal square cells horizontally, overall 3:1 wide ratio. All cells seamless consistent very pale blush pink background #f9e6e6, no grid lines, no text, no people. Left cell: black floral lace women's briefs, front view, tasteful clothing flat lay. Middle cell: ruby red satin dressing gown with long sleeves and tied waist belt, front view, laid out neatly. Right cell: elegant translucent rose-pink cosmetic massage oil pump bottle, black pump, no label. Each object perfectly centered, fully in its own cell, generous 12 percent padding. Professional clean commercial product photography, soft shadows, detailed fabric texture."
+    }
+  ]
+}
