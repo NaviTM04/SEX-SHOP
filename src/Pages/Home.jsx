@@ -84,7 +84,7 @@ export default function Home() {
         <div className="store-category-grid">{categories.map((category) => <Link to={category.to} key={category.name} className={category.desktopOnly ? "store-desktop-only" : undefined}><ProductVisual cell={category.cell} /><h3>{category.name}</h3></Link>)}</div>
       </section>
       <section className="store-featured">
-        <div className="store-section-heading"><h2>Productos destacados</h2><span className="store-gold-line" /><Link className="store-all-products store-desktop-only" to="/buscar">Ver todos los productos <ArrowRight size={15} /></Link></div>
+        <div className="store-section-heading"><h2>Productos destacados</h2><span className="store-gold-line" /></div>
         <div className="store-product-grid">
           {products.map((product) => {
             const discount = product.old_price > product.price ? Math.floor((1 - product.price / product.old_price) * 100) : 0;

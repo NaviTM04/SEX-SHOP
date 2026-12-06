@@ -1,33 +1,320 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CreditCard, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CreditCard,
+  Info,
+  Landmark,
+  LockKeyhole,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Tag,
+  Trash2,
+  Truck,
+  X,
+} from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import plinLogo from "../assets/plin-logo.png";
+import categorySprite from "../assets/home-product-sprite.png";
+import desktopSprite from "../assets/home-desktop-products.png";
+import "../CartDrawerStorefront.css";
+
+function DrawerThumb({ item }) {
+  if (item.image) {
+    return <img src={item.image} alt="" loading="lazy" decoding="async" />;
+  }
+  const cell = item.cell ?? 0;
+  const isDesktop = cell >= 6;
+  const x = `${(cell % 3) * 50}%`;
+  const y = isDesktop ? "50%" : cell < 3 ? "0%" : "100%";
+  return (
+    <span
+      aria-hidden="true"
+      className={`cd-sprite ${isDesktop ? "cd-sprite--desktop" : ""}`}
+      style={{ "--cell-x": x, "--cell-y": y }}
+    />
+  );
+}
 
 export default function CartDrawer() {
   const { cart, cartTotal, cartCount, cartDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart } = useShop();
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
+  const [discountRate, setDiscountRate] = useState(0);
+
   useEffect(() => {
     if (!cartDrawerOpen) return undefined;
     const onKeyDown = (event) => event.key === "Escape" && closeCartDrawer();
     document.addEventListener("keydown", onKeyDown);
     document.body.classList.add("cart-drawer-open");
-    return () => { document.removeEventListener("keydown", onKeyDown); document.body.classList.remove("cart-drawer-open"); };
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.classList.remove("cart-drawer-open");
+    };
   }, [cartDrawerOpen, closeCartDrawer]);
 
-  return <div className={`cart-drawer-layer ${cartDrawerOpen ? "is-open" : ""}`} aria-hidden={!cartDrawerOpen}>
-    <button className="cart-drawer-backdrop" aria-label="Cerrar carrito" onClick={closeCartDrawer} tabIndex={cartDrawerOpen ? 0 : -1} />
-    <aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Tu carrito" data-lenis-prevent inert={!cartDrawerOpen}>
-      <header className="cart-drawer-header"><span><ShoppingBag /> Tu carrito <small>({cartCount})</small></span><button onClick={closeCartDrawer} aria-label="Cerrar"><X /></button></header>
-      {cart.length ? <>
-           <div className="cart-drawer-items" data-lenis-prevent>{cart.map((item) => <article className="cart-drawer-item" key={item.id}>
-           <Link className="cart-drawer-thumb" to={`/producto/${item.id}`} onClick={closeCartDrawer} aria-label={`Ver ${item.name}`}>
-             {item.image ? <img src={item.image} alt="" loading="lazy" decoding="async" /> : <ShoppingBag />}
-           </Link><div className="cart-drawer-info"><strong><Link to={`/producto/${item.id}`} onClick={closeCartDrawer}>{item.name}</Link></strong><span>S/ {item.price.toFixed(2)} c/u</span>
-            <div className="cart-drawer-qty"><button aria-label="Reducir cantidad" onClick={() => item.quantity > 1 ? updateQuantity(item.id, item.quantity - 1) : removeFromCart(item.id)}><Minus size={14}/></button><span>{item.quantity}</span><button aria-label="Aumentar cantidad" onClick={() => updateQuantity(item.id, item.quantity + 1)}><Plus size={14}/></button><button aria-label="Eliminar producto" onClick={() => removeFromCart(item.id)}><Trash2 size={15}/></button></div>
-          </div><b>S/ {(item.price * item.quantity).toFixed(2)}</b>
-        </article>)}</div>
-       <footer className="cart-drawer-footer"><div><span>Subtotal</span><strong>S/ {cartTotal.toFixed(2)}</strong></div><small>Envío calculado al continuar con la compra.</small><div className="cart-drawer-payments" aria-label="Métodos de pago"><span>Métodos de pago</span><div><b className="cart-payment-yape"><img loading="lazy" decoding="async" src="https://www.yape.com.pe/images/components/component-25/logo.png" alt="Yape" onError={(event) => event.currentTarget.parentElement.classList.add("is-fallback")} /><span className="cart-payment-fallback">Yape</span></b><b className="cart-payment-plin"><img src={plinLogo} alt="Plin" /><span className="cart-payment-fallback">Plin</span></b><b className="cart-payment-card"><CreditCard size={14} /> Tarjeta</b></div></div><Link className="cart-drawer-primary" to="/carrito" onClick={closeCartDrawer}>Ver carrito y continuar</Link><button className="cart-drawer-continue" onClick={closeCartDrawer}>Seguir explorando</button></footer>
-      </> : <div className="cart-drawer-empty"><span><ShoppingBag size={34}/></span><h3>Tu carrito está vacío</h3><p>Explora la tienda y encuentra algo especial.</p><button onClick={closeCartDrawer}>Explorar productos</button></div>}
-    </aside>
-  </div>;
+  const handleApplyCoupon = (event) => {
+    event.preventDefault();
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return;
+    if (code === "OSADIA10" || code === "BIENVENIDA10") {
+      setDiscountRate(0.1);
+      setCouponMessage("Cupón aplicado: 10% de descuento.");
+    } else {
+      setDiscountRate(0);
+      setCouponMessage("Código no válido. Prueba con OSADIA10.");
+    }
+  };
+
+  const discountAmount = cartTotal * discountRate;
+  const finalTotal = Math.max(0, cartTotal - discountAmount);
+
+  return (
+    <div
+      className={`cart-drawer-layer ${cartDrawerOpen ? "is-open" : ""}`}
+      aria-hidden={!cartDrawerOpen}
+      style={{
+        "--cd-sprite": `url(${categorySprite})`,
+        "--cd-desktop-sprite": `url(${desktopSprite})`,
+      }}
+    >
+      <button
+        className="cart-drawer-backdrop"
+        aria-label="Cerrar carrito"
+        onClick={closeCartDrawer}
+        tabIndex={cartDrawerOpen ? 0 : -1}
+      />
+      <aside
+        className="cart-drawer cd-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tu carrito"
+        data-lenis-prevent
+        inert={!cartDrawerOpen}
+      >
+        <header className="cd-header">
+          <div className="cd-title">
+            <ShoppingBag size={22} />
+            <span>
+              Tu carrito <small>({cartCount})</small>
+            </span>
+          </div>
+          <button type="button" className="cd-close" onClick={closeCartDrawer} aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </header>
+
+        {cart.length ? (
+          <>
+            <div className="cd-items" data-lenis-prevent>
+              {cart.map((item) => {
+                const oldPrice = Number(item.old_price || item.oldPrice || 0);
+                const itemTotal = Number(item.price) * item.quantity;
+                const itemOldTotal = oldPrice > Number(item.price) ? oldPrice * item.quantity : 0;
+                const variantText = [
+                  item.selectedColor ? `Color: ${item.selectedColor}` : null,
+                  item.selectedSize ? `Talla: ${item.selectedSize}` : null,
+                ]
+                  .filter(Boolean)
+                  .join("  |  ");
+
+                return (
+                  <article className="cd-item" key={item.id}>
+                    <Link
+                      className="cd-thumb"
+                      to={`/producto/${encodeURIComponent(item.id)}`}
+                      state={{ product: item }}
+                      onClick={closeCartDrawer}
+                      aria-label={`Ver ${item.name}`}
+                    >
+                      <DrawerThumb item={item} />
+                    </Link>
+
+                    <div className="cd-info">
+                      <div className="cd-info-top">
+                        <strong>
+                          <Link
+                            to={`/producto/${encodeURIComponent(item.id)}`}
+                            state={{ product: item }}
+                            onClick={closeCartDrawer}
+                          >
+                            {item.name}
+                          </Link>
+                        </strong>
+                        <button
+                          type="button"
+                          className="cd-trash"
+                          aria-label="Eliminar producto"
+                          onClick={() => removeFromCart(item.id)}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+
+                      {variantText && <span className="cd-variant">{variantText}</span>}
+
+                      <div className="cd-price-row">
+                        <b>S/ {itemTotal.toFixed(2)}</b>
+                        {itemOldTotal > 0 && <del>S/ {itemOldTotal.toFixed(2)}</del>}
+                      </div>
+
+                      <div className="cd-qty">
+                        <button
+                          type="button"
+                          aria-label="Reducir cantidad"
+                          onClick={() =>
+                            item.quantity > 1
+                              ? updateQuantity(item.id, item.quantity - 1)
+                              : removeFromCart(item.id)
+                          }
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button
+                          type="button"
+                          aria-label="Aumentar cantidad"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+
+              <div className="cd-coupon-card">
+                <div className="cd-coupon-row">
+                  <div className="cd-coupon-left">
+                    <Tag size={20} className="cd-coupon-icon" />
+                    <div>
+                      <strong>¿Tienes un cupón?</strong>
+                      <span>Aplica tu código aquí</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="cd-coupon-toggle"
+                    onClick={() => setCouponOpen((prev) => !prev)}
+                  >
+                    Aplicar
+                  </button>
+                </div>
+                {couponOpen && (
+                  <form className="cd-coupon-form" onSubmit={handleApplyCoupon}>
+                    <input
+                      type="text"
+                      placeholder="Ingresa tu código (ej. OSADIA10)"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                    />
+                    <button type="submit">Usar</button>
+                  </form>
+                )}
+                {couponMessage && <p className="cd-coupon-msg">{couponMessage}</p>}
+              </div>
+            </div>
+
+            <footer className="cd-footer">
+              <div className="cd-summary-row">
+                <span>
+                  Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small>
+                </span>
+                <strong>S/ {cartTotal.toFixed(2)}</strong>
+              </div>
+              {discountAmount > 0 && (
+                <div className="cd-summary-row cd-summary-discount">
+                  <span>Descuento cupón</span>
+                  <strong>-S/ {discountAmount.toFixed(2)}</strong>
+                </div>
+              )}
+              <div className="cd-summary-row cd-shipping-row">
+                <span>
+                  Envío <Info size={13} />
+                </span>
+                <small>Calculado en el siguiente paso</small>
+              </div>
+
+              <div className="cd-total-row">
+                <span>Total</span>
+                <strong>S/ {finalTotal.toFixed(2)}</strong>
+              </div>
+
+              <div className="cd-payments" aria-label="Métodos de pago">
+                <span className="cd-payments-label">Métodos de pago</span>
+                <div className="cd-payments-grid">
+                  <div className="cd-pay-box">
+                    <CreditCard size={18} />
+                    <span>Tarjetas</span>
+                  </div>
+                  <div className="cd-pay-box cd-pay-yape">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src="https://www.yape.com.pe/images/components/component-25/logo.png"
+                      alt="Yape"
+                      onError={(e) => e.currentTarget.parentElement.classList.add("is-fallback")}
+                    />
+                    <span>Yape</span>
+                  </div>
+                  <div className="cd-pay-box">
+                    <img src={plinLogo} alt="Plin" />
+                    <span>Plin</span>
+                  </div>
+                  <div className="cd-pay-box">
+                    <Landmark size={18} />
+                    <span>Transferencia</span>
+                  </div>
+                </div>
+              </div>
+
+              <Link className="cd-btn-primary" to="/carrito" onClick={closeCartDrawer}>
+                <LockKeyhole size={16} />
+                Ver carrito y continuar
+                <ArrowRight size={16} />
+              </Link>
+
+              <button type="button" className="cd-btn-secondary" onClick={closeCartDrawer}>
+                <ArrowLeft size={16} />
+                Seguir comprando
+              </button>
+
+              <div className="cd-trust-bar">
+                <div>
+                  <ShieldCheck size={19} />
+                  <span>
+                    <strong>Compra 100% segura</strong>
+                    Tus datos están protegidos
+                  </span>
+                </div>
+                <div>
+                  <Truck size={19} />
+                  <span>
+                    <strong>Envíos a todo el Perú</strong>
+                    Rápido y discreto
+                  </span>
+                </div>
+              </div>
+            </footer>
+          </>
+        ) : (
+          <div className="cart-drawer-empty">
+            <span>
+              <ShoppingBag size={34} />
+            </span>
+            <h3>Tu carrito está vacío</h3>
+            <p>Explora la tienda y encuentra algo especial.</p>
+            <button type="button" onClick={closeCartDrawer}>
+              Explorar productos
+            </button>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
 }
