@@ -6,7 +6,7 @@ import { catalogProducts as ofertasProducts, fallbackProducts as ofertasFallback
 import { catalogProducts as paraElProducts, fallbackProducts as paraElFallbackProducts } from "../Pages/catalog/ParaEl";
 import { catalogProducts as paraEllaProducts, fallbackProducts as paraEllaFallbackProducts } from "../Pages/catalog/ParaElla";
 
-const catalogIndex = [
+export const catalogIndex = [
   ...paraEllaProducts,
   ...paraEllaFallbackProducts,
   ...paraElProducts,

@@ -8,6 +8,7 @@ import {
   Landmark,
   LockKeyhole,
   Minus,
+  Package,
   Plus,
   ShieldCheck,
   ShoppingBag,
@@ -93,8 +94,12 @@ export default function CartDrawer() {
             <div className="cd-items" data-lenis-prevent>
               {cart.map((item) => {
                 const oldPrice = Number(item.old_price || item.oldPrice || 0);
-                const itemTotal = Number(item.price) * item.quantity;
-                const itemOldTotal = oldPrice > Number(item.price) ? oldPrice * item.quantity : 0;
+                const price = Number(item.price) || 0;
+                const itemTotal = price * item.quantity;
+                const itemOldTotal = oldPrice > price ? oldPrice * item.quantity : 0;
+                const discount =
+                  item.discountPct ||
+                  (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
                 const variantText = [
                   item.selectedColor ? `Color: ${item.selectedColor}` : null,
                   item.selectedSize ? `Talla: ${item.selectedSize}` : null,
@@ -103,7 +108,7 @@ export default function CartDrawer() {
                   .join("  |  ");
 
                 return (
-                  <article className="cd-item" key={item.id}>
+                  <article className="cd-item" key={item.cartKey ?? item.id}>
                     <Link
                       className="cd-thumb"
                       to={`/producto/${encodeURIComponent(item.id)}`}
@@ -112,6 +117,7 @@ export default function CartDrawer() {
                       aria-label={`Ver ${item.name}`}
                     >
                       <DrawerThumb item={item} />
+                      {discount > 0 && <span className="cd-thumb-badge">-{discount}%</span>}
                     </Link>
 
                     <div className="cd-info">
@@ -129,7 +135,7 @@ export default function CartDrawer() {
                           type="button"
                           className="cd-trash"
                           aria-label="Eliminar producto"
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(item.cartKey ?? item.id)}
                         >
                           <Trash2 size={17} />
                         </button>
@@ -148,8 +154,8 @@ export default function CartDrawer() {
                           aria-label="Reducir cantidad"
                           onClick={() =>
                             item.quantity > 1
-                              ? updateQuantity(item.id, item.quantity - 1)
-                              : removeFromCart(item.id)
+                              ? updateQuantity(item.cartKey ?? item.id, item.quantity - 1)
+                              : removeFromCart(item.cartKey ?? item.id)
                           }
                         >
                           <Minus size={14} />
@@ -158,7 +164,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           aria-label="Aumentar cantidad"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.cartKey ?? item.id, item.quantity + 1)}
                         >
                           <Plus size={14} />
                         </button>
@@ -170,22 +176,23 @@ export default function CartDrawer() {
             </div>
 
             <footer className="cd-footer">
-              <div className="cd-summary-row">
-                <span>
-                  Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small>
-                </span>
-                <strong>S/ {cartTotal.toFixed(2)}</strong>
-              </div>
-              <div className="cd-summary-row cd-shipping-row">
-                <span>
-                  Envío <Info size={13} />
-                </span>
-                <small>Calculado en el siguiente paso</small>
-              </div>
+              <div className="cd-summary-card">
+                <div className="cd-summary-row">
+                  <span>
+                    Unidades <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small>
+                  </span>
+                </div>
+                <div className="cd-summary-row cd-shipping-row">
+                  <span>
+                    Envío <Info size={13} />
+                  </span>
+                  <small>{cartTotal >= 150 ? "Gratis" : "Por confirmar"}</small>
+                </div>
 
-              <div className="cd-total-row">
-                <span>Total</span>
-                <strong>S/ {cartTotal.toFixed(2)}</strong>
+                <div className="cd-total-row">
+                  <span>{cartTotal >= 150 ? "Total" : "Subtotal de productos"}</span>
+                  <strong>S/ {cartTotal.toFixed(2)}</strong>
+                </div>
               </div>
 
               <div className="cd-payments" aria-label="Métodos de pago">
@@ -240,6 +247,13 @@ export default function CartDrawer() {
                   <span>
                     <strong>Envíos a todo el Perú</strong>
                     Rápido y discreto
+                  </span>
+                </div>
+                <div>
+                  <Package size={19} />
+                  <span>
+                    <strong>Empaque discreto</strong>
+                    Sin etiquetas
                   </span>
                 </div>
               </div>

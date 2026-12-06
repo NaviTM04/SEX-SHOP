@@ -86,6 +86,7 @@ function Header() {
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
+  const isCheckout = pathname === "/checkout";
   const isProductPage = pathname.startsWith("/producto/");
   const isCatalogPage = [
     "/para-ella",
@@ -167,7 +168,7 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}`}>
+    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}`}>
       <div className="top-bar" role="region" aria-label="Información de la tienda">
         <div className="top-bar__track">
           {[0, 1].map((copy) => (
@@ -293,7 +294,7 @@ function Header() {
             </i>
           </button>
 
-          <button className="header-cart-trigger" type="button" onClick={openCartDrawer}>
+          <button className="header-cart-trigger" aria-label="Abrir carrito" type="button" onClick={openCartDrawer}>
             {isHome ? <ShoppingCart /> : <ShoppingBag />}
             <span className="header-action-label">Mi carrito</span>
             <i className="header-count" key={cartCount}>
@@ -315,6 +316,7 @@ function Header() {
       </div>
 
       <nav id="main-navigation" className={`navigation${isMenuOpen ? " is-open" : ""}`}>
+        {isHome && <Link className="store-nav-categories" to="/categorias"><LayoutGrid size={20} />Categorías</Link>}
         {navigation.map((item) => (
           <NavLink
             key={item.path}

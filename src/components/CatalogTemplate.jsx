@@ -1,3 +1,4 @@
+import { openWhatsApp } from "../utils/whatsapp";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -320,14 +321,13 @@ export default function CatalogTemplate({
               <button
                 type="button"
                 className="cat-mobile-filter-btn"
+                aria-expanded={mobileFiltersOpen}
                 onClick={() => setMobileFiltersOpen((prev) => !prev)}
               >
                 <SlidersHorizontal size={16} />
                 Filtros
               </button>
-              <p className="cat-results-count">
-                Resultados: <strong>{filteredProducts.length} productos</strong>
-              </p>
+
             </div>
 
             <label className="cat-sort">
@@ -346,6 +346,11 @@ export default function CatalogTemplate({
               </select>
               <ChevronDown size={15} />
             </label>
+          </div>
+
+          <div className="cat-results-row">
+            <p className="cat-results-count" aria-live="polite">{filteredProducts.length} {filteredProducts.length === 1 ? "producto" : "productos"}</p>
+            <button type="button" className="cat-help" onClick={openWhatsApp}>¿Necesitas ayuda?</button>
           </div>
 
           {visibleProducts.length > 0 ? (

@@ -34,16 +34,16 @@ function Carrito() {
 
   const handleDecrease = (product) => {
     if (product.quantity > 1) {
-      updateQuantity(product.id, product.quantity - 1);
+      updateQuantity(product.cartKey ?? product.id, product.quantity - 1);
     }
   };
 
   const handleIncrease = (product) => {
-    updateQuantity(product.id, product.quantity + 1);
+    updateQuantity(product.cartKey ?? product.id, product.quantity + 1);
   };
 
   const handleRemove = (product) => {
-    removeFromCart(product.id);
+    removeFromCart(product.cartKey ?? product.id);
     showToast({
       title: "Producto removido",
       message: `${product.name} fue retirado del carrito.`,
@@ -116,7 +116,7 @@ function Carrito() {
 
               <div className="cart-products-list">
                 {cart.map((product) => (
-                  <article className="cart-product" key={product.id}>
+                  <article className="cart-product" key={product.cartKey ?? product.id}>
                       <Link className="cart-product-image" to={`/producto/${product.id}`} aria-label={`Ver ${product.name}`}>
                         {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" /> : <ShoppingBag size={38} />}
                       </Link>
@@ -128,6 +128,7 @@ function Carrito() {
 
                       <h3><Link to={`/producto/${product.id}`}>{product.name}</Link></h3>
 
+                      {product.selectedSize && <p className="cart-product-category">Talla: {product.selectedSize}</p>}
                       <div className="cart-product-prices">
                         <strong>
                           S/ {product.price.toFixed(2)}
@@ -215,7 +216,7 @@ function Carrito() {
               <div className="cart-summary-divider" />
 
               <div className="cart-total-row">
-                <span>Total de productos</span>
+                <span>{cartTotal >= 150 ? "Total" : "Subtotal de productos"}</span>
                 <strong>S/ {cartTotal.toFixed(2)}</strong>
               </div>
 

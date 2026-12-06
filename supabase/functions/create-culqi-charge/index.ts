@@ -162,9 +162,10 @@ serve(async (request) => {
     }
 
     const uniqueItemIds = [...new Set(itemIds)];
-    if (uniqueItemIds.length !== itemIds.length) {
-      return jsonResponse({ error: "No se permiten productos repetidos en el pedido." }, 400, origin);
-    }
+    const quantityById = new Map<number, number>();
+    itemIds.forEach((id, index) => {
+      quantityById.set(id, (quantityById.get(id) || 0) + quantities[index]);
+    });
 
     const { data: products, error: productsError } = await adminClient
       .from("products")
@@ -182,7 +183,7 @@ serve(async (request) => {
       const quantity = quantities[index];
       const priceCents = Math.round(Number(product?.price || 0) * 100);
 
-      if (!product || !product.is_active || product.stock < quantity || priceCents <= 0) {
+      if (!product || !product.is_active || product.stock < (quantityById.get(itemIds[index]) || 0) || priceCents <= 0) {
         return jsonResponse({ error: "Uno de los productos ya no está disponible." }, 409, origin);
       }
 
@@ -192,6 +193,8 @@ serve(async (request) => {
         name: product.name,
         price: priceCents / 100,
         quantity,
+        selectedSize: cleanText(inputItems[index]?.selectedSize, 32),
+        selectedColor: cleanText(inputItems[index]?.selectedColor, 40),
       });
     }
 

@@ -1,3 +1,4 @@
+import { catalogIndex } from "../data/catalogProducts";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
@@ -27,19 +28,11 @@ const benefits = [
   { Icon: LockKeyhole, line1: "Empaques", line2: "discretos" },
   { Icon: Headphones, line1: "Atención", line2: "personalizada" },
 ];
-const previewProducts = [
-  { id: "preview-lenceria-1", name: "Conjunto Encaje Rojo", price: 89.90, old_price: 119.90, cell: 0, category: "lenceria", preview: true },
-  { id: "preview-juguetes-1", name: "Masajeador personal", price: 129.90, cell: 2, preview: true, desktopOnly: true, to: "/juguetes", tag: "Nuevo" },
-  { id: "preview-lenceria-3", name: "Encaje Negro", price: 39.90, old_price: 49.90, cell: 6, preview: true, desktopOnly: true },
-  { id: "preview-lenceria-4", name: "Bata de Satén Roja", price: 89.90, old_price: 119.90, cell: 7, preview: true, desktopOnly: true },
-  { id: "preview-lenceria-2", name: "Body Sensual Negro", price: 74.90, old_price: 93.90, cell: 1, category: "lenceria", preview: true },
-];
-const promoPreviewProducts = [
-  { id: "promo-lenceria-1", name: "Conjunto Encaje Rojo", price: 89.90, old_price: 129.90, cell: 0, to: "/lenceria", preview: true, discountPct: 30 },
-  { id: "promo-lenceria-2", name: "Body Sensual", price: 74.90, old_price: 99.90, cell: 1, to: "/lenceria", preview: true, discountPct: 25 },
-  { id: "promo-juguetes-1", name: "Vibrador Premium", price: 199.90, old_price: 249.90, cell: 2, to: "/juguetes", preview: true, discountPct: 20 },
-  { id: "promo-bdsm-1", name: "Antifaz Erótico", price: 49.90, old_price: 59.90, cell: 3, to: "/bdsm", preview: true, discountPct: 15 },
-];
+const featuredIds = ["lenceria-ref-1", "lenceria-ref-2", "juguetes-ref-2", "bdsm-ref-3", "para-ella-ref-4"];
+const promoIds = ["ofertas-ref-1", "ofertas-ref-2", "ofertas-ref-3", "ofertas-ref-4"];
+const findCatalogProducts = (ids) => ids.map((id) => catalogIndex.find((product) => product.id === id)).filter(Boolean);
+const isDiscounted = (product) => Number(product.old_price) > Number(product.price);
+
 const trustBannerItems = [
   { Icon: Truck, label: "Envíos seguros a todo el Perú", to: "/envios-discretos" },
   { Icon: ShieldCheck, label: "Compra 100% segura y discreta", to: "/privacidad-y-seguridad" },
@@ -54,9 +47,9 @@ export default function Home() {
   const { customProducts, addToCart, toggleFavorite, isFavorite } = useShop();
   const [activeSlide, setActiveSlide] = useState(0);
   const slide = slides[activeSlide];
-  const products = customProducts.length ? customProducts.slice(0, 5) : previewProducts;
-  const discountedProducts = customProducts.filter((item) => Number(item.old_price) > Number(item.price));
-  const promoProducts = discountedProducts.length >= 4 ? discountedProducts.slice(0, 4) : promoPreviewProducts;
+  const inventory = customProducts.filter((product) => product.is_active !== false);
+  const products = inventory.length ? inventory.slice(0, 5) : findCatalogProducts(featuredIds);
+  const promoProducts = inventory.length ? inventory.filter(isDiscounted).slice(0, 4) : findCatalogProducts(promoIds);
   return (
     <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
       <section className="store-hero" aria-label="Colecciones destacadas">
@@ -79,36 +72,33 @@ export default function Home() {
       <section className="store-benefits" aria-label="Ventajas de comprar con nosotros">
         {benefits.map(({ Icon, line1, line2 }, index) => <div key={line1}><Icon className="store-benefit-mobile-icon" strokeWidth={1.7} />{index === 2 && <CreditCard className="store-benefit-desktop-icon" strokeWidth={1.7} />}<p className="store-benefit-mobile">{line1}<br />{line2}</p><p className="store-benefit-desktop">{[<>Envíos rápidos<br />a todo el Perú</>, <>Compra 100% segura<br />y discreta</>, <>Aceptamos múltiples<br />medios de pago</>, <>Atención personalizada<br />siempre</>][index]}</p></div>)}
       </section>
-      <section className="store-categories" id="categorias">
-        <div className="store-section-heading"><h2>Categorías</h2><Link to="/buscar">Ver todas <ArrowRight size={17} /></Link></div>
-        <div className="store-category-grid">{categories.map((category) => <Link to={category.to} key={category.name} className={category.desktopOnly ? "store-desktop-only" : undefined}><ProductVisual cell={category.cell} /><h3>{category.name}</h3></Link>)}</div>
-      </section>
+      <CategorySection />
       <section className="store-featured">
         <div className="store-section-heading"><h2>Productos destacados</h2><span className="store-gold-line" /></div>
         <div className="store-product-grid">
           {products.map((product) => {
             const discount = product.old_price > product.price ? Math.floor((1 - product.price / product.old_price) * 100) : 0;
-            const destination = product.preview ? (product.to || "/lenceria") : `/producto/${encodeURIComponent(product.id)}`;
+            const destination = `/producto/${encodeURIComponent(product.id)}`;
             return <article className={`store-product-card ${product.desktopOnly ? "store-desktop-only" : ""}`} key={product.id}>
               <div className="store-product-photo">
-                <Link to={destination} state={product.preview ? undefined : { product }} aria-label={`Ver ${product.name}`}>
-                  {product.preview ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
+                <Link to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
+                  {!product.image ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
                 </Link>
                 {discount > 0 && <span className="store-discount">-{discount}%</span>}{product.tag && !discount && <span className="store-discount store-tag-new">{product.tag}</span>}
-                <button className="store-favorite" type="button" disabled={product.preview} title={product.preview ? "Producto de referencia" : undefined} aria-label={`${isFavorite(product.id) ? "Quitar" : "Guardar"} ${product.name} ${isFavorite(product.id) ? "de" : "en"} favoritos`} aria-pressed={isFavorite(product.id)} onClick={() => toggleFavorite(product)}><Heart fill={isFavorite(product.id) ? "currentColor" : "none"} /></button>
+                <button className="store-favorite" type="button" aria-label={`${isFavorite(product.id) ? "Quitar" : "Guardar"} ${product.name} ${isFavorite(product.id) ? "de" : "en"} favoritos`} aria-pressed={isFavorite(product.id)} onClick={() => toggleFavorite(product)}><Heart fill={isFavorite(product.id) ? "currentColor" : "none"} /></button>
               </div>
               <div className="store-product-body">
-                <h3><Link to={destination} state={product.preview ? undefined : { product }}>{product.name}</Link></h3>
+                <h3><Link to={destination} state={{ product }}>{product.name}</Link></h3>
                 <div className="store-rating">{product.rating ? <><Star size={15} fill="currentColor" /><strong>{Number(product.rating).toFixed(1)}</strong>{product.reviews > 0 && <span>({product.reviews} reseñas)</span>}</> : <span>{product.preview ? "Colección de inspiración" : "Nuestra selección"}</span>}</div>
                 <div className="store-price"><strong>S/ {Number(product.price).toFixed(2)}</strong>{product.old_price > product.price && <del>S/ {Number(product.old_price).toFixed(2)}</del>}</div>
-                {product.preview ? <Link className="store-add" to={destination}><ShoppingCart size={18} />Ver colección</Link> : <button className="store-add" type="button" onClick={() => addToCart(product)}><ShoppingCart size={18} />Agregar al carrito</button>}
+                {(product.preview || product.sizes?.length) ? <Link className="store-add" to={destination}>Ver producto <ArrowRight size={16} /></Link> : <button className="store-add" type="button" onClick={() => addToCart(product)}><ShoppingCart size={18} />Agregar al carrito</button>}
               </div>
             </article>;
           })}
         </div>
-        {!customProducts.length && <p className="store-preview-note">Imágenes y precios de referencia. Consulta la disponibilidad en el catálogo.</p>}
+        {!inventory.length && <p className="store-preview-note">Imágenes y precios de referencia. Consulta la disponibilidad en el catálogo.</p>}
       </section>
-      <section className="store-promos" aria-labelledby="store-promos-title">
+      {promoProducts.length > 0 && <section className="store-promos" aria-labelledby="store-promos-title">
         <div className="store-promos-intro">
           <p className="store-promos-eyebrow">PROMOCIONES <span aria-hidden="true" /></p>
           <h2 id="store-promos-title">Aprovecha nuestras <span>mejores ofertas</span></h2>
@@ -118,19 +108,17 @@ export default function Home() {
         <div className="store-promos-grid">
           {promoProducts.map((product) => {
             const discount = product.discountPct || (product.old_price > product.price ? Math.round((1 - product.price / product.old_price) * 100) : 0);
-            const destination = product.preview ? (product.to || "/ofertas") : `/producto/${encodeURIComponent(product.id)}`;
+            const destination = `/producto/${encodeURIComponent(product.id)}`;
             return (
               <article className="store-promo-card" key={product.id}>
                 <div className="store-promo-photo">
-                  <Link to={destination} state={product.preview ? undefined : { product }} aria-label={`Ver ${product.name}`}>
-                    {product.preview ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
+                  <Link to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
+                    {!product.image ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
                   </Link>
                   {discount > 0 && <span className="store-promo-badge">-{discount}%</span>}
                   <button
                     className="store-favorite"
                     type="button"
-                    disabled={product.preview}
-                    title={product.preview ? "Producto de referencia" : undefined}
                     aria-label={`${isFavorite(product.id) ? "Quitar" : "Guardar"} ${product.name} ${isFavorite(product.id) ? "de" : "en"} favoritos`}
                     aria-pressed={isFavorite(product.id)}
                     onClick={() => toggleFavorite(product)}
@@ -139,7 +127,7 @@ export default function Home() {
                   </button>
                 </div>
                 <div className="store-promo-body">
-                  <h3><Link to={destination} state={product.preview ? undefined : { product }}>{product.name}</Link></h3>
+                  <h3><Link to={destination} state={{ product }}>{product.name}</Link></h3>
                   <div className="store-promo-price">
                     <strong>S/ {Number(product.price).toFixed(2)}</strong>
                     {product.old_price > product.price && <del>S/ {Number(product.old_price).toFixed(2)}</del>}
@@ -149,7 +137,7 @@ export default function Home() {
             );
           })}
         </div>
-      </section>
+      </section>}
       <section className="store-trust-banner" aria-labelledby="store-trust-banner-title">
         <div className="store-trust-inner">
           <div className="store-trust-copy">
@@ -177,4 +165,30 @@ export default function Home() {
       </section>
     </div>
   );
+}
+
+function CategorySection({ expanded = false }) {
+  return (
+    <section className={expanded ? "store-categories store-categories--all" : "store-categories"} id="categorias">
+      <div className="store-section-heading">
+        {expanded ? <h1>Todas las categorías</h1> : <>
+          <h2>Categorías</h2>
+          <Link to="/categorias">Ver todas <ArrowRight size={17} /></Link>
+        </>}
+      </div>
+      <div className="store-category-grid">
+        {categories.map((category) => (
+          <Link to={category.to} key={category.name} className={!expanded && category.desktopOnly ? "store-desktop-only" : undefined}>
+            <ProductVisual cell={category.cell} />
+            <h3>{category.name}</h3>
+          </Link>
+        ))}
+        {!expanded && <Link className="store-all-categories store-desktop-only" to="/categorias">Ver todas las categorías <ArrowRight size={15} /></Link>}
+      </div>
+    </section>
+  );
+}
+
+export function CategoriesPage() {
+  return <div className="store-home store-category-directory" style={{ "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}><CategorySection expanded /></div>;
 }

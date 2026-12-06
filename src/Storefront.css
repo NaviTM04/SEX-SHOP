@@ -318,3 +318,23 @@
   .store-newsletter form { width: 100%; }
   .store-newsletter-swirl { display: none; }
 }
+.store-faq-link { display: inline-block; margin-top: 12px; }
+.store-category-directory { --store-red: #cf001e; padding-top: 28px; }
+.store-category-directory .store-categories .store-section-heading { display: flex; }
+.store-category-directory h1 { color: #111; font-size: clamp(25px, 4vw, 38px); }
+@media (min-width: 1001px) {
+  .store-home { --store-content-edge: max(36px, calc((100vw - 1430px) / 2)); }
+  .store-hero-copy--desktop { padding-left: var(--store-content-edge); }
+  .store-slide-controls { left: var(--store-content-edge); }
+  .store-categories, .store-featured { max-width: none; padding-inline: var(--store-content-edge); }
+  .store-categories:not(.store-categories--all) .store-category-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(125px, 1.5fr); }
+  .store-category-grid .store-all-categories { white-space: normal; text-align: center; }
+  .header--storefront .navigation > .store-nav-categories { margin-right: clamp(8px, 2vw, 32px); }
+}
+@media (max-width: 1000px) {
+  .store-category-directory .store-category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+  .store-category-directory .store-category-grid h3 { font-size: 12px; }
+}
+@media (min-width: 761px) {
+  .site-footer .footer-main--no-socials { grid-template-columns: 1.2fr 1fr 1fr; }
+}

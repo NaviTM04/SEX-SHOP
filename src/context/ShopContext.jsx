@@ -378,7 +378,7 @@ export function ShopProvider({ children }) {
 
   const removeFavorite = (productId) => {
     setFavorites((current) =>
-      current.filter((item) => item.id !== productId)
+      current.filter((item) => (item.cartKey ?? item.id) !== productId)
     );
   };
 
@@ -391,18 +391,22 @@ export function ShopProvider({ children }) {
     animateCartArrival();
     setLastAddedId(product.id);
     window.setTimeout(() => setLastAddedId(null), 700);
+    const quantity = options.quantity ?? 1;
+    const cartKey = product.selectedSize || product.selectedColor
+      ? JSON.stringify([product.id, product.selectedSize || "", product.selectedColor || ""])
+      : product.id;
     setCart((current) => {
-      const exists = current.find((item) => item.id === product.id);
+      const exists = current.find((item) => (item.cartKey ?? item.id) === cartKey);
 
       if (exists) {
         return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+          (item.cartKey ?? item.id) === cartKey
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
 
-      return [...current, { ...product, quantity: 1 }];
+      return [...current, { ...product, cartKey, quantity }];
     });
 
     if (!options.silent) {
@@ -421,7 +425,7 @@ export function ShopProvider({ children }) {
 
     setCart((current) =>
       current.map((item) =>
-        item.id === productId
+        (item.cartKey ?? item.id) === productId
           ? { ...item, quantity }
           : item
       )

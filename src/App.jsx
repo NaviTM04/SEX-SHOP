@@ -33,6 +33,8 @@ const AboutStore = lazy(() => import("./Pages/about/AboutStore"));
 const PrivacySecurity = lazy(() => import("./Pages/legal/PrivacySecurity"));
 const PaymentMethods = lazy(() => import("./Pages/legal/PaymentMethods"));
 const DiscreetShipping = lazy(() => import("./Pages/legal/DiscreetShipping"));
+const CategoriesPage = lazy(() => import("./Pages/Home").then((module) => ({ default: module.CategoriesPage })));
+const HelpFaq = lazy(() => import("./Pages/legal/HelpFaq"));
 const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 
 import "./App.css";
@@ -53,6 +55,8 @@ function App() {
           <Routes>
           {/* Página principal */}
           <Route path="/" element={<Home />} />
+          <Route path="/categorias" element={<CategoriesPage />} />
+          <Route path="/preguntas-frecuentes" element={<HelpFaq />} />
 
           {/* Catálogos */}
           <Route path="/para-ella" element={<ParaElla />} />

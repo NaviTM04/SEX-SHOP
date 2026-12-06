@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Headphones,
   Heart,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import { useShop } from "../../context/ShopContext";
 import { getProductDescription, getProductFeatures, getProductFromSession } from "../../utils/productDetails";
-import { allCatalogProducts } from "../../data/catalogProducts";
+import { catalogIndex } from "../../data/catalogProducts";
 import heroImage from "../../assets/home-lingerie-hero.png";
 import categorySprite from "../../assets/home-product-sprite.png";
 import desktopSprite from "../../assets/home-desktop-products.png";
@@ -69,18 +68,13 @@ export default function ProductDetail() {
   const { productId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { addToCart, openCartDrawer, customProducts, toggleFavorite, isFavorite } = useShop();
+  const { customProducts } = useShop();
 
   const product =
     location.state?.product ||
     getProductFromSession(productId) ||
     customProducts?.find((p) => String(p.id) === String(productId)) ||
-    allCatalogProducts.find((p) => String(p.id) === String(productId));
-
-  const [activeThumb, setActiveThumb] = useState(0);
-  const [selectedSize, setSelectedSize] = useState("M");
-  const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("description");
+    catalogIndex.find((p) => String(p.id) === String(productId));
 
   if (!product) {
     return (
@@ -95,7 +89,18 @@ export default function ProductDetail() {
     );
   }
 
-  const catalogKey = product.catalogSlug || String(product.id).split("-")[0];
+  return <ProductShowcase key={productId} product={product} />;
+}
+
+function ProductShowcase({ product }) {
+  const navigate = useNavigate();
+  const { addToCart, openCartDrawer, toggleFavorite, isFavorite } = useShop();
+  const [activeThumb, setActiveThumb] = useState(0);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [sizeError, setSizeError] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState("description");
+  const catalogKey = product.catalogSlug || String(product.id).split("-ref-")[0];
   const catalog = catalogLinks[catalogKey] || { label: "Lencería", path: "/lenceria" };
   const features = getProductFeatures(product);
   const price = Number(product.price || 0);
@@ -104,20 +109,25 @@ export default function ProductDetail() {
     product.discountPct ||
     (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
   const savings = oldPrice > price ? oldPrice - price : 0;
-  const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ["S", "M", "L", "XL"];
-  const colorInfo = COLOR_MAP[product.color] || COLOR_MAP.rojo;
+  const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : [];
+  const colorInfo = COLOR_MAP[product.color?.toLowerCase()];
   const reviewsCount = product.reviews || 320;
   const sku = product.sku || `OS-${String(product.id).slice(-3).toUpperCase().padStart(3, "0")}`;
 
-  const galleryCells = product.image
-    ? [0, 1, 2, 3]
-    : [product.cell ?? 0, 6, 7, product.cell ?? 0];
+  const additionalImages = Array.isArray(product.images) ? product.images : [];
+  const imageUrls = [product.image, ...additionalImages].filter((url) => typeof url === "string" && url.trim());
+  const gallery = [...new Set(imageUrls)].map((image) => ({ ...product, image }));
+  if (!gallery.length) gallery.push(product);
+  const currentImage = gallery[activeThumb] || gallery[0];
 
   const handleAddToCart = () => {
-    const itemToAdd = { ...product, selectedSize, selectedColor: colorInfo.label };
-    for (let i = 0; i < quantity; i += 1) {
-      addToCart(itemToAdd);
+    if (sizes.length && !selectedSize) {
+      setSizeError(true);
+      document.getElementById("pd-size-first")?.focus();
+      return;
     }
+    const item = { ...product, selectedSize, selectedColor: colorInfo?.label || product.color };
+    addToCart(item, { quantity });
     openCartDrawer();
   };
 
@@ -125,8 +135,6 @@ export default function ProductDetail() {
 
   const openRelated = (item) => {
     sessionStorage.setItem(`sexshop-product-${item.id}`, JSON.stringify(item));
-    setActiveThumb(0);
-    setQuantity(1);
     navigate(`/producto/${encodeURIComponent(item.id)}`, { state: { product: item } });
   };
 
@@ -149,34 +157,23 @@ export default function ProductDetail() {
         </nav>
 
         <section className="pd-showcase">
-          <div className="pd-gallery">
-            <div className="pd-thumbs">
-              {galleryCells.map((cellVal, idx) => (
+          <div className={gallery.length === 1 ? "pd-gallery pd-gallery--single" : "pd-gallery"}>
+            {gallery.length > 1 && <div className="pd-thumbs">
+              {gallery.map((entry, idx) => (
                 <button
-                  key={`${cellVal}-${idx}`}
+                  key={entry.image}
                   type="button"
                   className={`pd-thumb ${activeThumb === idx ? "is-active" : ""}`}
                   onClick={() => setActiveThumb(idx)}
                   aria-label={`Ver imagen ${idx + 1}`}
+                  aria-pressed={activeThumb === idx}
                 >
-                  <ProductThumb product={product} cellOverride={product.image ? undefined : cellVal} />
+                  <ProductThumb product={entry} />
                 </button>
               ))}
-              <button
-                type="button"
-                className="pd-thumb-next"
-                onClick={() => setActiveThumb((prev) => (prev + 1) % galleryCells.length)}
-                aria-label="Siguiente miniatura"
-              >
-                <ChevronDown size={16} />
-              </button>
-            </div>
-
+            </div>}
             <div className="pd-main-photo">
-              <ProductThumb
-                product={product}
-                cellOverride={product.image ? undefined : galleryCells[activeThumb]}
-              />
+              <ProductThumb product={currentImage} />
               <button
                 type="button"
                 className={`pd-fav-circle ${isFavorite(product.id) ? "is-active" : ""}`}
@@ -185,20 +182,28 @@ export default function ProductDetail() {
               >
                 <Heart size={20} fill={isFavorite(product.id) ? "currentColor" : "none"} />
               </button>
-              <button
+              {gallery.length > 1 && <button
                 type="button"
                 className="pd-photo-arrow"
-                onClick={() => setActiveThumb((prev) => (prev + 1) % galleryCells.length)}
+                onClick={() => setActiveThumb((prev) => (prev + 1) % gallery.length)}
                 aria-label="Siguiente imagen"
               >
                 <ChevronRight size={20} />
-              </button>
+              </button>}
             </div>
           </div>
 
           <div className="pd-info">
             {discount > 0 && <span className="pd-badge">-{discount}%</span>}
             <h1>{product.name}</h1>
+
+            <div className="pd-price-block">
+              <div className="pd-price-row">
+                <strong>S/ {price.toFixed(2)}</strong>
+                {oldPrice > price && <del>S/ {oldPrice.toFixed(2)}</del>}
+              </div>
+              {savings > 0 && <span className="pd-savings">Ahorra S/ {savings.toFixed(2)}</span>}
+            </div>
 
             <div className="pd-meta-row">
               <div className="pd-stars">
@@ -215,38 +220,33 @@ export default function ProductDetail() {
               Sensual, elegante y cómodo. Ideal para sentirte increíble.
             </p>
 
-            <div className="pd-price-block">
-              <div className="pd-price-row">
-                <strong>S/ {price.toFixed(2)}</strong>
-                {oldPrice > price && <del>S/ {oldPrice.toFixed(2)}</del>}
-              </div>
-              {savings > 0 && <span className="pd-savings">Ahorra S/ {savings.toFixed(2)}</span>}
-            </div>
-
-            <div className="pd-option">
-              <span className="pd-option-label">Talla:</span>
-              <div className="pd-sizes">
-                {sizes.map((size) => (
+            {sizes.length > 0 && <div className="pd-option">
+              <span className="pd-option-label" id="pd-size-label">Elige tu talla</span>
+              <div className="pd-sizes" role="group" aria-labelledby="pd-size-label" aria-describedby={sizeError ? "pd-size-error" : undefined}>
+                {sizes.map((size, index) => (
                   <button
                     key={size}
                     type="button"
                     className={selectedSize === size ? "is-active" : ""}
-                    onClick={() => setSelectedSize(size)}
+                    id={index === 0 ? "pd-size-first" : undefined}
+                    aria-pressed={selectedSize === size}
+                    onClick={() => { setSelectedSize(size); setSizeError(false); }}
                   >
                     {size}
                   </button>
                 ))}
               </div>
-            </div>
+              {sizeError && <p className="pd-size-error" id="pd-size-error" role="alert">Selecciona una talla para continuar.</p>}
+            </div>}
 
-            <div className="pd-option">
+            {colorInfo && <div className="pd-option">
               <span className="pd-option-label">
                 Color: <strong>{colorInfo.label}</strong>
               </span>
               <div className="pd-color-row">
                 <span className="pd-color-swatch" style={{ backgroundColor: colorInfo.hex }} />
               </div>
-            </div>
+            </div>}
 
             <div className="pd-actions-row">
               <div className="pd-qty" aria-label="Cantidad">

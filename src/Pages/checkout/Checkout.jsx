@@ -33,7 +33,9 @@ const paymentMethods = [
 const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 export default function Checkout() {
-  const { cart, cartCount, cartTotal, showToast, createOrder, clearCart } = useShop();
+  const { cart, cartTotal, showToast, createOrder, clearCart } = useShop();
+  const freeShipping = cartTotal >= 150;
+  const shippingLabel = freeShipping ? "Gratis" : "Por confirmar";
   const [form, setForm] = useState(initialForm);
   const [editingAddress, setEditingAddress] = useState(true);
   const addressFieldsRef = useRef(null);
@@ -126,6 +128,8 @@ export default function Checkout() {
           name: product.name,
           price: product.price,
           quantity: product.quantity,
+          selectedSize: product.selectedSize,
+          selectedColor: product.selectedColor,
         })),
         total: cartTotal,
         payment_status: paymentStatus,
@@ -256,7 +260,7 @@ export default function Checkout() {
               <button type="button" className="checkout-save" onClick={saveAddress}>Guardar datos <Check size={16} /></button>
             </div> : <div className="checkout-address-preview"><MapPin size={28} /><div><strong>{form.address}</strong><span>{form.district}, {form.city}, {form.department}</span><small>{form.name} · {form.phone}</small></div></div>}
             <h3 className="checkout-delivery-title">Método de envío</h3>
-            <div className="checkout-delivery-options"><label className="checkout-choice is-selected"><input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} /><Truck size={23} /><span><strong>Envío estándar</strong><small>Entrega discreta a todo el Perú</small></span><b>Por calcular</b></label></div>
+            <div className="checkout-delivery-options"><label className="checkout-choice is-selected"><input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} /><Truck size={23} /><span><strong>Envío estándar</strong><small>Entrega discreta a todo el Perú</small></span><b>{shippingLabel}</b></label></div>
           </section>
           <section className="checkout-card checkout-payment-card">
             <div className="checkout-section-heading"><CreditCard size={32} /><h2>Método de pago</h2></div>
@@ -271,17 +275,17 @@ export default function Checkout() {
             <p className="checkout-payment-note"><Building2 size={15} />{form.payment === "plin" ? "La solicitud quedará pendiente de confirmación." : isPaymentSimulation ? "Modo simulación: no se realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
             <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
           </section>
+          {!freeShipping && <p className="checkout-before-payment">Importe de productos: <strong>S/ {cartTotal.toFixed(2)}</strong>. El envío se confirma por separado según tu ubicación.</p>}
           <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}><LockKeyhole size={25} />{isSubmitting ? "Procesando..." : "Continuar con el pago"}{!isSubmitting && <ArrowRight size={23} />}</button>
           <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} />Volver al carrito</Link>
         </form>
         <aside className="checkout-sidebar">
           <section className="checkout-summary">
             <h2><ShoppingBag size={30} />Resumen de tu compra</h2>
-            <div className="checkout-summary-products">{cart.map((product) => <div className="checkout-summary-product" key={product.id}><div className="checkout-product-image">{product.image ? <img src={product.image} alt={product.name} /> : <ShoppingBag size={32} />}</div><div className="checkout-product-copy"><span>{product.name}</span><small>Cantidad: {product.quantity}</small></div><strong>S/ {(product.price * product.quantity).toFixed(2)}</strong></div>)}</div>
-            <div className="checkout-summary-line"><span>Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small></span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
-            <div className="checkout-summary-line"><span>Envío</span><strong>Por calcular</strong></div>
-            <div className="checkout-summary-total"><span>Total</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
-            <p className="checkout-shipping-note">El costo de envío se confirmará según tu ubicación.</p>
+            <div className="checkout-summary-products">{cart.map((product) => <div className="checkout-summary-product" key={product.cartKey ?? product.id}><div className="checkout-product-image">{product.image ? <img src={product.image} alt={product.name} /> : <ShoppingBag size={32} />}</div><div className="checkout-product-copy"><span>{product.name}</span><small>Cantidad: {product.quantity}{product.selectedSize && ` · Talla ${product.selectedSize}`}</small></div><strong>S/ {(product.price * product.quantity).toFixed(2)}</strong></div>)}</div>
+            <div className="checkout-summary-line"><span>Envío</span><strong>{shippingLabel}</strong></div>
+            <div className="checkout-summary-total"><span>{freeShipping ? "Total" : "Subtotal de productos"}</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
+            <p className="checkout-shipping-note">{freeShipping ? "Envío gratis en compras desde S/ 150." : "El costo de envío se confirmará según tu ubicación."}</p>
             <div className="checkout-security"><ShieldCheck size={35} /><div><strong>Compra segura y discreta</strong><span>Tus datos están protegidos</span></div></div>
           </section>
           <div className="checkout-package"><div className="checkout-package-art" aria-hidden="true"><Package size={78} strokeWidth={1.2} /><span>✦</span></div><div><h2>Empaque discreto</h2><p>Tu pedido llega en una caja sin etiquetas</p></div></div>

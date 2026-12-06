@@ -547,3 +547,20 @@
     align-items: center;
   }
 }
+.cat-results-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.cat-help { border: 0; background: none; color: #a7072b; padding: 6px 0; font: inherit; font-size: .8rem; cursor: pointer; }
+@media (max-width: 1000px) {
+  .app-shell:has(.cat-page) .whatsapp-button { display: none; }
+  .cat-hero { min-height: 0; }
+  .cat-hero-inner { padding: 20px 16px; }
+  .cat-hero-copy h1 { font-size: clamp(23px, 6vw, 34px); }
+  .cat-hero-subtitle { max-width: 34ch; font-size: 13px; }
+  .cat-hero-cta { display: none; }
+  .cat-main { padding-top: 12px; gap: 10px; }
+  .cat-toolbar { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .cat-mobile-filter-btn, .cat-sort select { min-height: 42px; }
+}
+@media (max-width: 370px) {
+  .cat-sort { font-size: 11px; gap: 5px; }
+  .cat-sort select { font-size: 12px; }
+}

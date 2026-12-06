@@ -11,31 +11,49 @@ const collections = [
   { label: "Ofertas", to: "/ofertas" },
 ];
 
+function configuredUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+const instagram = configuredUrl(import.meta.env.VITE_INSTAGRAM_URL);
+const tiktok = configuredUrl(import.meta.env.VITE_TIKTOK_URL);
+const facebook = configuredUrl(import.meta.env.VITE_FACEBOOK_URL);
+const youtube = configuredUrl(import.meta.env.VITE_YOUTUBE_URL);
+const terms = configuredUrl(import.meta.env.VITE_TERMS_URL);
+const returns = configuredUrl(import.meta.env.VITE_RETURNS_URL);
+const hasSocials = Boolean(instagram || tiktok || facebook || youtube);
+
 function SocialIcons() {
+  if (!hasSocials) return null;
   return (
     <div className="footer-socials" aria-label="Redes sociales">
-      <a href="#instagram" aria-label="Instagram">
+      {instagram && <a href={instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="5" />
           <circle cx="12" cy="12" r="4" />
           <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
         </svg>
-      </a>
-      <a href="#tiktok" aria-label="TikTok">
+      </a>}
+      {tiktok && <a href={tiktok} aria-label="TikTok" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
           <path d="M16.5 3h-2.4v11.1a2.6 2.6 0 1 1-2.6-2.6c.3 0 .6 0 .9.1V9.1a5 5 0 1 0 4.1 4.9V8.4a6.4 6.4 0 0 0 3.7 1.2V7.2A4 4 0 0 1 16.5 3Z" />
         </svg>
-      </a>
-      <a href="#facebook" aria-label="Facebook">
+      </a>}
+      {facebook && <a href={facebook} aria-label="Facebook" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
           <path d="M14 8.5V6.8c0-.8.5-1 1-1h1.8V3h-2.5C11.7 3 11 4.7 11 6.5v2H9v2.9h2V21h3v-9.6h2.4l.4-2.9H14Z" />
         </svg>
-      </a>
-      <a href="#youtube" aria-label="YouTube">
+      </a>}
+      {youtube && <a href={youtube} aria-label="YouTube" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
           <path d="M21 8.2a2.5 2.5 0 0 0-1.8-1.8C17.6 6 12 6 12 6s-5.6 0-7.2.4A2.5 2.5 0 0 0 3 8.2 26 26 0 0 0 2.6 12a26 26 0 0 0 .4 3.8 2.5 2.5 0 0 0 1.8 1.8C6.4 18 12 18 12 18s5.6 0 7.2-.4a2.5 2.5 0 0 0 1.8-1.8c.3-1.2.4-2.5.4-3.8s-.1-2.6-.4-3.8ZM10 14.7V9.3L14.8 12 10 14.7Z" />
         </svg>
-      </a>
+      </a>}
     </div>
   );
 }
@@ -43,13 +61,12 @@ function SocialIcons() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="footer-main">
+      <div className={hasSocials ? "footer-main" : "footer-main footer-main--no-socials"}>
         <section className="footer-brand" data-reveal>
           <Link className="footer-logo" to="/">
             Osad<span>ía</span><b>♥</b>
           </Link>
           <p className="footer-tagline">TU PLACER, SIN LÍMITES</p>
-          <SocialIcons />
         </section>
 
         <nav className="footer-column" data-reveal aria-label="Categorías">
@@ -63,10 +80,12 @@ function Footer() {
 
         <section className="footer-column" data-reveal>
           <h2>Información</h2>
-          <Link to="/sobre-nosotros">Preguntas Frecuentes</Link>
+          <Link to="/preguntas-frecuentes">Preguntas Frecuentes</Link>
           <Link to="/privacidad-y-seguridad">Políticas de Privacidad</Link>
-          <Link to="/sobre-nosotros">Términos y Condiciones</Link>
-          <Link to="/envios-discretos">Cambios y Devoluciones</Link>
+          {terms && <a href={terms}>Términos y Condiciones</a>}
+          {returns && <a href={returns}>Cambios y Devoluciones</a>}
+          <Link to="/envios-discretos">Envíos discretos</Link>
+          <Link to="/metodos-de-pago">Métodos de pago</Link>
           <a
             href="#atencion-personalizada"
             onClick={(event) => {
@@ -78,13 +97,13 @@ function Footer() {
           </a>
         </section>
 
-        <section className="footer-member" data-reveal>
+        {hasSocials && <section className="footer-member" data-reveal>
           <h2>Mantente en contacto</h2>
           <p>
             Síguenos en nuestras redes y no te pierdas nuestras novedades.
           </p>
           <SocialIcons />
-        </section>
+        </section>}
       </div>
 
       <div className="footer-legal" data-reveal>
