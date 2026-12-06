@@ -69,7 +69,7 @@ export default function ProductDetail() {
   const { productId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { addToCart, openCartDrawer, customProducts, toggleFavorite, isFavorite } = useShop();
+  const { addToCart, customProducts, toggleFavorite, isFavorite } = useShop();
 
   const product =
     location.state?.product ||
@@ -118,7 +118,6 @@ export default function ProductDetail() {
     for (let i = 0; i < quantity; i += 1) {
       addToCart(itemToAdd);
     }
-    openCartDrawer();
   };
 
   const relatedItems = relatedFallback.filter((item) => item.id !== product.id).slice(0, 3);

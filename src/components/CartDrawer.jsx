@@ -8,6 +8,7 @@ import {
   Landmark,
   LockKeyhole,
   Minus,
+  Package,
   Plus,
   ShieldCheck,
   ShoppingBag,
@@ -89,8 +90,14 @@ function EmptyCartIllustration() {
 }
 
 export default function CartDrawer() {
-  // El carrito no usa cupones: el total es el subtotal del carrito.
+  // Separamos el precio de lista del ahorro para mostrar el resumen sin cupones.
   const { cart, cartTotal, cartCount, cartDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart } = useShop();
+  const cartSubtotal = cart.reduce((total, item) => {
+    const price = Number(item.price) || 0;
+    const oldPrice = Number(item.old_price || item.oldPrice) || 0;
+    return total + Math.max(price, oldPrice) * item.quantity;
+  }, 0);
+  const cartDiscount = Math.max(0, cartSubtotal - cartTotal);
 
   useEffect(() => {
     if (!cartDrawerOpen) return undefined;
@@ -162,6 +169,11 @@ export default function CartDrawer() {
                       aria-label={`Ver ${item.name}`}
                     >
                       <DrawerThumb item={item} />
+                      {itemOldTotal > itemTotal && (
+                        <span className="cd-discount-badge">
+                          -{Math.round((1 - Number(item.price) / oldPrice) * 100)}%
+                        </span>
+                      )}
                     </Link>
 
                     <div className="cd-info">
@@ -224,8 +236,14 @@ export default function CartDrawer() {
                 <span>
                   Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small>
                 </span>
-                <strong>S/ {cartTotal.toFixed(2)}</strong>
+                <strong>S/ {cartSubtotal.toFixed(2)}</strong>
               </div>
+              {cartDiscount > 0 && (
+                <div className="cd-summary-row cd-discount-row">
+                  <span>Descuento</span>
+                  <strong>- S/ {cartDiscount.toFixed(2)}</strong>
+                </div>
+              )}
               <div className="cd-summary-row cd-shipping-row">
                 <span>
                   Envío <Info size={13} />
@@ -290,6 +308,13 @@ export default function CartDrawer() {
                   <span>
                     <strong>Envíos a todo el Perú</strong>
                     Rápido y discreto
+                  </span>
+                </div>
+                <div>
+                  <Package size={19} />
+                  <span>
+                    <strong>Empaque discreto</strong>
+                    Sin etiquetas
                   </span>
                 </div>
               </div>
