@@ -13,8 +13,8 @@
 .cart-added-toast {
   display: grid;
   width: 100%;
-  min-height: 110px;
-  grid-template-columns: 58px minmax(0, 1fr) 138px 30px;
+  min-height: 88px;
+  grid-template-columns: 48px minmax(0, 1fr) max-content 36px;
   align-items: center;
   gap: 12px;
   padding: 15px;
@@ -27,28 +27,12 @@
   pointer-events: auto;
 }
 
-.favorite-added-toast {
-  display: grid;
-  width: 100%;
-  min-height: 100px;
-  grid-template-columns: 58px minmax(0, 1fr) 30px;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #ed91a4;
-  border-radius: 20px;
-  background: linear-gradient(110deg, #fffafb, #fff3f5 56%, #fffafb);
-  box-shadow: 0 12px 28px rgb(91 22 38 / 16%);
-  color: #171416;
-  font-family: var(--font-body), sans-serif;
-  pointer-events: auto;
-}
 
 .favorite-added-toast-icon {
   position: relative;
   display: grid;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border-radius: 16px;
   background: linear-gradient(145deg, #e91b45, #a90024);
@@ -64,58 +48,16 @@
   background: #b5122f;
 }
 
-.favorite-added-toast-copy {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-  padding-left: 12px;
-  border-left: 1px solid #efb8c2;
-}
 
-.favorite-added-toast-copy strong {
-  overflow: hidden;
-  color: #171416;
-  font-size: clamp(15px, 1.25vw, 18px);
-  font-weight: 800;
-  letter-spacing: -.03em;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.favorite-added-toast-copy span {
-  overflow: hidden;
-  color: #625d60;
-  font-size: 14px;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-.favorite-added-toast-close {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #a90024;
-  cursor: pointer;
-  transition: background-color 160ms ease, transform 160ms ease;
-}
 
-.favorite-added-toast-close:hover {
-  transform: scale(1.06);
-  background: #f8e5e9;
-}
 
 .cart-added-toast-icon {
   position: relative;
   display: grid;
-  width: 58px;
-  height: 58px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   border-radius: 16px;
   background: linear-gradient(145deg, #e91b45, #a90024);
@@ -124,8 +66,8 @@
 
 .cart-added-toast-icon svg:last-child {
   position: absolute;
-  top: 30px;
-  left: 23px;
+  top: 25px;
+  left: 18px;
   width: 14px;
   height: 14px;
   fill: #a90024;
@@ -142,28 +84,24 @@
 }
 
 .cart-added-toast-copy strong {
-  overflow: hidden;
   color: #171416;
   font-size: clamp(14px, 1.2vw, 16px);
   font-weight: 800;
   letter-spacing: -.03em;
   line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .cart-added-toast-copy span {
-  overflow: hidden;
   color: #625d60;
   font-size: 13px;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .cart-added-toast-view {
   display: inline-flex;
-  min-height: 50px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -274,19 +212,12 @@
 
   .cart-added-toast {
     min-height: auto;
-    grid-template-columns: 50px minmax(0, 1fr) 28px;
+    grid-template-columns: 50px minmax(0, 1fr) 44px;
     gap: 10px;
     padding: 11px;
     border-radius: 18px;
   }
 
-  .favorite-added-toast {
-    min-height: 80px;
-    grid-template-columns: 48px minmax(0, 1fr) 26px;
-    gap: 9px;
-    padding: 10px;
-    border-radius: 16px;
-  }
 
   .favorite-added-toast-icon {
     width: 48px;
@@ -296,11 +227,11 @@
 
   .favorite-added-toast-icon svg:first-child { width: 27px; height: 27px; }
   .favorite-added-toast-icon svg:last-child { right: 6px; bottom: 7px; width: 15px; height: 15px; }
-  .favorite-added-toast-copy { gap: 3px; padding-left: 9px; }
-  .favorite-added-toast-copy strong { font-size: clamp(13px, 3.7vw, 16px); white-space: normal; }
-  .favorite-added-toast-copy span { font-size: 12px; }
-  .favorite-added-toast-close { width: 26px; height: 26px; }
-  .favorite-added-toast-close svg { width: 21px; height: 21px; }
+
+
+
+
+
 
   .cart-added-toast-icon {
     width: 50px;
@@ -337,8 +268,8 @@
   }
 
   .cart-added-toast-view {
-    min-height: 42px;
-    grid-column: 2 / 4;
+    min-height: 44px;
+    grid-column: 1 / -1;
     grid-row: 2;
     gap: 7px;
     padding: 7px 10px;
@@ -355,8 +286,8 @@
     grid-column: 3;
     grid-row: 1;
     align-self: start;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
   }
 
   .cart-added-toast-close svg {
@@ -370,4 +301,8 @@
   .cart-added-toast-close {
     transition: none;
   }
+}
+
+.favorite-removed-toast {
+  background: #fff;
 }

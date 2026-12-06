@@ -1,0 +1,57 @@
+.cart-page .cart-product-art { display: block; width: 100%; height: 100%; }
+@media (max-width: 1000px) {
+  .header.header--cart-page .main-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 50px; column-gap: 10px; padding-block: 4px; }
+  .header.header--cart-page .logo { grid-column: 1; }
+  .header.header--cart-page .header-actions { grid-column: 2; }
+  .header.header--cart-page :is(.search-box,.header-menu-toggle,.navigation) { display: none; }
+  .header.header--cart-page .mobile-bottom-nav { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .app-shell:has(.cart-page) .whatsapp-button { display: none; }
+  .cart-page .cart-checkout-button { position: static; }
+  .cart-page { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 760px) {
+  .cart-page .cart-container { width: min(100%, 580px); padding-inline: 12px; }
+  .cart-page .cart-heading { min-height: 0; margin: 0 0 12px; padding: 14px 0 10px; gap: 8px; }
+  .cart-page .cart-heading > strong { white-space: nowrap; }
+  .cart-page .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 14px; }
+  .cart-page .cart-products-section, .cart-page .cart-summary { width: 100%; min-width: 0; }
+  .cart-page .cart-products-section { padding: 0; }
+  .cart-page .cart-product { grid-template-columns: clamp(68px, 24vw, 104px) minmax(0, 1fr); gap: 8px 12px; }
+  .cart-page .cart-product-image { align-self: start; grid-row: 1 / span 2; }
+  .cart-page .cart-product-info { align-self: start; }
+  .cart-page .cart-product-variant { margin: 3px 0; color: #62515b; font-size: 12px; }
+  .cart-page .cart-product-actions { grid-template-columns: auto minmax(0,1fr) 40px; gap: 6px; }
+  .cart-page .cart-product-subtotal { grid-column: 2; justify-self: end; font-size: 12px; white-space: nowrap; }
+  .cart-page .cart-remove-button { grid-column: 3; grid-row: 1; min-width: 40px; min-height: 40px; justify-content: center; }
+  .cart-page .cart-quantity { min-width: 0; width: fit-content; gap: 5px; }
+  .cart-page .cart-quantity button { min-width: 36px; min-height: 36px; }
+  .cart-page .cart-summary { margin: 0; }
+  .cart-page .cart-total-row { font-size: clamp(14px, 4vw, 19px); gap: 6px; }
+  .cart-page .cart-total-row strong { white-space: nowrap; font-size: clamp(17px, 4.7vw, 22px); }
+  .cart-page .cart-mobile-payments h4 { color: #382932; }
+  .cart-page .cart-mobile-payment-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+
+@media (max-width: 370px) {
+  .cart-page .cart-product-actions { grid-template-columns: minmax(0,1fr) 40px; }
+  .cart-page .cart-product-subtotal { grid-column: 1; justify-self: start; }
+  .cart-page .cart-remove-button { grid-column: 2; grid-row: 1 / span 2; }
+}
+.cart-page .cart-recommendations { margin-top: 22px; }
+.cart-page .cart-recommendations-heading { gap: 10px; }
+.cart-page .cart-recommendations-heading h2 { font-size: clamp(17px, 3vw, 23px); }
+.cart-page .cart-recommendations-heading a { flex-shrink: 0; font-size: 13px; }
+.cart-page .cart-recommendation-card { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+.cart-page .cart-recommendation-image { height: auto; aspect-ratio: 1.35; background: #f9e6e6; overflow: hidden; }
+.cart-recommendation-art { display: grid; place-items: center; height: 100%; }
+.cart-page .cart-recommendation-art .cart-product-art { width: auto; aspect-ratio: 1; }
+.cart-page .cart-recommendation-art img { object-fit: contain; }
+.cart-page .cart-recommendation-info h3 { font-size: 13px; min-height: 0; overflow-wrap: anywhere; }
+.cart-page .cart-recommendation-info h3 a { color: inherit; }
+.cart-page .cart-recommendation-info > strong { font-size: 16px; }
+.cart-page .cart-recommendation-favorite { border: 0; width: 42px; height: 42px; top: 5px; right: 5px; }
+.cart-page .cart-recommendation-add { min-height: 44px; border: 0; font-size: 12px; text-align: center; }
+.cart-page .cart-recommendation-add svg { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .cart-page .cart-recommendations-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+}

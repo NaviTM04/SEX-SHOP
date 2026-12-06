@@ -1,3 +1,4 @@
+import CategoriesMenu, { MobileCategoriesSheet } from "./CategoriesMenu";
 
 import { useEffect, useState } from "react";
 import {
@@ -86,6 +87,10 @@ function Header() {
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
+  const isCategoryDirectory = pathname === "/categorias";
+  const isLingerie = pathname === "/lenceria";
+  const isCartPage = pathname === "/carrito";
+  const isFavoritesPage = pathname === "/favoritos";
   const isCheckout = pathname === "/checkout";
   const isProductPage = pathname.startsWith("/producto/");
   const isCatalogPage = [
@@ -102,12 +107,14 @@ function Header() {
   const [searchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") || "";
   const [searchTerm, setSearchTerm] = useState(queryFromUrl);
+  const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   useEffect(() => {
     setSearchTerm(queryFromUrl);
     setIsMenuOpen(false);
+    setIsCategorySheetOpen(false);
   }, [queryFromUrl]);
 
   useEffect(() => {
@@ -168,7 +175,7 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}`}>
+    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
       <div className="top-bar" role="region" aria-label="Información de la tienda">
         <div className="top-bar__track">
           {[0, 1].map((copy) => (
@@ -203,7 +210,7 @@ function Header() {
         >
           <input
             type="text"
-            placeholder={isHome || isCatalogPage || isProductPage || isSearchPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
+            placeholder={isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
             aria-label="Buscar productos"
             role="combobox"
             aria-expanded={isSearchOpen && Boolean(normalizedSearchTerm)}
@@ -306,17 +313,18 @@ function Header() {
         <button
           type="button"
           className="header-menu-toggle"
-          onClick={() => setIsMenuOpen((current) => !current)}
-          aria-expanded={isMenuOpen}
-          aria-controls="main-navigation"
+          onClick={() => isHome ? setIsCategorySheetOpen(true) : setIsMenuOpen((current) => !current)}
+          aria-expanded={isHome ? isCategorySheetOpen : isMenuOpen}
+          aria-controls={isHome ? "mobile-category-sheet" : "main-navigation"}
+          aria-haspopup={isHome ? "dialog" : undefined}
           aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
         >
           {isMenuOpen ? <X /> : <Menu />}
         </button>
       </div>
 
-      <nav id="main-navigation" className={`navigation${isMenuOpen ? " is-open" : ""}`}>
-        {isHome && <Link className="store-nav-categories" to="/categorias"><LayoutGrid size={20} />Categorías</Link>}
+      <nav id="main-navigation" className={`navigation${isMenuOpen ? " is-open" : ""}${isCheckout ? "" : " navigation--mega"}`}>
+        {!isCheckout && <CategoriesMenu key={pathname} />}
         {navigation.map((item) => (
           <NavLink
             key={item.path}
@@ -328,23 +336,24 @@ function Header() {
         ))}
       </nav>
 
-      <nav className="mobile-bottom-nav" aria-label="Accesos rápidos">
+      <nav className={`mobile-bottom-nav${isLingerie ? " mobile-bottom-nav--lingerie" : ""}`} aria-label="Accesos rápidos">
         <Link to="/" aria-label="Inicio" aria-current={isHome ? "page" : undefined}>
           <House />
           <span>Inicio</span>
         </Link>
-        {isHome ? <a href="#categorias" aria-label="Categorías"><LayoutGrid /><span>Categorías</span></a> : <Link to="/buscar" aria-label="Buscar productos"><Search /><span>Buscar</span></Link>}
+        {isHome || isLingerie ? <button type="button" aria-current={isLingerie ? "true" : undefined} aria-haspopup="dialog" aria-controls="mobile-category-sheet" aria-expanded={isCategorySheetOpen} onClick={() => setIsCategorySheetOpen(true)}><LayoutGrid /><span>Categorías</span></button> : <Link to="/buscar" aria-label="Buscar productos"><Search /><span>Buscar</span></Link>}
         <button type="button" onClick={openFavoritesDrawer} aria-label="Abrir favoritos">
           <Heart />
           <span>Favoritos</span>
         </button>
-        <button type="button" onClick={openCartDrawer} aria-label="Abrir carrito">
+        <button type="button" onClick={isCartPage ? undefined : openCartDrawer} aria-label={isCartPage ? "Carrito actual" : "Abrir carrito"} aria-current={isCartPage ? "page" : undefined}>
           {isHome ? <ShoppingCart /> : <ShoppingBag />}
           <span>Carrito</span>
           {cartCount > 0 && <i>{cartCount}</i>}
         </button>
-        {isHome && <Link to="/mi-cuenta" aria-label="Mi cuenta"><UserRound /><span>Mi cuenta</span></Link>}
+        {(isHome || isLingerie) && <Link to="/mi-cuenta" aria-label="Mi cuenta"><UserRound /><span>Mi cuenta</span></Link>}
       </nav>
+      {!isCheckout && <MobileCategoriesSheet open={isCategorySheetOpen} onClose={() => setIsCategorySheetOpen(false)} />}
     </header>
   );
 }

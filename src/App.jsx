@@ -42,9 +42,11 @@ import "./HomeReference.css";
 import "./Storefront.css";
 
 function App() {
-  const isHome = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+  const isCategoryDirectory = pathname === "/categorias";
   return (
-    <div className={isHome ? "app-shell app-shell--home" : "app-shell"}>
+    <div className={isHome ? "app-shell app-shell--home" : isCategoryDirectory ? "app-shell app-shell--directory" : "app-shell"}>
       <IntroSplash />
       <SmoothScroll />
       <Header />

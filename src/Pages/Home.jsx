@@ -171,16 +171,16 @@ function CategorySection({ expanded = false }) {
   return (
     <section className={expanded ? "store-categories store-categories--all" : "store-categories"} id="categorias">
       <div className="store-section-heading">
-        {expanded ? <h1>Todas las categorías</h1> : <>
+        {expanded ? <div><h1>Todas las categorías</h1><p>Elige una colección para explorar sus productos.</p></div> : <>
           <h2>Categorías</h2>
-          <Link to="/categorias">Ver todas <ArrowRight size={17} /></Link>
+          <Link className="store-categories-mobile-link" to="/lenceria">Ver todas <ArrowRight size={17} /></Link>
         </>}
       </div>
       <div className="store-category-grid">
         {categories.map((category) => (
           <Link to={category.to} key={category.name} className={!expanded && category.desktopOnly ? "store-desktop-only" : undefined}>
             <ProductVisual cell={category.cell} />
-            <h3>{category.name}</h3>
+            <h3>{category.name}{expanded && <ArrowRight size={17} aria-hidden="true" />}</h3>
           </Link>
         ))}
         {!expanded && <Link className="store-all-categories store-desktop-only" to="/categorias">Ver todas las categorías <ArrowRight size={15} /></Link>}

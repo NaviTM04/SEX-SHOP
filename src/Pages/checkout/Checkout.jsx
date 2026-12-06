@@ -26,9 +26,9 @@ const initialForm = {
 };
 
 const paymentMethods = [
-  { id: "card", label: "Tarjeta de crédito o débito", icon: CreditCard },
-  { id: "yape", label: "Yape" },
-  { id: "plin", label: "Plin" },
+  { id: "card", label: "Tarjeta", detail: "Crédito o débito", icon: CreditCard },
+  { id: "yape", label: "Yape", detail: "Billetera digital" },
+  { id: "plin", label: "Plin", detail: "Confirmación manual" },
 ];
 
 const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -220,8 +220,8 @@ export default function Checkout() {
   return (
     <main className="checkout-page checkout-reference">
       <div className="checkout-header"><div><h1>Finaliza tu compra</h1><p>Completa tus datos y elige tu método de pago</p></div></div>
-      <div className="checkout-layout">
-        <form className="checkout-form" onSubmit={handleSubmit}>
+      <form className="checkout-layout" onSubmit={handleSubmit}>
+        <div className="checkout-form">
           <ol className="checkout-steps" aria-label="Progreso de compra">
             {["Envío", "Pago", "Confirmación"].map((step, index) => <li key={step} className={index === (editingAddress ? 0 : 1) ? "is-current" : ""} aria-current={index === (editingAddress ? 0 : 1) ? "step" : undefined}><span>{index + 1}</span><strong>{step}</strong></li>)}
           </ol>
@@ -265,31 +265,28 @@ export default function Checkout() {
           </section>
           <section className="checkout-card checkout-payment-card">
             <div className="checkout-section-heading"><CreditCard size={32} /><h2>Método de pago</h2></div>
-            <div className="checkout-payment-options">
-              {paymentMethods.map(({ id, label, icon: Icon }) => (
+            <div className="checkout-payment-options" role="group" aria-label="Método de pago">
+              {paymentMethods.map(({ id, label, detail, icon: Icon }) => (
                 <label className={"checkout-payment " + (form.payment === id ? "is-selected" : "")} key={id}>
                   <input type="radio" name="payment" value={id} checked={form.payment === id} onChange={updateField} />
                   {id === "card" ? <Icon size={32} strokeWidth={1.9} /> : (
-                    <span className={`checkout-wallet-brand checkout-wallet-brand--${id}`}>
+                    <span className={`checkout-wallet-brand checkout-wallet-brand--${id}`} aria-hidden="true">
                       <img
                         src={id === "yape" ? "https://www.yape.com.pe/images/components/component-25/logo.png" : plinLogo}
-                        alt={label}
+                        alt=""
                         onError={(event) => event.currentTarget.classList.add("is-unavailable")}
                       />
                       <b aria-hidden="true">{id === "yape" ? "yape" : "plin"}</b>
                     </span>
                   )}
-                  <strong>{label}</strong>
+                  <span className="checkout-payment-copy"><strong>{label}</strong><small>{detail}</small></span>
                 </label>
               ))}
             </div>
-            <p className="checkout-payment-note"><LockKeyhole size={19} />{form.payment === "plin" ? "Tu solicitud de pago con Plin quedará pendiente de confirmación." : isPaymentSimulation ? "El pago seguro se procesará mediante Culqi. Esta simulación no realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
+            <p className="checkout-payment-note" aria-live="polite"><LockKeyhole size={19} />{form.payment === "plin" ? "Tu solicitud de pago con Plin quedará pendiente de confirmación." : isPaymentSimulation ? "El pago seguro se procesará mediante Culqi. Esta simulación no realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
             <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
           </section>
-          {!freeShipping && <p className="checkout-before-payment">Importe de productos: <strong>S/ {cartTotal.toFixed(2)}</strong>. El envío se confirma por separado según tu ubicación.</p>}
-          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}><LockKeyhole size={25} />{isSubmitting ? "Procesando..." : "Continuar con el pago"}{!isSubmitting && <ArrowRight size={23} />}</button>
-          <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} />Volver al carrito</Link>
-        </form>
+        </div>
         <aside className="checkout-sidebar">
           <section className="checkout-summary">
             <h2><ShoppingBag size={30} />Resumen de tu compra</h2>
@@ -301,7 +298,12 @@ export default function Checkout() {
           </section>
           <div className="checkout-package"><div className="checkout-package-art" aria-hidden="true"><Package size={78} strokeWidth={1.2} /><span>✦</span></div><div><h2>Empaque discreto</h2><p>Tu pedido llega en una caja sin etiquetas</p></div></div>
         </aside>
-      </div>
+        <div className="checkout-actions">
+          {!freeShipping && <p className="checkout-before-payment">Importe de productos: <strong>S/ {cartTotal.toFixed(2)}</strong>. El envío se confirma por separado según tu ubicación.</p>}
+          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}><LockKeyhole size={25} />{isSubmitting ? "Procesando..." : "Continuar con el pago"}{!isSubmitting && <ArrowRight size={23} />}</button>
+          <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} />Volver al carrito</Link>
+        </div>
+      </form>
       <div className="checkout-trust"><span><Truck />Envíos a todo el Perú</span><span><ShieldCheck />Compra segura y discreta</span><span><Headphones />Atención personalizada</span><span className="checkout-payment-brands"><b>VISA</b><i aria-label="Mastercard">●●</i><b>yape</b></span></div>
     </main>
   );

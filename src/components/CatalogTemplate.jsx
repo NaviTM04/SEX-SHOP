@@ -1,6 +1,6 @@
 import { openWhatsApp } from "../utils/whatsapp";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ChevronDown,
@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ChevronUp,
   Heart,
+  House,
   ShoppingCart,
   SlidersHorizontal,
   Star,
@@ -64,6 +65,7 @@ export default function CatalogTemplate({
 }) {
   const { toggleFavorite, isFavorite, addToCart, customProducts } = useShop();
   const navigate = useNavigate();
+  const isLingerie = slug === "lenceria";
 
   const [selectedPrices, setSelectedPrices] = useState([]);
   const [selectedSizes, setSelectedSizes] = useState([]);
@@ -163,13 +165,18 @@ export default function CatalogTemplate({
 
   return (
     <section
-      className="cat-page"
+      className={isLingerie ? "cat-page cat-page--lingerie" : "cat-page"}
       style={{
         "--cat-hero": `url(${heroImage})`,
         "--cat-sprite": `url(${categorySprite})`,
         "--cat-desktop-sprite": `url(${desktopSprite})`,
       }}
     >
+      {isLingerie && <nav className="cat-lingerie-breadcrumb" aria-label="Ruta de navegación">
+        <Link to="/" aria-label="Inicio"><House size={18} /></Link><ChevronRight size={14} aria-hidden="true" />
+        <Link to="/categorias">Categorías</Link><ChevronRight size={14} aria-hidden="true" />
+        <span aria-current="page">Lencería</span>
+      </nav>}
       <div className="cat-hero">
         <div className="cat-hero-inner">
           <div className="cat-hero-copy">
@@ -177,9 +184,11 @@ export default function CatalogTemplate({
               {eyebrow} <span aria-hidden="true" />
             </p>
             <h1>
-              {title} <span>{accentTitle}</span>
+              {isLingerie && <span className="cat-lingerie-mobile-title">Lencería</span>}
+              <span className="cat-hero-title-text">{title} <span>{accentTitle}</span></span>
             </h1>
             <p className="cat-hero-subtitle">{subtitle}</p>
+            {isLingerie && <p className="cat-lingerie-mobile-copy">Sensualidad en cada detalle <Heart size={17} aria-hidden="true" /></p>}
             <a className="cat-hero-cta" href="#cat-products">
               Ver productos <ArrowRight size={16} />
             </a>
@@ -316,6 +325,14 @@ export default function CatalogTemplate({
         </aside>
 
         <div className="cat-content">
+          {isLingerie && <div className="cat-lingerie-types" role="group" aria-label="Tipo de lencería">
+            <button type="button" aria-pressed={!selectedTypes.length} onClick={() => { setSelectedTypes([]); setPage(1); }}>Todos</button>
+            {types.map((type) => (
+              <button type="button" key={type} aria-pressed={selectedTypes.includes(type)} onClick={() => toggleItem(setSelectedTypes, type)}>
+                {({ Conjunto: "Conjuntos", Body: "Bodys", Babydoll: "Baby Dolls" })[type] ?? type}
+              </button>
+            ))}
+          </div>}
           <div className="cat-toolbar">
             <div className="cat-toolbar-left">
               <button
@@ -339,7 +356,7 @@ export default function CatalogTemplate({
                   setPage(1);
                 }}
               >
-                <option value="popular">Más vendidos</option>
+                <option value="popular">{isLingerie ? "Destacados" : "Más vendidos"}</option>
                 <option value="low">Menor precio</option>
                 <option value="high">Mayor precio</option>
                 <option value="rating">Mejor valorados</option>
@@ -403,10 +420,10 @@ export default function CatalogTemplate({
                       <button
                         type="button"
                         className="cat-card-add"
-                        onClick={() => addToCart(product)}
+                        onClick={() => isLingerie && product.sizes?.length ? openProductDetails(product) : addToCart(product)}
                       >
                         <ShoppingCart size={16} />
-                        Agregar al carrito
+                        {isLingerie && product.sizes?.length ? "Elegir talla" : "Agregar al carrito"}
                       </button>
                     </div>
                   </article>

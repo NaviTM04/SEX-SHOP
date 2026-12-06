@@ -95,140 +95,65 @@
   .checkout-reference .checkout-header { margin-bottom: 16px; }
 }
 
-/* Método de pago: opciones alineadas con marcas visibles y selección clara. */
-.checkout-reference .checkout-payment-card {
-  padding: clamp(24px, 3vw, 38px);
-  border: 1px solid #dedde4;
-  border-radius: 22px;
-  background: #fff;
+/* Distribución del formulario y las acciones de compra. */
+.checkout-reference .checkout-layout {
+  grid-template-areas: "fields summary" "actions summary";
+  grid-template-rows: auto 1fr;
+  align-items: start;
 }
-
-.checkout-reference .checkout-payment-card .checkout-section-heading {
-  gap: 16px;
-  margin-bottom: 30px;
-}
-
-.checkout-reference .checkout-payment-card .checkout-section-heading > svg {
-  width: 46px;
-  height: 46px;
-  color: #bd1027;
-  stroke-width: 2.2;
-}
-
-.checkout-reference .checkout-payment-card .checkout-section-heading h2 {
-  font-size: clamp(26px, 2.8vw, 36px);
-  font-weight: 800;
-  letter-spacing: -.045em;
-}
+.checkout-reference .checkout-form { grid-area: fields; }
+.checkout-sidebar { grid-area: summary; padding-top: 0; }
+.checkout-actions { grid-area: actions; min-width: 0; display: grid; gap: 14px; }
+.checkout-before-payment { padding: 12px 14px; border-radius: 10px; background: #f8f5f6; }
+.checkout-product-copy { overflow-wrap: anywhere; }
 
 .checkout-reference .checkout-payment-options {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
 }
-
 .checkout-reference .checkout-payment {
-  display: flex;
-  min-height: 126px;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid #e1e0e6;
-  border-radius: 17px;
-  background: #fff;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-}
-
-.checkout-reference .checkout-payment:hover {
-  border-color: #d47785;
-  box-shadow: 0 6px 18px rgb(105 25 40 / 7%);
-}
-
-.checkout-reference .checkout-payment.is-selected {
-  border: 2px solid #c81025;
-  background: linear-gradient(115deg, #fff4f5, #fffafb);
-  box-shadow: 0 6px 18px rgb(173 16 43 / 7%);
-}
-
-.checkout-reference .checkout-payment input[type="radio"] {
-  width: 21px;
-  height: 21px;
-  accent-color: #c81025;
-}
-
-.checkout-reference .checkout-payment > svg {
-  width: 34px;
-  height: 34px;
-  color: #171923;
-}
-
-.checkout-reference .checkout-payment strong {
-  font-size: clamp(15px, 1.5vw, 20px);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.checkout-wallet-brand {
   display: grid;
-  width: 92px;
-  height: 92px;
-  flex: 0 0 92px;
-  place-items: center;
-  overflow: visible;
+  grid-template-columns: 17px 32px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 76px;
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
-
-.checkout-wallet-brand img {
-  display: block;
-  width: 118%;
-  height: 118%;
-  object-fit: contain;
-  transform: scale(1.15);
-}
-
+.checkout-reference .checkout-payment:hover { border-color: #d47785; }
+.checkout-reference .checkout-payment.is-selected { border-color: #c81025; background: #fff5f6; }
+.checkout-reference .checkout-payment:focus-within { outline: 2px solid #b00020; outline-offset: 2px; }
+.checkout-reference .checkout-payment input[type="radio"] { width: 17px; height: 17px; }
+.checkout-reference .checkout-payment > svg { width: 28px; height: 28px; justify-self: center; }
+.checkout-reference .checkout-payment-copy { display: grid; min-width: 0; gap: 3px; }
+.checkout-reference .checkout-payment-copy strong { font-size: 14px; font-weight: 700; }
+.checkout-reference .checkout-payment-copy small { color: #56515a; font-size: 11px; line-height: 1.3; }
+.checkout-reference .checkout-wallet-brand { display: grid; width: 32px; height: 32px; place-items: center; }
+.checkout-wallet-brand img { width: 100%; height: 100%; object-fit: contain; }
 .checkout-wallet-brand img.is-unavailable { display: none; }
-
-.checkout-wallet-brand b {
-  display: none;
-  color: #891290;
-  font-size: 19px;
-  font-style: italic;
-  font-weight: 800;
-}
-
-.checkout-wallet-brand--plin b {
-  color: #00aeb7;
-  font-style: normal;
-}
-
+.checkout-wallet-brand b { display: none; color: #891290; font-size: 11px; }
+.checkout-wallet-brand--plin b { color: #00676d; }
 .checkout-wallet-brand img.is-unavailable + b { display: block; }
+.checkout-reference .checkout-payment-note { font-size: 13px; align-items: flex-start; }
+.checkout-payment-note svg { flex: 0 0 auto; }
 
-.checkout-reference .checkout-payment-note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 26px 0 0;
-  color: #6e707a;
-  font-size: clamp(14px, 1.6vw, 18px);
-  line-height: 1.45;
+@media (min-width: 1001px) {
+  .checkout-sidebar { position: sticky; top: 160px; }
 }
-
-.checkout-reference .checkout-payment-note svg {
-  flex: 0 0 auto;
-  color: #737783;
-}
-
 @media (max-width: 1000px) {
-  .checkout-reference .checkout-payment-options { grid-template-columns: 1fr; }
-  .checkout-reference .checkout-payment { min-height: 110px; }
+  .checkout-reference .checkout-payment-options { grid-template-columns: minmax(0, 1fr); }
+  .checkout-reference .checkout-payment { min-height: 60px; padding: 10px 14px; }
 }
-
 @media (max-width: 760px) {
-  .checkout-reference .checkout-payment-options { grid-template-columns: 1fr; }
-  .checkout-reference .checkout-payment { min-height: 100px; }
-  .checkout-wallet-brand { width: 78px; height: 78px; flex-basis: 78px; }
+  .checkout-reference .checkout-layout { grid-template-areas: "fields" "summary" "actions"; grid-template-rows: auto; gap: 16px; }
+  .checkout-reference .checkout-form { gap: 14px; }
+  .checkout-reference .checkout-submit { min-height: 52px; font-size: 16px; gap: 10px; }
+  .checkout-reference .checkout-steps { padding-inline: 0; }
+  .checkout-sidebar .checkout-package { display: none; }
+  .checkout-reference .checkout-summary-product { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; }
+  .checkout-product-image { height: 56px; }
+  .checkout-reference .checkout-summary-product > strong { font-size: 13px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .checkout-reference .checkout-payment { transition: none; }
 }

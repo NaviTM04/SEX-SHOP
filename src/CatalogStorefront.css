@@ -564,3 +564,29 @@
   .cat-sort { font-size: 11px; gap: 5px; }
   .cat-sort select { font-size: 12px; }
 }
+.cat-lingerie-breadcrumb, .cat-lingerie-types, .cat-lingerie-mobile-title, .cat-lingerie-mobile-copy { display: none; }
+.cat-hero-copy h1 .cat-hero-title-text { color: inherit; }
+@media (max-width: 1000px) {
+  .cat-page--lingerie { background: #fffcfd; }
+  .cat-lingerie-breadcrumb { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: #594957; font-size: 12px; }
+  .cat-lingerie-breadcrumb a { display: inline-flex; color: inherit; }
+  .cat-lingerie-breadcrumb > span { color: #211421; }
+  .cat-page--lingerie .cat-hero { margin-inline: 14px; border-radius: 13px; background: linear-gradient(90deg,#490211e6,#49021138 85%), var(--cat-hero) center 47% / cover; min-height: clamp(116px, 17vw, 174px); }
+  .cat-page--lingerie .cat-hero::after, .cat-page--lingerie .cat-hero-eyebrow, .cat-page--lingerie .cat-hero-title-text, .cat-page--lingerie .cat-hero-subtitle { display: none; }
+  .cat-page--lingerie .cat-hero-copy .cat-lingerie-mobile-title { display: block; color: white; font: 700 clamp(31px, 6.5vw, 61px)/1.03 Georgia, serif; }
+  .cat-lingerie-mobile-copy { display: flex; color: #fff; align-items: center; gap: 7px; font-size: clamp(13px, 2.4vw, 21px); margin-top: 7px; }
+  .cat-page--lingerie .cat-main { padding-inline: 14px; }
+  .cat-lingerie-types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cat-lingerie-types button { min-height: 36px; padding: 6px clamp(10px,2vw,22px); border-radius: 25px; border: 1px solid #f3ccd9; color: #730320; background: #fbe5ec; cursor: pointer; font: 600 clamp(11px, 1.8vw, 16px) var(--font-body); }
+  .cat-lingerie-types button[aria-pressed=true] { background: #a6002a; color: white; border-color: #a6002a; }
+  .cat-page--lingerie :is(.cat-mobile-filter-btn,.cat-sort select) { border-radius: 25px; }
+  .cat-page--lingerie .cat-card { border-radius: 15px; box-shadow: none; }
+  .cat-page--lingerie .cat-card-photo { background: #fae9ef; }
+  .cat-page--lingerie .cat-card-body { padding: clamp(8px,1.5vw,13px); gap: 6px; }
+  .cat-page--lingerie .cat-card-price { flex-wrap: wrap; gap: 5px; }
+  .cat-page--lingerie .cat-card-price strong { font-size: clamp(16px,2.6vw,25px); white-space: nowrap; }
+  .cat-page--lingerie .cat-card-add { min-height: 42px; padding: 5px; border-radius: 25px; font-size: clamp(10px,1.6vw,14px); }
+  .header .mobile-bottom-nav--lingerie { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .mobile-bottom-nav--lingerie [aria-current=true] { color: #a6002a; font-weight: 800; }
+}
+@media (min-width: 600px) and (max-width: 1000px) { .cat-page--lingerie .cat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }

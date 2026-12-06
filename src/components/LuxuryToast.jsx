@@ -1,10 +1,12 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Heart, ShoppingBag, ShoppingCart, Sparkles, X } from "lucide-react";
+import { Check, Heart, Minus, ShoppingBag, ShoppingCart, Sparkles, X } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import "../LuxuryToast.css";
 
+const usesLightToast = (type) => ["cart", "favorite", "favorite-removed"].includes(type);
+
 export default function LuxuryToast() {
-  const { toasts, removeToast, openCartDrawer } = useShop();
+  const { toasts, removeToast, openCartDrawer, openFavoritesDrawer } = useShop();
 
   return (
     <div aria-live="polite" aria-atomic="true" className="toast-viewport">
@@ -16,8 +18,8 @@ export default function LuxuryToast() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: 50, scale: toast.type === "cart" ? 0.98 : 0.92 }}
             transition={{ type: "spring", stiffness: 350, damping: 28 }}
-            className={toast.type === "cart" ? "cart-added-toast" : toast.type === "favorite" ? "favorite-added-toast" : "luxury-toast"}
-            style={toast.type === "cart" || toast.type === "favorite" ? undefined : {
+            className={usesLightToast(toast.type) ? `cart-added-toast${toast.type === "favorite-removed" ? " favorite-removed-toast" : ""}` : "luxury-toast"}
+            style={usesLightToast(toast.type) ? undefined : {
               pointerEvents: "auto",
               background: "rgba(18, 14, 21, 0.88)",
               backdropFilter: "blur(20px)",
@@ -35,11 +37,11 @@ export default function LuxuryToast() {
             {toast.type === "cart" ? (
               <>
                 <span className="cart-added-toast-icon" aria-hidden="true">
-                  <ShoppingBag size={48} strokeWidth={2.4} />
+                  <ShoppingBag size={32} strokeWidth={2.4} />
                   <Heart size={18} strokeWidth={3} />
                 </span>
                 <div className="cart-added-toast-copy">
-                  <strong>¡Producto agregado al carrito!</strong>
+                  <strong>Agregado al carrito</strong>
                   <span>{toast.message}</span>
                 </div>
                 <button
@@ -50,7 +52,7 @@ export default function LuxuryToast() {
                     openCartDrawer();
                   }}
                 >
-                  <ShoppingCart size={34} strokeWidth={2.2} />
+                  <ShoppingCart size={20} strokeWidth={2.2} />
                   <span>Ver carrito</span>
                 </button>
                 <button
@@ -59,26 +61,37 @@ export default function LuxuryToast() {
                   onClick={() => removeToast(toast.id)}
                   aria-label="Cerrar notificación"
                 >
-                  <X size={30} strokeWidth={2.2} />
+                  <X size={22} strokeWidth={2.2} />
                 </button>
               </>
-            ) : toast.type === "favorite" ? (
+            ) : ["favorite", "favorite-removed"].includes(toast.type) ? (
               <>
                 <span className="favorite-added-toast-icon" aria-hidden="true">
                   <Heart size={32} strokeWidth={2.3} />
-                  <Check size={17} strokeWidth={3} />
+                  {toast.type === "favorite-removed" ? <Minus size={17} strokeWidth={3} /> : <Check size={17} strokeWidth={3} />}
                 </span>
-                <div className="favorite-added-toast-copy">
-                  <strong>{toast.title || "¡Añadido a tus favoritos!"}</strong>
+                <div className="cart-added-toast-copy">
+                  <strong>{toast.type === "favorite-removed" ? toast.title : "Añadido a favoritos"}</strong>
                   <span>{toast.message}</span>
                 </div>
                 <button
                   type="button"
-                  className="favorite-added-toast-close"
+                  className="cart-added-toast-view"
+                  onClick={() => {
+                    removeToast(toast.id);
+                    openFavoritesDrawer();
+                  }}
+                >
+                  <Heart size={20} aria-hidden="true" />
+                  <span>Ver favoritos</span>
+                </button>
+                <button
+                  type="button"
+                  className="cart-added-toast-close"
                   onClick={() => removeToast(toast.id)}
                   aria-label="Cerrar notificación"
                 >
-                  <X size={27} strokeWidth={2.2} />
+                  <X size={22} strokeWidth={2.2} />
                 </button>
               </>
             ) : (

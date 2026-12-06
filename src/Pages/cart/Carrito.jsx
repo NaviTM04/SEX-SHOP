@@ -8,7 +8,6 @@ import {
   Tag,
   Truck,
   CreditCard,
-  Landmark,
   Headphones,
   Package,
   Star,
@@ -17,7 +16,23 @@ import {
 
 import { Link, useNavigate } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
+import { allCatalogProducts } from "../../data/catalogProducts";
+import { isSupabaseConfigured } from "../../utils/supabase";
 import plinLogo from "../../assets/plin-logo.png";
+import categorySprite from "../../assets/home-product-sprite.png";
+import desktopSprite from "../../assets/home-desktop-products.png";
+import "./Carrito.css";
+
+function CartProductImage({ product }) {
+  if (product.image) return <img src={product.image} alt="" loading="lazy" decoding="async" />;
+  if (!Number.isInteger(product.cell)) return <ShoppingBag size={32} aria-hidden="true" />;
+  const desktop = product.cell >= 6;
+  return <span className="cart-product-art" aria-hidden="true" style={{
+    backgroundImage: `url(${desktop ? desktopSprite : categorySprite})`,
+    backgroundSize: desktop ? "300% 100%" : "300% 200%",
+    backgroundPosition: `${(product.cell % 3) * 50}% ${!desktop && product.cell >= 3 ? 100 : 0}%`,
+  }} />;
+}
 
 function Carrito() {
   const {
@@ -67,8 +82,11 @@ function Carrito() {
     navigate("/checkout");
   };
 
-  const recommendedProducts = (customProducts || [])
-    .filter((product) => !cart.some((item) => String(item.id) === String(product.id)))
+  const inventory = customProducts.filter((product) => product.is_active !== false && (product.stock == null || Number(product.stock) > 0));
+  const recommendationSource = inventory.length || isSupabaseConfigured ? inventory : allCatalogProducts;
+  const cartNames = new Set(cart.map((item) => item.name?.trim().toLocaleLowerCase("es")));
+  const recommendedProducts = recommendationSource
+    .filter((product) => !cartNames.has(product.name?.trim().toLocaleLowerCase("es")) && !cart.some((item) => String(item.id) === String(product.id)))
     .slice(0, 4);
   const cartSubtotal = cart.reduce((total, product) => {
     const price = Number(product.price) || 0;
@@ -126,8 +144,8 @@ function Carrito() {
               <div className="cart-products-list">
                 {cart.map((product) => (
                   <article className="cart-product" key={product.cartKey ?? product.id}>
-                      <Link className="cart-product-image" to={`/producto/${product.id}`} aria-label={`Ver ${product.name}`}>
-                        {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" /> : <ShoppingBag size={38} />}
+                      <Link className="cart-product-image" to={`/producto/${encodeURIComponent(product.id)}`} state={{ product }} aria-label={`Ver ${product.name}`}>
+                        <CartProductImage product={product} />
                         {Number(product.oldPrice || product.old_price) > Number(product.price) && (
                           <span className="cart-product-discount">
                             -{Math.round((1 - Number(product.price) / Number(product.oldPrice || product.old_price)) * 100)}%
@@ -142,15 +160,15 @@ function Carrito() {
 
                       <h3><Link to={`/producto/${product.id}`}>{product.name}</Link></h3>
 
-                      {product.selectedSize && <p className="cart-product-category">Talla: {product.selectedSize}</p>}
+                      {product.selectedSize && <p className="cart-product-variant">Talla: {product.selectedSize}</p>}
                       <div className="cart-product-prices">
                         <strong>
-                          S/ {product.price.toFixed(2)}
+                          S/ {Number(product.price).toFixed(2)}
                         </strong>
 
-                        {product.oldPrice && (
+                        {Number(product.old_price ?? product.oldPrice) > Number(product.price) && (
                           <del>
-                            S/ {product.oldPrice.toFixed(2)}
+                            S/ {Number(product.old_price ?? product.oldPrice).toFixed(2)}
                           </del>
                         )}
                       </div>
@@ -248,7 +266,6 @@ function Carrito() {
                   <div><CreditCard size={25} /><span>Tarjetas</span></div>
                   <div className="cart-mobile-yape"><img src="https://www.yape.com.pe/images/components/component-25/logo.png" alt="" /><span>Yape</span></div>
                   <div className="cart-mobile-plin"><img src={plinLogo} alt="" /><span>Plin</span></div>
-                  <div><Landmark size={25} /><span>Transferencia</span></div>
                 </div>
               </div>
 
@@ -288,30 +305,32 @@ function Carrito() {
                 <Link to="/ofertas">Ver más →</Link>
               </div>
               <div className="cart-recommendations-grid">
-                {recommendedProducts.map((product) => (
-                  <article className="cart-recommendation-card" key={product.id}>
-                    <Link to={`/producto/${product.id}`} className="cart-recommendation-image">
-                      <img src={product.image} alt={product.name} loading="lazy" />
-                      {product.tag && <span>{product.tag}</span>}
-                    </Link>
-                    <button
-                      type="button"
-                      className={`cart-recommendation-favorite${isFavorite(product.id) ? " is-active" : ""}`}
-                      onClick={() => toggleFavorite(product)}
-                      aria-label="Guardar en favoritos"
-                    >
-                      <Heart size={17} fill={isFavorite(product.id) ? "currentColor" : "none"} />
-                    </button>
-                    <div className="cart-recommendation-info">
-                      <h3>{product.name}</h3>
-                      <div><Star size={13} fill="currentColor" /> {Number(product.rating || 5).toFixed(1)}</div>
-                      <strong>S/ {Number(product.price || 0).toFixed(2)}</strong>
-                    </div>
-                    <button type="button" className="cart-recommendation-add" onClick={() => addToCart(product)}>
-                      <ShoppingBag size={15} /> Agregar al carrito
-                    </button>
-                  </article>
-                ))}
+                {recommendedProducts.map((product) => {
+                  const destination = `/producto/${encodeURIComponent(product.id)}`;
+                  const state = { product };
+                  const saved = isFavorite(product.id);
+                  const needsDetails = product.preview || product.sizes?.length > 0;
+                  return (
+                    <article className="cart-recommendation-card" key={product.id}>
+                      <Link to={destination} state={state} className="cart-recommendation-image" aria-label={`Ver ${product.name}`}>
+                        <div className="cart-recommendation-art"><CartProductImage product={product} /></div>
+                        {product.tag && <span>{product.tag}</span>}
+                      </Link>
+                      <button type="button" className={`cart-recommendation-favorite${saved ? " is-active" : ""}`}
+                        onClick={() => toggleFavorite(product)} aria-label={`Guardar ${product.name} en favoritos`} aria-pressed={saved}>
+                        <Heart size={18} fill={saved ? "currentColor" : "none"} />
+                      </button>
+                      <div className="cart-recommendation-info">
+                        <h3><Link to={destination} state={state}>{product.name}</Link></h3>
+                        {Number(product.rating) > 0 && <div><Star size={13} fill="currentColor" aria-hidden="true" /> {Number(product.rating).toFixed(1)}</div>}
+                        <strong>S/ {Number(product.price).toFixed(2)}</strong>
+                      </div>
+                      {needsDetails ? <Link to={destination} state={state} className="cart-recommendation-add">Ver producto</Link> : (
+                        <button type="button" className="cart-recommendation-add" onClick={() => addToCart(product)}><ShoppingBag size={15} /> Agregar al carrito</button>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </section>
             )}

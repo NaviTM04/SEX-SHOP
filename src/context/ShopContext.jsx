@@ -346,6 +346,10 @@ export function ShopProvider({ children }) {
     return () => window.removeEventListener("storage", handleOrdersStorage);
   }, []);
 
+  const notifyFavoriteRemoved = (product) => {
+    showToast({ title: "Removido de favoritos", message: product.name, type: "favorite-removed" });
+  };
+
   // Agregar o quitar favoritos
   const toggleFavorite = (product) => {
     const isAlreadyFavorite = favorites.some((item) => item.id === product.id);
@@ -357,11 +361,7 @@ export function ShopProvider({ children }) {
         type: "favorite",
       });
     } else {
-      showToast({
-        title: "Removido de favoritos",
-        message: product.name,
-        type: "info",
-      });
+      notifyFavoriteRemoved(product);
     }
     setFavorites((current) => {
       const exists = current.some((item) => item.id === product.id);
@@ -377,6 +377,9 @@ export function ShopProvider({ children }) {
   };
 
   const removeFavorite = (productId) => {
+    const product = favorites.find((item) => item.id === productId);
+    if (!product) return;
+    notifyFavoriteRemoved(product);
     setFavorites((current) =>
       current.filter((item) => item.id !== productId)
     );
