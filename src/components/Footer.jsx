@@ -1,4 +1,4 @@
-import { LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
 
@@ -43,23 +43,6 @@ function SocialIcons() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <section className="footer-newsletter" aria-labelledby="newsletter-title">
-        <div className="footer-newsletter-icon" aria-hidden="true">
-          <Mail size={38} strokeWidth={1.5} />
-        </div>
-        <div className="footer-newsletter-copy">
-          <h2 id="newsletter-title">Suscríbete a nuestro newsletter</h2>
-          <p>Recibe novedades, promociones y descuentos exclusivos.</p>
-        </div>
-        <form
-          className="footer-newsletter-form"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <input type="email" placeholder="Ingresa tu correo electrónico" aria-label="Correo electrónico" required />
-          <button type="submit">Suscribirme</button>
-        </form>
-      </section>
-
       <div className="footer-main">
         <section className="footer-brand" data-reveal>
           <Link className="footer-logo" to="/">

@@ -13,7 +13,6 @@ import {
   X,
   ShoppingCart,
   LayoutGrid,
-  ChevronDown,
   House
 } from "lucide-react";
 
@@ -49,6 +48,7 @@ function Header() {
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
+  const isProductPage = pathname.startsWith("/producto/");
   const isCatalogPage = [
     "/para-ella",
     "/para-el",
@@ -120,7 +120,7 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isHome || isCatalogPage ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
+    <header className={`header${isHome || isCatalogPage || isProductPage ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
       <div className="top-bar">
         <span className="free-shipping-notice">
           <Truck /> Envío gratis desde S/ 150*
@@ -156,7 +156,7 @@ function Header() {
         >
           <input
             type="text"
-            placeholder={isHome || isCatalogPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
+            placeholder={isHome || isCatalogPage || isProductPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
             aria-label="Buscar productos"
             value={searchTerm}
             onChange={(event) => {
@@ -239,7 +239,6 @@ function Header() {
       </div>
 
       <nav id="main-navigation" className={`navigation${isMenuOpen ? " is-open" : ""}`}>
-        {isHome && <Link className="store-nav-categories" to="/buscar"><Menu /><strong>Categorías</strong><ChevronDown size={15} /></Link>}
         {navigation.map((item) => (
           <NavLink
             key={item.path}

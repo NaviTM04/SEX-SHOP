@@ -1,8 +1,28 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Heart, Package, ShoppingBag, Sparkles, ShieldCheck, Star, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Headphones,
+  Heart,
+  Minus,
+  Package,
+  Plus,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
+} from "lucide-react";
 import { useShop } from "../../context/ShopContext";
 import { getProductDescription, getProductFeatures, getProductFromSession } from "../../utils/productDetails";
 import { allCatalogProducts } from "../../data/catalogProducts";
+import heroImage from "../../assets/home-lingerie-hero.png";
+import categorySprite from "../../assets/home-product-sprite.png";
+import desktopSprite from "../../assets/home-desktop-products.png";
+import "../../ProductStorefront.css";
 
 const catalogLinks = {
   bdsm: { label: "BDSM", path: "/bdsm" },
@@ -13,6 +33,37 @@ const catalogLinks = {
   "para-el": { label: "Para Él", path: "/para-el" },
   "para-ella": { label: "Para Ella", path: "/para-ella" },
 };
+
+const COLOR_MAP = {
+  rojo: { label: "Rojo", hex: "#cf001e" },
+  negro: { label: "Negro", hex: "#141414" },
+  rosa: { label: "Rosa", hex: "#f48fb1" },
+  beige: { label: "Crema", hex: "#f3e5d0" },
+  blanco: { label: "Blanco", hex: "#ffffff" },
+};
+
+const relatedFallback = [
+  { id: "lenceria-ref-3", name: "Babydoll Encaje Rojo", price: 59.9, old_price: 74.9, rating: 4.8, reviews: 178, cell: 7, color: "rojo", type: "Babydoll", sizes: ["S", "M", "L"], discountPct: 20, preview: true },
+  { id: "lenceria-ref-2", name: "Body Sensual Negro", price: 74.9, old_price: 93.9, rating: 4.7, reviews: 215, cell: 1, color: "negro", type: "Body", sizes: ["S", "M", "L", "XL"], discountPct: 15, preview: true },
+  { id: "lenceria-ref-4", name: "Bata Satinada Roja", price: 69.9, old_price: 92.9, rating: 4.9, reviews: 142, cell: 6, color: "rojo", type: "Sexy", sizes: ["S", "M", "L"], discountPct: 25, preview: true },
+];
+
+function ProductThumb({ product, cellOverride }) {
+  if (product.image) {
+    return <img src={product.image} alt={product.name} />;
+  }
+  const cell = cellOverride ?? product.cell ?? 0;
+  const isDesktop = cell >= 6;
+  const x = `${(cell % 3) * 50}%`;
+  const y = isDesktop ? "50%" : cell < 3 ? "0%" : "100%";
+  return (
+    <span
+      aria-hidden="true"
+      className={`pd-sprite ${isDesktop ? "pd-sprite--desktop" : ""}`}
+      style={{ "--cell-x": x, "--cell-y": y }}
+    />
+  );
+}
 
 export default function ProductDetail() {
   const { productId } = useParams();
@@ -25,6 +76,11 @@ export default function ProductDetail() {
     getProductFromSession(productId) ||
     customProducts?.find((p) => String(p.id) === String(productId)) ||
     allCatalogProducts.find((p) => String(p.id) === String(productId));
+
+  const [activeThumb, setActiveThumb] = useState(0);
+  const [selectedSize, setSelectedSize] = useState("M");
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState("description");
 
   if (!product) {
     return (
@@ -39,91 +95,334 @@ export default function ProductDetail() {
     );
   }
 
-  const catalogKey = String(product.id).split("-").slice(0, -1).join("-");
-  const catalog = catalogLinks[catalogKey] || { label: "Catálogo", path: "/" };
+  const catalogKey = product.catalogSlug || String(product.id).split("-")[0];
+  const catalog = catalogLinks[catalogKey] || { label: "Lencería", path: "/lenceria" };
   const features = getProductFeatures(product);
+  const price = Number(product.price || 0);
+  const oldPrice = Number(product.old_price || product.oldPrice || 0);
+  const discount =
+    product.discountPct ||
+    (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
+  const savings = oldPrice > price ? oldPrice - price : 0;
+  const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ["S", "M", "L", "XL"];
+  const colorInfo = COLOR_MAP[product.color] || COLOR_MAP.rojo;
+  const reviewsCount = product.reviews || 320;
+  const sku = product.sku || `OS-${String(product.id).slice(-3).toUpperCase().padStart(3, "0")}`;
 
-  const handleBuyNow = () => {
-    addToCart(product);
+  const galleryCells = product.image
+    ? [0, 1, 2, 3]
+    : [product.cell ?? 0, 6, 7, product.cell ?? 0];
+
+  const handleAddToCart = () => {
+    const itemToAdd = { ...product, selectedSize, selectedColor: colorInfo.label };
+    for (let i = 0; i < quantity; i += 1) {
+      addToCart(itemToAdd);
+    }
     openCartDrawer();
   };
 
+  const relatedItems = relatedFallback.filter((item) => item.id !== product.id).slice(0, 3);
+
+  const openRelated = (item) => {
+    sessionStorage.setItem(`sexshop-product-${item.id}`, JSON.stringify(item));
+    setActiveThumb(0);
+    setQuantity(1);
+    navigate(`/producto/${encodeURIComponent(item.id)}`, { state: { product: item } });
+  };
+
   return (
-    <main className="product-page">
-      <div className="product-detail-breadcrumb">
-        <Link to={catalog.path}>
-          <ArrowLeft size={15} /> Volver a {catalog.label}
-        </Link>
-        <span>/</span>
-        <span>{product.category}</span>
+    <main
+      className="pd-page"
+      style={{
+        "--pd-hero": `url(${heroImage})`,
+        "--pd-sprite": `url(${categorySprite})`,
+        "--pd-desktop-sprite": `url(${desktopSprite})`,
+      }}
+    >
+      <div className="pd-container">
+        <nav className="pd-breadcrumb" aria-label="Ruta de navegación">
+          <Link to="/">Inicio</Link>
+          <ChevronRight size={14} />
+          <Link to={catalog.path}>{catalog.label}</Link>
+          <ChevronRight size={14} />
+          <span>{product.name}</span>
+        </nav>
+
+        <section className="pd-showcase">
+          <div className="pd-gallery">
+            <div className="pd-thumbs">
+              {galleryCells.map((cellVal, idx) => (
+                <button
+                  key={`${cellVal}-${idx}`}
+                  type="button"
+                  className={`pd-thumb ${activeThumb === idx ? "is-active" : ""}`}
+                  onClick={() => setActiveThumb(idx)}
+                  aria-label={`Ver imagen ${idx + 1}`}
+                >
+                  <ProductThumb product={product} cellOverride={product.image ? undefined : cellVal} />
+                </button>
+              ))}
+              <button
+                type="button"
+                className="pd-thumb-next"
+                onClick={() => setActiveThumb((prev) => (prev + 1) % galleryCells.length)}
+                aria-label="Siguiente miniatura"
+              >
+                <ChevronDown size={16} />
+              </button>
+            </div>
+
+            <div className="pd-main-photo">
+              <ProductThumb
+                product={product}
+                cellOverride={product.image ? undefined : galleryCells[activeThumb]}
+              />
+              <button
+                type="button"
+                className={`pd-fav-circle ${isFavorite(product.id) ? "is-active" : ""}`}
+                onClick={() => toggleFavorite(product)}
+                aria-label={isFavorite(product.id) ? "Quitar de favoritos" : "Agregar a favoritos"}
+              >
+                <Heart size={20} fill={isFavorite(product.id) ? "currentColor" : "none"} />
+              </button>
+              <button
+                type="button"
+                className="pd-photo-arrow"
+                onClick={() => setActiveThumb((prev) => (prev + 1) % galleryCells.length)}
+                aria-label="Siguiente imagen"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="pd-info">
+            {discount > 0 && <span className="pd-badge">-{discount}%</span>}
+            <h1>{product.name}</h1>
+
+            <div className="pd-meta-row">
+              <div className="pd-stars">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} size={15} fill="#f4a300" color="#f4a300" />
+                ))}
+                <strong>{Number(product.rating || 4.8).toFixed(1)}</strong>
+                <span>({reviewsCount} reseñas)</span>
+              </div>
+              <span className="pd-sku">SKU: {sku}</span>
+            </div>
+
+            <p className="pd-tagline">
+              Sensual, elegante y cómodo. Ideal para sentirte increíble.
+            </p>
+
+            <div className="pd-price-block">
+              <div className="pd-price-row">
+                <strong>S/ {price.toFixed(2)}</strong>
+                {oldPrice > price && <del>S/ {oldPrice.toFixed(2)}</del>}
+              </div>
+              {savings > 0 && <span className="pd-savings">Ahorra S/ {savings.toFixed(2)}</span>}
+            </div>
+
+            <div className="pd-option">
+              <span className="pd-option-label">Talla:</span>
+              <div className="pd-sizes">
+                {sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    className={selectedSize === size ? "is-active" : ""}
+                    onClick={() => setSelectedSize(size)}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pd-option">
+              <span className="pd-option-label">
+                Color: <strong>{colorInfo.label}</strong>
+              </span>
+              <div className="pd-color-row">
+                <span className="pd-color-swatch" style={{ backgroundColor: colorInfo.hex }} />
+              </div>
+            </div>
+
+            <div className="pd-actions-row">
+              <div className="pd-qty" aria-label="Cantidad">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Disminuir cantidad"
+                >
+                  <Minus size={15} />
+                </button>
+                <span>{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Aumentar cantidad"
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+
+              <button type="button" className="pd-add-btn" onClick={handleAddToCart}>
+                <ShoppingCart size={18} />
+                Agregar al carrito
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={`pd-fav-btn ${isFavorite(product.id) ? "is-active" : ""}`}
+              onClick={() => toggleFavorite(product)}
+            >
+              <Heart size={18} fill={isFavorite(product.id) ? "currentColor" : "none"} />
+              {isFavorite(product.id) ? "Guardado en favoritos" : "Agregar a favoritos"}
+            </button>
+          </div>
+        </section>
+
+        <section className="pd-trust-strip" aria-label="Beneficios de compra">
+          <div>
+            <Truck size={24} strokeWidth={1.6} />
+            <span>Envíos a todo el Perú<br />(2-5 días hábiles)</span>
+          </div>
+          <div>
+            <ShieldCheck size={24} strokeWidth={1.6} />
+            <span>Compra 100% segura<br />y discreta</span>
+          </div>
+          <div>
+            <Package size={24} strokeWidth={1.6} />
+            <span>Empaque discreto<br />y sin logos</span>
+          </div>
+          <div>
+            <Headphones size={24} strokeWidth={1.6} />
+            <span>Atención personalizada</span>
+          </div>
+        </section>
+
+        <section className="pd-lower-grid">
+          <div className="pd-tabs-area">
+            <div className="pd-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "description"}
+                className={activeTab === "description" ? "is-active" : ""}
+                onClick={() => setActiveTab("description")}
+              >
+                Descripción
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "specs"}
+                className={activeTab === "specs" ? "is-active" : ""}
+                onClick={() => setActiveTab("specs")}
+              >
+                Especificaciones
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "reviews"}
+                className={activeTab === "reviews" ? "is-active" : ""}
+                onClick={() => setActiveTab("reviews")}
+              >
+                Opiniones ({reviewsCount})
+              </button>
+            </div>
+
+            <div className="pd-tab-panel">
+              {activeTab === "description" && (
+                <>
+                  <p>{getProductDescription(product)}</p>
+                  <ul className="pd-checklist">
+                    <li><CheckCircle2 size={16} /> Encaje de alta calidad</li>
+                    <li><CheckCircle2 size={16} /> Ajuste cómodo</li>
+                    <li><CheckCircle2 size={16} /> Disponible en varias tallas</li>
+                  </ul>
+                </>
+              )}
+
+              {activeTab === "specs" && (
+                <ul className="pd-specs-list">
+                  {features.map((feat) => (
+                    <li key={feat.label}>
+                      <span>{feat.label}</span>
+                      <strong>{feat.value}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {activeTab === "reviews" && (
+                <div className="pd-reviews-box">
+                  <p>
+                    <strong>{Number(product.rating || 4.8).toFixed(1)} de 5.0</strong> basado en {reviewsCount} compras verificadas.
+                  </p>
+                  <p>“Excelente calidad, empaque totalmente discreto y envío rápido.”</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="pd-related-area">
+            <div className="pd-related-header">
+              <h2>También te puede interesar</h2>
+              <Link to={catalog.path}>
+                Ver más <ArrowRight size={15} />
+              </Link>
+            </div>
+
+            <div className="pd-related-grid">
+              {relatedItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="pd-related-card"
+                  onClick={(e) => {
+                    if (e.target.closest("button")) return;
+                    openRelated(item);
+                  }}
+                >
+                  <div className="pd-related-photo">
+                    <ProductThumb product={item} />
+                    {item.discountPct > 0 && <span className="pd-related-badge">-{item.discountPct}%</span>}
+                    <button
+                      type="button"
+                      className={`pd-related-fav ${isFavorite(item.id) ? "is-active" : ""}`}
+                      onClick={() => toggleFavorite(item)}
+                      aria-label={`Favorito ${item.name}`}
+                    >
+                      <Heart size={16} fill={isFavorite(item.id) ? "currentColor" : "none"} />
+                    </button>
+                  </div>
+                  <div className="pd-related-body">
+                    <h3>{item.name}</h3>
+                    <div className="pd-related-price">
+                      <strong>S/ {item.price.toFixed(2)}</strong>
+                      {item.old_price > item.price && <del>S/ {item.old_price.toFixed(2)}</del>}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
-      <section className="product-detail-layout">
-        <div className="product-detail-content">
-          <span className="product-detail-eyebrow">
-            {product.category || "Nuestra selección"}
-          </span>
-          <h1>{product.name}</h1>
-          <p className="product-detail-description">
-            {getProductDescription(product)}
-          </p>
-
-          <div className="product-detail-divider" />
-          <h2>Características del producto</h2>
-          <ul className="product-detail-features">
-            {features.map((feature) => (
-              <li key={feature.label}>
-                <span className="product-detail-check">
-                  <Check size={13} />
-                </span>
-                <span className="product-detail-feature-label">{feature.label}</span>
-                <strong>{feature.value}</strong>
-              </li>
-            ))}
-          </ul>
+      <section className="pd-bottom-banner" aria-label="Colección destacada">
+        <div className="pd-bottom-banner-inner">
+          <h2>
+            Sensualidad
+            <em>en cada detalle</em>
+          </h2>
+          <Link to={catalog.path}>
+            Descubre más <ArrowRight size={16} />
+          </Link>
         </div>
-
-        <div className="product-detail-visual">
-          <span className="product-detail-visual-glow" />
-          {product.image ? (
-            <img className="product-detail-product-image" src={product.image} alt={product.name} />
-          ) : (
-            <div className="product-detail-icon">
-              <Package size={62} strokeWidth={1.25} />
-              <span>Imagen del producto</span>
-            </div>
-          )}
-          <button
-            type="button"
-            className={`product-detail-favorite ${isFavorite(product.id) ? "is-favorite" : ""}`}
-            onClick={() => toggleFavorite(product)}
-            aria-label={isFavorite(product.id) ? "Quitar de favoritos" : "Agregar a favoritos"}
-          >
-            <Heart size={20} fill={isFavorite(product.id) ? "currentColor" : "none"} />
-          </button>
-          <span className="product-detail-visual-caption">
-            <Sparkles size={14} /> Descubre tu momento
-          </span>
-        </div>
-
-        <aside className="product-detail-buy">
-          <span className="product-detail-buy-label">SELECCIÓN ESPECIAL</span>
-          <div className="product-detail-rating">
-            <Star size={15} fill="currentColor" /> {Number(product.rating || 5).toFixed(1)}
-          </div>
-          <div className="product-detail-price">
-            <strong>S/ {product.price.toFixed(2)}</strong>
-            {product.oldPrice && <del>S/ {product.oldPrice.toFixed(2)}</del>}
-          </div>
-          <span className="product-detail-availability"><span /> Disponible para envío discreto</span>
-          <button type="button" className="add-cart-button" onClick={handleBuyNow}>
-            <ShoppingBag size={17} /> Agregar al carrito
-          </button>
-          <div className="product-detail-trust-pills">
-            <span><ShieldCheck size={14} /> Empaque 100% discreto</span>
-            <span><Truck size={14} /> Envíos seguros a todo el Perú</span>
-          </div>
-        </aside>
       </section>
     </main>
   );

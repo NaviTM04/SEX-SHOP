@@ -238,7 +238,7 @@
   .store-benefit-desktop, .store-benefit-desktop-icon { display: block; }
   .store-categories { max-width: 1536px; padding: 12px 48px 0; margin: 0 auto 26px; }
   .store-categories .store-section-heading { display: none; }
-  .store-category-grid { grid-template-columns: repeat(7, minmax(0, 1fr)) 180px; gap: 28px; align-items: center; }
+  .store-category-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 28px; align-items: center; }
   .store-category-grid .store-product-visual { width: 100%; max-width: 112px; }
   .store-category-grid h3 { font-size: 12px; }
   .store-category-grid > a { gap: 7px; }
@@ -266,7 +266,7 @@
   .header--storefront .navigation { padding-inline: 36px; }
   .header--storefront .navigation > a { padding-inline: 13px; font-size: 11px; }
   .header--storefront .navigation > .store-nav-categories { margin-right: 15px; font-size: 14px; }
-  .store-category-grid { gap: 16px; grid-template-columns: repeat(7, minmax(0, 1fr)) 155px; }
+  .store-category-grid { gap: 16px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .store-category-grid h3 { font-size: 10px; }
   .store-category-grid .store-all-categories { font-size: 10px; padding-inline: 10px; }
   .store-hero-copy--desktop { padding-top: 40px; }

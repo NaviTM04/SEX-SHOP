@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star, Mail } from "lucide-react";
+import { CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import { openWhatsApp } from "../utils/whatsapp";
 import campaignImage from "../assets/home-lingerie-hero.png";
@@ -53,21 +53,10 @@ function ProductVisual({ cell, className = "" }) {
 export default function Home() {
   const { customProducts, addToCart, toggleFavorite, isFavorite } = useShop();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [email, setEmail] = useState("");
-  const [newsletterStatus, setNewsletterStatus] = useState("");
   const slide = slides[activeSlide];
   const products = customProducts.length ? customProducts.slice(0, 5) : previewProducts;
   const discountedProducts = customProducts.filter((item) => Number(item.old_price) > Number(item.price));
   const promoProducts = discountedProducts.length >= 4 ? discountedProducts.slice(0, 4) : promoPreviewProducts;
-  const saveNewsletter = (event) => {
-    event.preventDefault();
-    try {
-      localStorage.setItem("osadia-newsletter-interest", JSON.stringify({ email, createdAt: new Date().toISOString() }));
-      setNewsletterStatus("Tu interés quedó guardado en este dispositivo. La suscripción por correo estará disponible pronto.");
-    } catch {
-      setNewsletterStatus("No pudimos guardar tu solicitud. Inténtalo nuevamente.");
-    }
-  };
   return (
     <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
       <section className="store-hero" aria-label="Colecciones destacadas">
@@ -92,7 +81,7 @@ export default function Home() {
       </section>
       <section className="store-categories" id="categorias">
         <div className="store-section-heading"><h2>Categorías</h2><Link to="/buscar">Ver todas <ArrowRight size={17} /></Link></div>
-        <div className="store-category-grid">{categories.map((category) => <Link to={category.to} key={category.name} className={category.desktopOnly ? "store-desktop-only" : undefined}><ProductVisual cell={category.cell} /><h3>{category.name}</h3></Link>)}<Link to="/buscar" className="store-all-categories store-desktop-only">Ver todas las categorías <ArrowRight size={15} /></Link></div>
+        <div className="store-category-grid">{categories.map((category) => <Link to={category.to} key={category.name} className={category.desktopOnly ? "store-desktop-only" : undefined}><ProductVisual cell={category.cell} /><h3>{category.name}</h3></Link>)}</div>
       </section>
       <section className="store-featured">
         <div className="store-section-heading"><h2>Productos destacados</h2><span className="store-gold-line" /><Link className="store-all-products store-desktop-only" to="/buscar">Ver todos los productos <ArrowRight size={15} /></Link></div>
@@ -185,25 +174,6 @@ export default function Home() {
             ))}
           </div>
         </div>
-      </section>
-      <section className="store-newsletter" aria-label="Ofertas exclusivas">
-        <div className="store-newsletter-icon" aria-hidden="true">
-          <Mail size={42} strokeWidth={1.5} />
-          <span className="store-newsletter-heart"><Heart size={11} fill="currentColor" /></span>
-        </div>
-        <div className="store-newsletter-copy">
-          <h2>Suscríbete a nuestro newsletter</h2>
-          <p>Recibe novedades, promociones y descuentos exclusivos.</p>
-        </div>
-        <form onSubmit={saveNewsletter}>
-          <label className="store-sr-only" htmlFor="store-email">Ingresa tu correo electrónico</label>
-          <input id="store-email" type="email" autoComplete="email" placeholder="Ingresa tu correo electrónico" value={email} onChange={(event) => setEmail(event.target.value)} required />
-          <button type="submit">Suscribirme</button>
-        </form>
-        <svg className="store-newsletter-swirl" viewBox="0 0 120 80" fill="none" aria-hidden="true">
-          <path d="M5 72C28 70 48 56 54 38C58 26 48 16 40 22C34 27 38 38 49 38C63 38 72 22 65 13C59 5 46 11 49 23C53 38 76 48 116 44" stroke="#df999f" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-        {newsletterStatus && <p className="store-newsletter-status" role="status">{newsletterStatus}</p>}
       </section>
     </div>
   );

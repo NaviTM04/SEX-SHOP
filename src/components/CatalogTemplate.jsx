@@ -145,12 +145,9 @@ export default function CatalogTemplate({
   const visibleProducts = filteredProducts.slice(startIndex, startIndex + PAGE_SIZE);
 
   const openProductDetails = (product) => {
-    if (product.preview) {
-      addToCart(product);
-      return;
-    }
-    sessionStorage.setItem(`sexshop-product-${product.id}`, JSON.stringify(product));
-    navigate(`/producto/${encodeURIComponent(product.id)}`, { state: { product } });
+    const productWithContext = { ...product, catalogSlug: slug, catalogTitle: title };
+    sessionStorage.setItem(`sexshop-product-${product.id}`, JSON.stringify(productWithContext));
+    navigate(`/producto/${encodeURIComponent(product.id)}`, { state: { product: productWithContext } });
   };
 
   const toggleGroup = (key) => {
