@@ -2,7 +2,7 @@ import CatalogTemplate from "../../components/CatalogTemplate";
 
 export const catalogProducts = [];
 
-const fallbackProducts = [
+export const fallbackProducts = [
   { id: "juguetes-ref-1", name: "Vibrador Premium", price: 199.9, old_price: 249.9, rating: 4.9, reviews: 260, cell: 2, color: "rosa", type: "Vibradores", preview: true },
   { id: "juguetes-ref-2", name: "Masajeador Personal", price: 129.9, old_price: 159.9, rating: 4.8, reviews: 190, cell: 2, color: "rojo", type: "Estimuladores", preview: true },
   { id: "juguetes-ref-3", name: "Set para Parejas", price: 149.9, old_price: 189.9, rating: 4.8, reviews: 145, cell: 4, color: "negro", type: "Parejas", preview: true },

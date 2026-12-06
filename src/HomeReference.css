@@ -6,12 +6,48 @@
 }
 
 .top-bar {
+  position: relative;
   min-height: 36px;
-  padding-inline: clamp(18px, 5vw, 78px);
+  padding: 0;
+  overflow: hidden;
   border: 0;
   background: linear-gradient(100deg, #a7072b, #c20d32 52%, #980321);
   color: #fff;
   font-size: 11px;
+}
+
+.top-bar__track {
+  display: flex;
+  width: max-content;
+  animation: top-bar-marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.top-bar:hover .top-bar__track,
+.top-bar:focus-within .top-bar__track {
+  animation-play-state: paused;
+}
+
+.top-bar__group {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(24px, 4vw, 64px);
+  min-width: 100vw;
+  min-height: 36px;
+  padding: 0 clamp(20px, 4vw, 60px);
+  flex: none;
+}
+
+.top-bar .top-bar__group > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+@keyframes top-bar-marquee {
+  to { transform: translateX(-50%); }
 }
 
 .top-bar span,
@@ -49,23 +85,153 @@
 
 .search-box {
   height: 42px;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #e8dfe2;
   border-radius: 7px;
   box-shadow: 0 2px 8px rgb(42 20 28 / 4%);
+}
+
+.search-box > button {
+  border-radius: 0 7px 7px 0;
 }
 
 .search-box input {
   background: #fff;
 }
 
-.search-box button {
+.search-box > button {
   background: #ad092d;
   transition: background-color 180ms ease;
 }
 
-.search-box button:hover {
+.search-box > button:hover {
   background: #85001e;
+}
+
+.search-suggestion-art {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background-color: #f8f1f2;
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  background-position: var(--cell-x) var(--cell-y);
+  mix-blend-mode: multiply;
+}
+
+.search-suggestion-art--desktop {
+  background-size: 300% 100%;
+  background-position-y: 50%;
+}
+
+.search-suggestions-title {
+  padding: 4px 10px 2px;
+  color: #9b8b93;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.search-suggestions-empty {
+  padding: 14px 10px;
+  color: #7d6a73;
+  font-size: 12px;
+  text-align: center;
+}
+
+.search-box .search-suggestion.is-active {
+  background: #fff8e7;
+  outline: none;
+}
+
+.search-box .search-suggestions-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  margin-top: 3px;
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid #f0e6ea;
+  border-radius: 0 0 10px 10px;
+  background: #fff;
+  color: #b70020;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.search-box .search-suggestions-all svg {
+  width: 15px;
+}
+
+.search-box .search-suggestions-all:hover,
+.search-box .search-suggestions-all:focus-visible {
+  background: #fff5f6;
+  outline: none;
+}
+
+@media (min-width: 1001px) {
+  .header .search-box {
+    height: 46px;
+    border-radius: 9px;
+  }
+
+  .header .search-box input {
+    padding: 0 20px;
+    font-size: 14px;
+  }
+
+  .header .search-box > button {
+    width: 54px;
+    border-radius: 0 9px 9px 0;
+  }
+
+  .header .search-suggestions {
+    top: calc(100% + 10px);
+    gap: 4px;
+    padding: 10px;
+    border-radius: 14px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+  }
+
+  .header .search-box .search-suggestion {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 62px;
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+
+  .header .search-suggestion img,
+  .header .search-suggestion-art {
+    width: 48px;
+    height: 48px;
+    border-radius: 9px;
+  }
+
+  .header .search-box .search-suggestion-info strong {
+    font-size: 13px;
+  }
+
+  .header .search-box .search-suggestion-info small {
+    font-size: 11px;
+  }
+
+  .header .search-suggestion b {
+    font-size: 13px;
+  }
+
+  .header .search-suggestions-all {
+    padding: 11px 14px;
+    font-size: 13px;
+  }
 }
 
 .header-actions {
@@ -572,7 +738,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-box button {
+  .search-box > button {
     transition: none;
+  }
+
+  .top-bar {
+    overflow-x: auto;
+  }
+
+  .top-bar__track {
+    animation: none;
+  }
+
+  .top-bar__group {
+    min-width: 0;
+    width: max-content;
+  }
+
+  .top-bar__group[aria-hidden="true"] {
+    display: none;
   }
 }

@@ -13,12 +13,15 @@ import {
   X,
   ShoppingCart,
   LayoutGrid,
-  House
+  House,
+  ArrowRight
 } from "lucide-react";
 
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
 import { allCatalogProducts } from "../data/catalogProducts";
+import categorySprite from "../assets/home-product-sprite.png";
+import desktopSprite from "../assets/home-desktop-products.png";
 
 function normalizeSearchText(value) {
   return String(value || "")
@@ -27,8 +30,7 @@ function normalizeSearchText(value) {
     .toLocaleLowerCase("es");
 }
 
-function highlightSearchMatch(value, query) {
-  const text = String(value || "Producto destacado");
+function highlightSearchMatch(value, query) {  const text = String(value || "Producto destacado");
   const lowerText = text.toLocaleLowerCase("es");
   const lowerQuery = query.toLocaleLowerCase("es");
   const matchStart = lowerText.indexOf(lowerQuery);
@@ -44,6 +46,42 @@ function highlightSearchMatch(value, query) {
   );
 }
 
+function SuggestionThumb({ product }) {
+  if (product.image) {
+    return (
+      <img
+        src={product.image}
+        alt=""
+        onError={(event) => {
+          event.currentTarget.style.visibility = "hidden";
+        }}
+      />
+    );
+  }
+
+  const cell = Number(product.cell) || 0;
+  const isDesktopSprite = cell >= 6;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`search-suggestion-art${isDesktopSprite ? " search-suggestion-art--desktop" : ""}`}
+      style={{
+        backgroundImage: `url(${isDesktopSprite ? desktopSprite : categorySprite})`,
+        "--cell-x": `${(cell % 3) * 50}%`,
+        "--cell-y": isDesktopSprite ? "50%" : cell < 3 ? "0%" : "100%",
+      }}
+    />
+  );
+}
+
+const topBarMessages = [
+  { Icon: Truck, label: "Envío gratis desde S/ 150*", featured: true },
+  { Icon: ShieldCheck, label: "Compra segura y discreta" },
+  { Icon: CreditCard, label: "Hasta 12 cuotas sin interés" },
+  { Icon: Headphones, label: "Atención personalizada" },
+];
+
 function Header() {
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
@@ -58,12 +96,14 @@ function Header() {
     "/bdsm",
     "/ofertas",
   ].includes(pathname);
+  const isSearchPage = pathname === "/buscar";
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") || "";
   const [searchTerm, setSearchTerm] = useState(queryFromUrl);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   useEffect(() => {
     setSearchTerm(queryFromUrl);
     setIsMenuOpen(false);
@@ -85,26 +125,33 @@ function Header() {
             product.type,
             product.tag,
           ].join(" "));
+          const productKey = normalizeSearchText(product.name || product.title);
 
           return (
             searchableText.includes(normalizedSearchTerm) &&
-            products.findIndex((candidate) => String(candidate.id) === String(product.id)) === index
+            products.findIndex((candidate) => normalizeSearchText(candidate.name || candidate.title) === productKey) === index
           );
         })
-        .slice(0, 5)
+        .slice(0, 6)
     : [];
 
-  const handleSearch = (event) => {
-    event.preventDefault();
+  const submitSearch = () => {
     const query = searchTerm.trim();
     if (!query) return;
     navigate(`/buscar?q=${encodeURIComponent(query)}`);
     setIsSearchOpen(false);
+    setActiveSuggestion(-1);
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    submitSearch();
   };
 
   const handleSuggestionClick = (product) => {
     sessionStorage.setItem(`sexshop-product-${product.id}`, JSON.stringify(product));
     setIsSearchOpen(false);
+    setActiveSuggestion(-1);
     navigate(`/producto/${encodeURIComponent(product.id)}`, { state: { product } });
   };
 
@@ -120,23 +167,19 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isHome || isCatalogPage || isProductPage ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
-      <div className="top-bar">
-        <span className="free-shipping-notice">
-          <Truck /> Envío gratis desde S/ 150*
-        </span>
-
-        <span>
-          <ShieldCheck /> Compra segura y discreta
-        </span>
-
-        <span>
-          <CreditCard /> Hasta 12 cuotas sin interés
-        </span>
-
-        <span>
-          <Headphones /> Atención personalizada
-        </span>
+    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}`}>
+      <div className="top-bar" role="region" aria-label="Información de la tienda">
+        <div className="top-bar__track">
+          {[0, 1].map((copy) => (
+            <div className="top-bar__group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
+              {topBarMessages.map(({ Icon, label, featured }) => (
+                <span key={label} className={featured ? "free-shipping-notice" : undefined}>
+                  <Icon /> {label}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="main-header">
@@ -148,23 +191,45 @@ function Header() {
         </Link>
 
         <form
-          className={`search-box${isSearchOpen && searchSuggestions.length ? " is-suggesting" : ""}`}
+          className={`search-box${isSearchOpen && normalizedSearchTerm ? " is-suggesting" : ""}`}
           onSubmit={handleSearch}
           onFocus={() => setIsSearchOpen(true)}
-          onBlur={() => window.setTimeout(() => setIsSearchOpen(false), 150)}
+          onBlur={() => window.setTimeout(() => {
+            setIsSearchOpen(false);
+            setActiveSuggestion(-1);
+          }, 150)}
           role="search"
         >
           <input
             type="text"
-            placeholder={isHome || isCatalogPage || isProductPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
+            placeholder={isHome || isCatalogPage || isProductPage || isSearchPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
             aria-label="Buscar productos"
+            role="combobox"
+            aria-expanded={isSearchOpen && Boolean(normalizedSearchTerm)}
+            aria-controls="search-suggestions"
+            aria-autocomplete="list"
+            aria-activedescendant={activeSuggestion >= 0 ? `search-suggestion-${activeSuggestion}` : undefined}
             value={searchTerm}
             onChange={(event) => {
               setSearchTerm(event.target.value);
               setIsSearchOpen(true);
+              setActiveSuggestion(-1);
             }}
             onKeyDown={(event) => {
-              if (event.key === "Escape") setIsSearchOpen(false);
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setIsSearchOpen(true);
+                setActiveSuggestion((current) => Math.min(current + 1, searchSuggestions.length - 1));
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setActiveSuggestion((current) => Math.max(current - 1, -1));
+              } else if (event.key === "Enter" && activeSuggestion >= 0 && searchSuggestions[activeSuggestion]) {
+                event.preventDefault();
+                handleSuggestionClick(searchSuggestions[activeSuggestion]);
+              } else if (event.key === "Escape") {
+                setIsSearchOpen(false);
+                setActiveSuggestion(-1);
+              }
             }}
           />
 
@@ -172,32 +237,43 @@ function Header() {
             <Search />
           </button>
 
-          {isSearchOpen && searchSuggestions.length > 0 && (
-            <div className="search-suggestions" role="listbox" aria-label="Sugerencias de productos">
-              {searchSuggestions.map((product) => (
-                <button
-                  type="button"
-                  className="search-suggestion"
-                  key={product.id}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => handleSuggestionClick(product)}
-                >
-                  <img
-                    src={product.image}
-                    alt=""
-                    onError={(event) => {
-                      event.currentTarget.style.visibility = "hidden";
-                    }}
-                  />
-                  <span className="search-suggestion-info">
-                    <strong>
-                      {highlightSearchMatch(product.name || product.title, searchTerm.trim())}
-                    </strong>
-                    <small>{product.material || product.category || "Producto destacado"}</small>
-                  </span>
-                  <b>S/ {Number(product.price || 0).toFixed(2)}</b>
-                </button>
-              ))}
+          {isSearchOpen && normalizedSearchTerm && (
+            <div className="search-suggestions" id="search-suggestions" role="listbox" aria-label="Sugerencias de productos">
+              <p className="search-suggestions-title">Productos</p>
+              {searchSuggestions.length ? (
+                searchSuggestions.map((product, index) => (
+                  <button
+                    type="button"
+                    id={`search-suggestion-${index}`}
+                    className={`search-suggestion${activeSuggestion === index ? " is-active" : ""}`}
+                    key={product.id}
+                    role="option"
+                    aria-selected={activeSuggestion === index}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setActiveSuggestion(index)}
+                    onClick={() => handleSuggestionClick(product)}
+                  >
+                    <SuggestionThumb product={product} />
+                    <span className="search-suggestion-info">
+                      <strong>
+                        {highlightSearchMatch(product.name || product.title, searchTerm.trim())}
+                      </strong>
+                      <small>{product.type || product.category || product.material || "Producto destacado"}</small>
+                    </span>
+                    <b>S/ {Number(product.price || 0).toFixed(2)}</b>
+                  </button>
+                ))
+              ) : (
+                <p className="search-suggestions-empty">Sin coincidencias para “{searchTerm.trim()}”.</p>
+              )}
+              <button
+                type="button"
+                className="search-suggestions-all"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={submitSearch}
+              >
+                Ver todos los resultados <ArrowRight size={15} />
+              </button>
             </div>
           )}
         </form>

@@ -2,7 +2,7 @@ import CatalogTemplate from "../../components/CatalogTemplate";
 
 export const catalogProducts = [];
 
-const fallbackProducts = [
+export const fallbackProducts = [
   { id: "lenceria-ref-1", name: "Conjunto Encaje Rojo", price: 89.9, old_price: 119.9, rating: 4.8, reviews: 320, cell: 0, color: "rojo", type: "Conjunto", sizes: ["S", "M", "L"], preview: true },
   { id: "lenceria-ref-2", name: "Body Sensual Negro", price: 74.9, old_price: 93.9, rating: 4.7, reviews: 215, cell: 1, color: "negro", type: "Body", sizes: ["S", "M", "L", "XL"], preview: true },
   { id: "lenceria-ref-3", name: "Babydoll Satinado", price: 69.9, old_price: 99.9, rating: 4.9, reviews: 178, cell: 7, color: "rojo", type: "Babydoll", sizes: ["S", "M", "L"], preview: true },

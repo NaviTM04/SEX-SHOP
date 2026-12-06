@@ -2,7 +2,7 @@ import CatalogTemplate from "../../components/CatalogTemplate";
 
 export const catalogProducts = [];
 
-const fallbackProducts = [
+export const fallbackProducts = [
   { id: "para-el-ref-1", name: "Kit Placer Parejas", price: 149.9, old_price: 189.9, rating: 4.8, reviews: 165, cell: 4, color: "negro", type: "Parejas", preview: true },
   { id: "para-el-ref-2", name: "Aceite Masaje Sensorial", price: 49.9, old_price: 64.9, rating: 4.7, reviews: 112, cell: 8, color: "beige", type: "Cosmética", preview: true },
   { id: "para-el-ref-3", name: "Antifaz Erótico", price: 49.9, old_price: 59.9, rating: 4.8, reviews: 98, cell: 3, color: "negro", type: "BDSM", preview: true },
