@@ -8,13 +8,16 @@ import {
   Tag,
   Truck,
   CreditCard,
+  Landmark,
   Headphones,
+  Package,
   Star,
   Heart,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
+import plinLogo from "../../assets/plin-logo.png";
 
 function Carrito() {
   const {
@@ -67,6 +70,12 @@ function Carrito() {
   const recommendedProducts = (customProducts || [])
     .filter((product) => !cart.some((item) => String(item.id) === String(product.id)))
     .slice(0, 4);
+  const cartSubtotal = cart.reduce((total, product) => {
+    const price = Number(product.price) || 0;
+    const oldPrice = Number(product.oldPrice || product.old_price) || 0;
+    return total + Math.max(price, oldPrice) * product.quantity;
+  }, 0);
+  const cartDiscount = Math.max(0, cartSubtotal - cartTotal);
 
   return (
     <section className="cart-page">
@@ -92,10 +101,10 @@ function Carrito() {
         <div className="cart-heading">
           <div>
             <span>RESUMEN DE TU SELECCIÓN</span>
-               <h2>Carrito de compras</h2>
+               <h2>Tu carrito</h2>
           </div>
 
-          <strong>{cartCount} productos</strong>
+          <strong>{cartCount} {cartCount === 1 ? "producto" : "productos"}</strong>
         </div>
 
         {cart.length > 0 ? (
@@ -119,6 +128,11 @@ function Carrito() {
                   <article className="cart-product" key={product.cartKey ?? product.id}>
                       <Link className="cart-product-image" to={`/producto/${product.id}`} aria-label={`Ver ${product.name}`}>
                         {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" /> : <ShoppingBag size={38} />}
+                        {Number(product.oldPrice || product.old_price) > Number(product.price) && (
+                          <span className="cart-product-discount">
+                            -{Math.round((1 - Number(product.price) / Number(product.oldPrice || product.old_price)) * 100)}%
+                          </span>
+                        )}
                       </Link>
 
                     <div className="cart-product-info">
@@ -196,15 +210,16 @@ function Carrito() {
             <aside className="cart-summary">
               <h3>Resumen de compra</h3>
 
+              <div className="cart-summary-details">
               <div className="cart-summary-row">
-                <span>Productos</span>
-                <strong>{cartCount} unidades</strong>
+                <span>Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small></span>
+                <strong>S/ {cartSubtotal.toFixed(2)}</strong>
               </div>
 
-              <div className="cart-summary-row">
-                <span>Subtotal</span>
-                <strong>S/ {cartTotal.toFixed(2)}</strong>
-              </div>
+              {cartDiscount > 0 && <div className="cart-summary-row cart-discount-row">
+                <span>Descuento</span>
+                <strong>- S/ {cartDiscount.toFixed(2)}</strong>
+              </div>}
 
               <div className="cart-summary-row">
                 <span>Envío</span>
@@ -225,6 +240,17 @@ function Carrito() {
                    ? "Tu pedido califica para envío gratis."
                    : "Envío gratis en compras desde S/ 150."}
               </p>
+              </div>
+
+              <div className="cart-mobile-payments" aria-label="Métodos de pago">
+                <h4>Métodos de pago</h4>
+                <div className="cart-mobile-payment-grid">
+                  <div><CreditCard size={25} /><span>Tarjetas</span></div>
+                  <div className="cart-mobile-yape"><img src="https://www.yape.com.pe/images/components/component-25/logo.png" alt="" /><span>Yape</span></div>
+                  <div className="cart-mobile-plin"><img src={plinLogo} alt="" /><span>Plin</span></div>
+                  <div><Landmark size={25} /><span>Transferencia</span></div>
+                </div>
+              </div>
 
               <button
                 className="cart-checkout-button"
@@ -233,6 +259,8 @@ function Carrito() {
                 Continuar con la compra
                 <ShoppingBag size={18} />
               </button>
+
+              <Link to="/" className="cart-mobile-continue"><ArrowLeft size={18} /> Seguir comprando</Link>
 
               <div className="cart-security">
                 <ShieldCheck size={20} />
@@ -248,8 +276,8 @@ function Carrito() {
 
             <div className="cart-benefits" aria-label="Beneficios de compra">
             <div><ShieldCheck size={23} /><span><strong>Compra 100% segura</strong><small>Tus datos protegidos</small></span></div>
-            <div><Truck size={23} /><span><strong>Envíos discretos</strong><small>A todo el Perú</small></span></div>
-            <div><CreditCard size={23} /><span><strong>Múltiples medios de pago</strong><small>Tarjetas, Yape y más</small></span></div>
+            <div><Truck size={23} /><span><strong>Envíos a todo el Perú</strong><small>Rápido y discreto</small></span></div>
+            <div><Package size={23} /><span><strong>Empaque discreto</strong><small>Sin etiquetas</small></span></div>
             <div><Headphones size={23} /><span><strong>Atención personalizada</strong><small>Estamos para ayudarte</small></span></div>
             </div>
 

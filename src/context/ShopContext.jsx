@@ -352,9 +352,9 @@ export function ShopProvider({ children }) {
     if (!isAlreadyFavorite) {
       animateFavoriteArrival();
       showToast({
-        title: "Añadido a tus favoritos",
+        title: "¡Añadido a tus favoritos!",
         message: product.name,
-        type: "success",
+        type: "favorite",
       });
     } else {
       showToast({
@@ -378,7 +378,7 @@ export function ShopProvider({ children }) {
 
   const removeFavorite = (productId) => {
     setFavorites((current) =>
-      current.filter((item) => (item.cartKey ?? item.id) !== productId)
+      current.filter((item) => item.id !== productId)
     );
   };
 
@@ -435,7 +435,7 @@ export function ShopProvider({ children }) {
   // Eliminar producto del carrito
   const removeFromCart = (productId) => {
     setCart((current) =>
-      current.filter((item) => item.id !== productId)
+      current.filter((item) => (item.cartKey ?? item.id) !== productId)
     );
   };
 

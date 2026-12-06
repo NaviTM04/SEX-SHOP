@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Building2, Check, CreditCard, LockKeyhole, Smartphone, Truck, ArrowLeft, ArrowRight, MapPin, ShieldCheck, ShoppingBag, Package, Headphones } from "lucide-react";
+import { Check, CreditCard, LockKeyhole, Truck, ArrowLeft, ArrowRight, MapPin, ShieldCheck, ShoppingBag, Package, Headphones } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
@@ -9,6 +9,7 @@ import {
   isPaymentSimulation,
   openCulqiCheckout,
 } from "../../utils/culqi";
+import plinLogo from "../../assets/plin-logo.png";
 
 import "./Checkout.css";
 
@@ -25,9 +26,9 @@ const initialForm = {
 };
 
 const paymentMethods = [
-  { id: "card", label: "Tarjeta de crédito o débito", description: "", icon: CreditCard },
-  { id: "yape", label: "Yape", description: "Pago móvil", icon: Smartphone },
-  { id: "plin", label: "Plin", description: "Pago móvil", icon: Smartphone },
+  { id: "card", label: "Tarjeta de crédito o débito", icon: CreditCard },
+  { id: "yape", label: "Yape" },
+  { id: "plin", label: "Plin" },
 ];
 
 const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -268,11 +269,21 @@ export default function Checkout() {
               {paymentMethods.map(({ id, label, icon: Icon }) => (
                 <label className={"checkout-payment " + (form.payment === id ? "is-selected" : "")} key={id}>
                   <input type="radio" name="payment" value={id} checked={form.payment === id} onChange={updateField} />
-                  {id === "card" ? <Icon size={28} /> : <span className={"checkout-wallet checkout-wallet--" + id}>{id === "yape" ? "yape" : "plin"}</span>}<strong>{label}</strong>
+                  {id === "card" ? <Icon size={32} strokeWidth={1.9} /> : (
+                    <span className={`checkout-wallet-brand checkout-wallet-brand--${id}`}>
+                      <img
+                        src={id === "yape" ? "https://www.yape.com.pe/images/components/component-25/logo.png" : plinLogo}
+                        alt={label}
+                        onError={(event) => event.currentTarget.classList.add("is-unavailable")}
+                      />
+                      <b aria-hidden="true">{id === "yape" ? "yape" : "plin"}</b>
+                    </span>
+                  )}
+                  <strong>{label}</strong>
                 </label>
               ))}
             </div>
-            <p className="checkout-payment-note"><Building2 size={15} />{form.payment === "plin" ? "La solicitud quedará pendiente de confirmación." : isPaymentSimulation ? "Modo simulación: no se realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
+            <p className="checkout-payment-note"><LockKeyhole size={19} />{form.payment === "plin" ? "Tu solicitud de pago con Plin quedará pendiente de confirmación." : isPaymentSimulation ? "El pago seguro se procesará mediante Culqi. Esta simulación no realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
             <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
           </section>
           {!freeShipping && <p className="checkout-before-payment">Importe de productos: <strong>S/ {cartTotal.toFixed(2)}</strong>. El envío se confirma por separado según tu ubicación.</p>}

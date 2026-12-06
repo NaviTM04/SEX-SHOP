@@ -94,7 +94,7 @@ export default function ProductDetail() {
 
 function ProductShowcase({ product }) {
   const navigate = useNavigate();
-  const { addToCart, openCartDrawer, toggleFavorite, isFavorite } = useShop();
+  const { addToCart, toggleFavorite, isFavorite } = useShop();
   const [activeThumb, setActiveThumb] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [sizeError, setSizeError] = useState(false);
@@ -128,7 +128,6 @@ function ProductShowcase({ product }) {
     }
     const item = { ...product, selectedSize, selectedColor: colorInfo?.label || product.color };
     addToCart(item, { quantity });
-    openCartDrawer();
   };
 
   const relatedItems = relatedFallback.filter((item) => item.id !== product.id).slice(0, 3);

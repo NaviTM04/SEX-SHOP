@@ -1,0 +1,110 @@
+.favorites-drawer {
+  background: #fff !important;
+  color: #211719;
+  font-family: var(--font-body), sans-serif;
+}
+
+.favorites-drawer-header {
+  min-height: 88px;
+  border-bottom-color: #eee4e6;
+}
+
+.favorites-drawer-header > span {
+  gap: 12px;
+  font-family: var(--font-body), sans-serif;
+  font-size: 21px;
+}
+
+.favorites-drawer-header > span svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2;
+}
+
+.favorites-drawer-header small {
+  font-size: 15px;
+}
+
+.favorites-drawer-empty.favorites-empty {
+  justify-content: center;
+  gap: 0;
+  padding: 30px 28px 44px;
+  background: #fff;
+  overflow-y: auto;
+}
+
+.favorites-empty-art {
+  display: grid;
+  width: clamp(170px, 44vw, 218px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 14px;
+  animation: favorites-empty-appear 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.favorites-empty-illustration {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.favorites-empty h3 {
+  margin: 0;
+  color: #241719;
+  font: 700 clamp(22px, 5.5vw, 29px)/1.2 var(--font-body), sans-serif;
+  letter-spacing: -.04em;
+}
+
+.favorites-empty p {
+  max-width: 380px;
+  margin: 12px 0 27px;
+  color: #62595b;
+  font-size: clamp(14px, 3.6vw, 17px);
+  line-height: 1.5;
+}
+
+.favorites-empty > button {
+  display: flex;
+  width: min(100%, 360px);
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #ad102b, #c01831 60%, #a90e29);
+  box-shadow: 0 10px 24px rgb(181 18 47 / 18%);
+  color: #fff;
+  font: 700 clamp(16px, 4vw, 19px)/1.2 var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.favorites-empty > button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgb(181 18 47 / 25%);
+  filter: saturate(1.08);
+}
+
+.favorites-empty > button:focus-visible {
+  outline: 3px solid #d2a044;
+  outline-offset: 4px;
+}
+
+@keyframes favorites-empty-appear {
+  from { opacity: 0; transform: scale(.94) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (max-width: 520px) {
+  .favorites-drawer-empty.favorites-empty { padding: 24px 20px 34px; }
+  .favorites-empty-art { width: clamp(155px, 45vw, 185px); margin-bottom: 13px; }
+  .favorites-empty p { margin: 10px 0 23px; }
+  .favorites-drawer-header { min-height: 74px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favorites-empty-art { animation: none; }
+  .favorites-empty > button { transition: none; }
+}
