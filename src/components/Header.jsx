@@ -120,7 +120,7 @@ function Header() {
   ];
 
   return (
-    <header className={`header${isHome ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
+    <header className={`header${isHome || isCatalogPage ? " header--storefront" : ""}${isCatalogPage ? " header--catalog-sticky" : ""}`}>
       <div className="top-bar">
         <span className="free-shipping-notice">
           <Truck /> Envío gratis desde S/ 150*
@@ -156,7 +156,7 @@ function Header() {
         >
           <input
             type="text"
-            placeholder={isHome ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
+            placeholder={isHome || isCatalogPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
             aria-label="Buscar productos"
             value={searchTerm}
             onChange={(event) => {

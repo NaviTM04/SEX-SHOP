@@ -57,15 +57,52 @@
 .store-home .store-add { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 50px; min-height: 46px; background: linear-gradient(110deg, #b80016, #d00020); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
 .store-add:hover { filter: brightness(1.1); }
 .store-home .store-preview-note { font-size: 11px; color: #767078; margin-top: 12px; text-align: center; }
-.store-newsletter { display: grid; grid-template-columns: 160px 1fr 1fr; align-items: center; gap: 24px; position: relative; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse at 48% 100%, #f5b2b4, transparent 75%), #fbeceb; margin: 0 16px; padding: 12px 20px 0 0; }
-.store-newsletter .store-gift { mix-blend-mode: multiply; width: 160px; align-self: end; }
-.store-newsletter-copy p { font-size: 17px; font-weight: 600; }
-.store-newsletter-copy h2 { font-size: 27px; color: var(--store-red); letter-spacing: -.7px; margin-top: 4px; }
-.store-newsletter-copy > span { display: block; width: 25px; height: 2px; background: var(--store-red); margin-top: 8px; }
-.store-newsletter form { position: relative; display: flex; align-items: center; border-radius: 99px; padding: 4px; background: #fff; min-width: 0; }
-.store-newsletter input { min-width: 0; width: 100%; border: 0; outline: 0; color: #333; background: transparent; font-size: 13px; padding: 12px 10px; }
-.store-newsletter button { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border: 0; border-radius: 50%; color: #fff; background: #d00020; cursor: pointer; }
-.store-newsletter-status { grid-column: 1 / -1; font-size: 12px; line-height: 1.5; padding: 0 18px 14px; }
+.store-promos { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: center; max-width: 1536px; margin: 0 auto 36px; padding: 12px 24px 0; }
+.store-promos-eyebrow { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #7c7478; margin-bottom: 10px; }
+.store-promos-eyebrow span { flex: 1; max-width: 64px; height: 1px; background: #d6858f; }
+.store-promos-intro h2 { font-size: clamp(22px, 2.3vw, 28px); font-weight: 800; line-height: 1.15; letter-spacing: -.7px; color: #161415; }
+.store-promos-intro h2 span { color: var(--store-red); }
+.store-promos-subtitle { font-size: 13px; color: #676064; margin-top: 8px; line-height: 1.4; }
+.store-promos-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 10px 18px; border: 1px solid #d49ba2; border-radius: 99px; font-size: 13px; font-weight: 600; color: #362f32; transition: border-color .2s, color .2s, background-color .2s; }
+.store-promos-cta:hover { border-color: var(--store-red); color: var(--store-red); background: #fff5f6; }
+.store-promos-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.store-promo-card { border-radius: 14px; background: #fff; border: 1px solid #ece8ea; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+.store-promo-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #0000000f; }
+.store-promo-photo { position: relative; aspect-ratio: 1.08; background: #f8eff1; overflow: hidden; }
+.store-promo-photo > a { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.store-promo-photo .store-product-visual { height: 100%; width: auto; aspect-ratio: 1; }
+.store-promo-photo img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.store-promo-badge { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 99px; background: #d4001f; color: #fff; font-size: 12px; font-weight: 700; }
+.store-promo-body { padding: 12px 14px 14px; }
+.store-promo-body h3 { font-size: 14px; font-weight: 600; color: #221f20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.store-promo-price { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.store-promo-price strong { font-size: 17px; font-weight: 800; color: #c8001d; }
+.store-promo-price del { font-size: 12px; color: #9c9598; }
+
+.store-trust-banner { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 34px; background: linear-gradient(90deg, #5d010d 0%, #860618 30%, #f4e6e4 42%, #f8ecea 100%); color: #fff; }
+.store-trust-banner::after { content: ""; position: absolute; inset: 0; left: 42%; z-index: -1; background: var(--store-hero) right center / cover no-repeat; opacity: .35; mask-image: linear-gradient(90deg, transparent 0%, #000 40%, #000 100%); }
+.store-trust-inner { max-width: 1440px; margin: 0 auto; padding: 34px 48px; display: grid; grid-template-columns: minmax(260px, 1.05fr) minmax(0, 1.6fr); gap: 36px; align-items: center; }
+.store-trust-copy { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.store-trust-lock { color: #f4d38a; margin-bottom: 8px; }
+.store-trust-copy h2 { color: #fff; font-size: clamp(22px, 2.3vw, 30px); font-weight: 400; letter-spacing: -.5px; }
+.store-trust-copy h2 strong { font-weight: 800; }
+.store-trust-copy p { font-size: 14px; color: #f6dcdf; margin-top: 6px; }
+.store-trust-gold { display: block; width: 140px; height: 1px; margin-top: 14px; background: linear-gradient(90deg, transparent, #e8be66, transparent); }
+.store-trust-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.store-home .store-trust-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; background: none; border: 0; color: #24191b; font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; padding: 8px 4px; }
+.store-home .store-trust-item svg { color: #1b1113; }
+
+.store-newsletter { display: grid; grid-template-columns: auto 1fr minmax(280px, 440px) auto; align-items: center; gap: 22px; position: relative; overflow: hidden; border-radius: 16px; background: linear-gradient(95deg, #fdf0ee, #fbe8e6); margin: 0 auto 36px; max-width: 1440px; padding: 20px 36px; }
+.store-newsletter-icon { position: relative; display: grid; place-items: center; width: 58px; height: 52px; color: #241d1f; }
+.store-newsletter-heart { position: absolute; top: 3px; right: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #c5001c; color: #fff; }
+.store-newsletter-copy h2 { font-size: clamp(18px, 1.8vw, 22px); font-weight: 800; color: #1d181a; letter-spacing: -.4px; }
+.store-newsletter-copy p { font-size: 13px; color: #5f575a; margin-top: 3px; }
+.store-newsletter form { position: relative; display: flex; align-items: center; border-radius: 99px; padding: 4px 4px 4px 16px; background: #fff; box-shadow: 0 2px 10px #0000000a; min-width: 0; }
+.store-newsletter input { min-width: 0; width: 100%; border: 0; outline: 0; color: #333; background: transparent; font-size: 13px; padding: 10px 8px 10px 0; }
+.store-newsletter button { padding: 11px 24px; flex-shrink: 0; border: 0; border-radius: 99px; color: #fff; background: #b8001c; font-size: 13px; font-weight: 700; cursor: pointer; }
+.store-newsletter button:hover { background: #d40020; }
+.store-newsletter-swirl { width: 92px; height: 58px; flex-shrink: 0; pointer-events: none; }
+.store-newsletter-status { grid-column: 1 / -1; font-size: 12px; color: #6e1c28; line-height: 1.5; padding-top: 4px; }
 .store-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .app-shell--home .footer-newsletter { display: none; }
 .header--storefront .store-search-trigger { display: none; }
@@ -139,16 +176,7 @@
   .store-home .store-add { font-size: clamp(10px, 2.15vw, 15px); min-height: 29px; gap: 6px; }
   .store-add svg { width: 16px; height: 16px; }
   .store-home .store-preview-note { font-size: 9px; line-height: 1.4; margin-top: 10px; }
-  .store-newsletter { grid-template-columns: 22% 1fr 35%; gap: 6px; margin: 0 9px; border-radius: 13px; padding: 4px 8px 0 0; }
-  .store-newsletter .store-gift { width: 100%; }
-  .store-newsletter-copy p { font-size: clamp(10px, 2.3vw, 17px); letter-spacing: -.4px; }
-  .store-newsletter-copy h2 { font-size: clamp(14px, 3.25vw, 25px); line-height: 1.05; letter-spacing: -.5px; margin-top: 4px; }
-  .store-newsletter-copy > span { width: 17px; margin-top: 6px; height: 1px; }
-  .store-newsletter form { padding: 3px; }
-  .store-newsletter input { padding: 6px; font-size: clamp(8px, 1.75vw, 12px); }
-  .store-newsletter button { width: 26px; height: 26px; }
-  .store-newsletter button svg { width: 18px; }
-  .store-newsletter-status { font-size: 10px; }
+  .store-newsletter-status { font-size: 11px; }
 }
 @media (max-width: 360px) { .header--storefront .main-header { column-gap: 10px; } .header--storefront .header-actions { gap: 13px; } .header--storefront .logo div { font-size: 26px; } .store-category-grid { gap: 8px; } .store-category-grid h3 { font-size: 8px; } .store-home .store-hero-button { margin-top: 8px; padding: 6px 10px; } .store-slide-controls { bottom: 1%; } .store-home .store-hero h1 { font-size: 28px; } .store-hero-copy { width: 57%; } }
 @media (prefers-reduced-motion: reduce) { .store-category-grid .store-product-visual { transition: none; } }
@@ -251,4 +279,41 @@
 }
 @media (min-width: 1001px) {
   .store-hero-copy--desktop h1 em { margin-left: .18em; }
+}
+.site-footer { background: radial-gradient(ellipse at 80% 110%, rgba(168, 0, 28, .48), transparent 55%), radial-gradient(ellipse at 18% 108%, rgba(120, 0, 20, .38), transparent 45%), #0c0507; }
+.footer-tagline { margin: 10px 0 18px !important; font-size: 10px !important; letter-spacing: 2.6px; color: #dcd0d4 !important; text-transform: uppercase; }
+.footer-socials { display: flex; gap: 10px; }
+.footer-socials a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .38); color: #fff; text-decoration: none; transition: border-color .2s, background-color .2s; }
+.footer-socials a:hover { border-color: #ef3353; background: rgba(208, 0, 32, .25); }
+.footer-member p { margin: 0 0 16px; color: #cbc0c4; font-size: 12px; line-height: 1.65; }
+.footer-legal { border-top: 1px solid rgba(215, 184, 90, .42); }
+.app-shell--home .footer-legal { padding-right: 190px; }
+.footer-legal-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.footer-member-note { display: inline-flex; align-items: center; gap: 6px; color: #e2d8dc; font-size: 11px; }
+.footer-pay-badges { display: inline-flex; align-items: center; gap: 8px; }
+.footer-badge { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 7px; border-radius: 3px; font-size: 10px; font-weight: 800; letter-spacing: .5px; }
+.footer-badge--visa { color: #fff; font-style: italic; font-size: 12px; }
+.footer-badge--mc { position: relative; width: 28px; padding: 0; }
+.footer-badge--mc i { display: block; width: 14px; height: 14px; border-radius: 50%; }
+.footer-badge--mc i:first-child { background: #eb001b; }
+.footer-badge--mc i:last-child { background: #f79e1b; margin-left: -6px; opacity: .9; }
+.footer-badge--amex { background: #1e73be; color: #fff; font-size: 8px; }
+@media (max-width: 1100px) {
+  .store-promos { grid-template-columns: 1fr; gap: 18px; }
+  .store-promos-intro { text-align: center; }
+  .store-promos-eyebrow { justify-content: center; }
+  .store-trust-banner { background: #f8ecea; }
+  .store-trust-banner::after { display: none; }
+  .store-trust-inner { grid-template-columns: 1fr; padding: 0; gap: 0; }
+  .store-trust-copy { background: linear-gradient(135deg, #5d010d, #860618); padding: 26px 20px; }
+  .store-trust-items { padding: 20px 18px; }
+}
+@media (max-width: 1000px) {
+  .store-promos { padding: 4px 9px 0; margin-bottom: 24px; }
+  .store-promos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .store-trust-banner { margin-bottom: 22px; }
+  .store-trust-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .store-newsletter { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 14px; margin: 0 9px; padding: 18px 16px; }
+  .store-newsletter form { width: 100%; }
+  .store-newsletter-swirl { display: none; }
 }
