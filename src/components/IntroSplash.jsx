@@ -38,7 +38,7 @@ export default function IntroSplash() {
     <div
       className={`intro-splash ${isExiting ? "is-exiting" : ""}`}
       role="status"
-      aria-label="Cargando SexShop"
+      aria-label="Cargando Osadía"
     >
       <button type="button" className="intro-splash-skip" onClick={skipIntro} aria-label="Saltar introducción">
         <span>Saltar</span>
@@ -67,7 +67,7 @@ export default function IntroSplash() {
 
         <p className="intro-splash-kicker">BIENVENIDO A TU MOMENTO</p>
         <h1>
-          Sex<span>Shop</span><b>♥</b>
+          Osad<span>ía</span><b>♥</b>
         </h1>
         <p className="intro-splash-tagline">Tu placer, sin límites.</p>
 

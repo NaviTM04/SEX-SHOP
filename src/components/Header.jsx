@@ -8,6 +8,7 @@ import {
   Truck,
   CreditCard,
   ShieldCheck,
+  Headphones,
   Menu,
   X,
   House
@@ -47,7 +48,6 @@ function Header() {
   const isCatalogPage = [
     "/para-ella",
     "/para-el",
-    "/para-parejas",
     "/lenceria",
     "/juguetes",
     "/cosmetica-erotica",
@@ -108,7 +108,6 @@ function Header() {
     { name: "Inicio", path: "/" },
     { name: "Para Ella", path: "/para-ella" },
     { name: "Para Él", path: "/para-el" },
-    { name: "Para Parejas", path: "/para-parejas" },
     { name: "Lencería", path: "/lenceria" },
     { name: "Juguetes", path: "/juguetes" },
     { name: "Cosmética Erótica", path: "/cosmetica-erotica" },
@@ -119,29 +118,29 @@ function Header() {
   return (
     <header className={`header${isCatalogPage ? " header--catalog-sticky" : ""}`}>
       <div className="top-bar">
-        <span>
-          <Truck /> Envíos discretos a todo el Perú
+        <span className="free-shipping-notice">
+          <Truck /> Envío gratis desde S/ 150*
         </span>
 
         <span>
-          <CreditCard /> Pagos seguros: Yape, Plin, Tarjeta y Transferencia
+          <ShieldCheck /> Compra segura y discreta
         </span>
 
         <span>
-          <ShieldCheck /> Tu privacidad está protegida
+          <CreditCard /> Hasta 12 cuotas sin interés
         </span>
 
-        <span className="adult">
-          <span>18+</span> Solo para mayores de edad
+        <span>
+          <Headphones /> Atención personalizada
         </span>
       </div>
 
       <div className="main-header">
         <Link className="logo" to="/">
           <div>
-            Sex<span>Shop</span><b>♥</b>
+            Osad<span>ía</span><b>♥</b>
           </div>
-          <small>TU PLACER, SIN LÍMITES</small>
+          <small>VIVE TU DESEO</small>
         </Link>
 
         <form

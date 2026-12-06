@@ -27,7 +27,6 @@ const categories = [
   "Juguetes",
   "Lencería",
   "Cosmética",
-  "Parejas",
   "BDSM",
 ];
 

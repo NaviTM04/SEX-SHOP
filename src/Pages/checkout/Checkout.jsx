@@ -93,7 +93,7 @@ export default function Checkout() {
         sourceId = await openCulqiCheckout({
           amount: Math.round(cartTotal * 100),
           email: form.email,
-          description: `Pedido ${orderId} en SexShop`,
+          description: `Pedido ${orderId} en Osadía`,
         });
       }
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, CreditCard, PackageCheck, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CreditCard, Headphones, PackageCheck, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const trustItems = [
@@ -26,6 +26,14 @@ const trustItems = [
     link: "Ver medios de pago",
     path: "/metodos-de-pago",
   },
+  {
+    icon: Headphones,
+    eyebrow: "ATENCIÓN",
+    title: "Atención personalizada",
+    description: "Estamos aquí para ayudarte en cada paso de tu compra.",
+    link: "Hablar con nosotros",
+    path: "#atencion-personalizada",
+  },
 ];
 
 export default function TrustSection() {
@@ -33,8 +41,8 @@ export default function TrustSection() {
     <section className="trust-section" aria-labelledby="trust-title">
       <div className="trust-heading" data-reveal>
         <span>TRANQUILIDAD ANTES DE ELEGIR</span>
-        <h2 id="trust-title">Compra con confianza</h2>
-        <p>Información transparente para que explores y decidas a tu ritmo.</p>
+        <h2 id="trust-title">Compra con total confianza</h2>
+        <p>Tu privacidad es nuestra prioridad.</p>
       </div>
 
       <div className="trust-grid">

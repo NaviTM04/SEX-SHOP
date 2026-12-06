@@ -19,14 +19,6 @@ const collections = [
     position: "33.333% 100%",
     theme: "wellness"
   },
-  {
-    eyebrow: "PARA COMPARTIR",
-    title: "Conexión a dos",
-    description: "Ideas para explorar, conversar y disfrutar en pareja.",
-    path: "/para-parejas",
-    position: "66.667% 0%",
-    theme: "couples"
-  }
 ];
 
 function HomeCollections() {

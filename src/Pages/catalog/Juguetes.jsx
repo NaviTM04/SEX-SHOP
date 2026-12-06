@@ -31,7 +31,6 @@ const categories = [
   "Anillos",
   "Juguetes anales",
   "Para él",
-  "Para parejas"
 ];
 
 const materials = ["Silicona", "TPE", "Mixto"];

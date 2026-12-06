@@ -16,7 +16,6 @@ import IntroSplash from "./components/IntroSplash";
 const Home = lazy(() => import("./Pages/Home"));
 const ParaElla = lazy(() => import("./Pages/catalog/ParaElla"));
 const ParaEl = lazy(() => import("./Pages/catalog/ParaEl"));
-const ParaParejas = lazy(() => import("./Pages/catalog/ParaParejas"));
 const Lenceria = lazy(() => import("./Pages/catalog/Lenceria"));
 const Juguetes = lazy(() => import("./Pages/catalog/Juguetes"));
 const Cosmetica = lazy(() => import("./Pages/catalog/Cosmetica"));
@@ -37,6 +36,7 @@ const DiscreetShipping = lazy(() => import("./Pages/legal/DiscreetShipping"));
 const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 
 import "./App.css";
+import "./HomeReference.css";
 
 function App() {
   return (
@@ -55,7 +55,6 @@ function App() {
           {/* Catálogos */}
           <Route path="/para-ella" element={<ParaElla />} />
           <Route path="/para-el" element={<ParaEl />} />
-          <Route path="/para-parejas" element={<ParaParejas />} />
           <Route path="/lenceria" element={<Lenceria />} />
           <Route path="/juguetes" element={<Juguetes />} />
           <Route path="/cosmetica-erotica" element={<Cosmetica />} />

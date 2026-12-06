@@ -78,9 +78,13 @@ ALTER TABLE public.orders
 
 -- Reemplazar políticas abiertas por políticas de mínimo privilegio.
 DROP POLICY IF EXISTS "Lectura pública de productos" ON public.products;
+DROP POLICY IF EXISTS "Lectura pública de productos activos" ON public.products;
 DROP POLICY IF EXISTS "Inserción de productos" ON public.products;
+DROP POLICY IF EXISTS "Solo admin puede insertar productos" ON public.products;
 DROP POLICY IF EXISTS "Actualización de productos" ON public.products;
+DROP POLICY IF EXISTS "Solo admin puede actualizar productos" ON public.products;
 DROP POLICY IF EXISTS "Eliminación de productos" ON public.products;
+DROP POLICY IF EXISTS "Solo admin puede eliminar productos" ON public.products;
 
 CREATE POLICY "Lectura pública de productos activos"
   ON public.products FOR SELECT
@@ -103,6 +107,8 @@ DROP POLICY IF EXISTS "Recepción pública de solicitudes" ON public.orders;
 DROP POLICY IF EXISTS "Clientes pueden crear solicitudes pendientes" ON public.orders;
 DROP POLICY IF EXISTS "Lectura de solicitudes para administración" ON public.orders;
 DROP POLICY IF EXISTS "Actualización de estado de solicitudes" ON public.orders;
+DROP POLICY IF EXISTS "Solo admin puede leer solicitudes" ON public.orders;
+DROP POLICY IF EXISTS "Solo admin puede actualizar solicitudes" ON public.orders;
 
 -- Los pedidos se crean exclusivamente desde la Edge Function con service_role.
 -- No se permite INSERT directo desde el navegador/anon key.
@@ -158,6 +164,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency_key
 
 DROP POLICY IF EXISTS "Imágenes públicas de productos" ON storage.objects;
 DROP POLICY IF EXISTS "Subida de imágenes de productos" ON storage.objects;
+DROP POLICY IF EXISTS "Lectura pública de imágenes de productos" ON storage.objects;
+DROP POLICY IF EXISTS "Solo admin puede subir imágenes" ON storage.objects;
+DROP POLICY IF EXISTS "Solo admin puede actualizar imágenes" ON storage.objects;
+DROP POLICY IF EXISTS "Solo admin puede eliminar imágenes" ON storage.objects;
 
 CREATE POLICY "Lectura pública de imágenes de productos"
   ON storage.objects FOR SELECT

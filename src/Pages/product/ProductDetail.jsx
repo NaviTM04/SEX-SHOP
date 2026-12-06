@@ -12,7 +12,6 @@ const catalogLinks = {
   ofertas: { label: "Ofertas", path: "/ofertas" },
   "para-el": { label: "Para Él", path: "/para-el" },
   "para-ella": { label: "Para Ella", path: "/para-ella" },
-  "para-parejas": { label: "Para Parejas", path: "/para-parejas" },
 };
 
 export default function ProductDetail() {

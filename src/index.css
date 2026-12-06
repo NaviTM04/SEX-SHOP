@@ -3,31 +3,31 @@
   --font-display: 'Playfair Display', Georgia, serif;
   --font-brand: 'Great Vibes', cursive;
 
-  /* Obsidian & Velvet Luxury Palette */
-  --bg-primary: #09080A;
-  --bg-secondary: #131016;
-  --bg-surface: #18141C;
-  --bg-card: rgba(22, 18, 25, 0.72);
+  /* Rojo, dorado y negro: identidad Osadía */
+  --bg-primary: #080707;
+  --bg-secondary: #12090b;
+  --bg-surface: #1d1012;
+  --bg-card: rgba(29, 16, 18, 0.78);
   --bg-glass: rgba(255, 255, 255, 0.035);
 
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-subtle-hover: rgba(230, 24, 109, 0.4);
+  --border-subtle-hover: rgba(181, 18, 47, 0.5);
   --border-light: rgba(255, 255, 255, 0.12);
 
-  --accent-magenta: #E6186D;
-  --accent-magenta-light: #FF5A96;
-  --accent-magenta-dark: #C21356;
-  --accent-champagne: #F3E8E2;
-  --accent-gold-soft: #D4B39B;
+  --accent-magenta: #B5122F;
+  --accent-magenta-light: #D94A5A;
+  --accent-magenta-dark: #7F0D1E;
+  --accent-champagne: #FFF8E7;
+  --accent-gold-soft: #D4AF37;
 
   --text-primary: #FAF6F0;
-  --text-secondary: #C8BFCC;
-  --text-muted: #8C8090;
-  --text-dim: #605663;
+  --text-secondary: #D8CDBF;
+  --text-muted: #A99A8A;
+  --text-dim: #75685D;
 
   --shadow-luxe: 0 20px 50px -10px rgba(0, 0, 0, 0.75);
-  --shadow-glow: 0 0 50px rgba(230, 24, 109, 0.28);
-  --shadow-glow-intense: 0 0 75px rgba(230, 24, 109, 0.45);
+  --shadow-glow: 0 0 50px rgba(181, 18, 47, 0.28);
+  --shadow-glow-intense: 0 0 75px rgba(181, 18, 47, 0.45);
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -117,12 +117,12 @@ h2 {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #09080A;
+  background: #080707;
 }
 ::-webkit-scrollbar-thumb {
   background: #231C26;
   border-radius: 9999px;
-  border: 2px solid #09080A;
+  border: 2px solid #080707;
   transition: background 0.3s ease;
 }
 ::-webkit-scrollbar-thumb:hover {

@@ -24,7 +24,6 @@ export function isAdminUser(user) {
 export const CATALOG_CATEGORIES = [
   { id: "para-ella", label: "Para Ella", route: "/para-ella" },
   { id: "para-el", label: "Para Él", route: "/para-el" },
-  { id: "para-parejas", label: "Para Parejas", route: "/para-parejas" },
   { id: "lenceria", label: "Lencería", route: "/lenceria" },
   { id: "juguetes", label: "Juguetes", route: "/juguetes" },
   { id: "cosmetica", label: "Cosmética", route: "/cosmetica" },

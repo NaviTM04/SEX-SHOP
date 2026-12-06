@@ -6,6 +6,11 @@ import {
   ArrowLeft,
   ShieldCheck,
   Tag,
+  Truck,
+  CreditCard,
+  Headphones,
+  Star,
+  Heart,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -20,6 +25,10 @@ function Carrito() {
     cartCount,
     cartTotal,
     showToast,
+    customProducts,
+    toggleFavorite,
+    isFavorite,
+    addToCart,
   } = useShop();
   const navigate = useNavigate();
 
@@ -55,12 +64,16 @@ function Carrito() {
     navigate("/checkout");
   };
 
+  const recommendedProducts = (customProducts || [])
+    .filter((product) => !cart.some((item) => String(item.id) === String(product.id)))
+    .slice(0, 4);
+
   return (
     <section className="cart-page">
       <div className="cart-banner">
         <div>
           <span>TU EXPERIENCIA DE COMPRA</span>
-          <h1>Mi carrito</h1>
+          <h1>Carrito de compras</h1>
           <p>
             Revisa tus productos y prepara tu próxima compra.
           </p>
@@ -79,14 +92,15 @@ function Carrito() {
         <div className="cart-heading">
           <div>
             <span>RESUMEN DE TU SELECCIÓN</span>
-            <h2>Tu carrito de compras</h2>
+               <h2>Carrito de compras</h2>
           </div>
 
           <strong>{cartCount} productos</strong>
         </div>
 
         {cart.length > 0 ? (
-          <div className="cart-layout">
+          <>
+            <div className="cart-layout">
             <div className="cart-products-section">
               <div className="cart-products-header">
                 <span>Productos seleccionados</span>
@@ -193,8 +207,8 @@ function Carrito() {
 
               <div className="cart-summary-row">
                 <span>Envío</span>
-                <strong className="cart-shipping-pending">
-                  Por calcular
+                  <strong className="cart-shipping-pending">
+                    {cartTotal >= 150 ? "Gratis" : "Por calcular"}
                 </strong>
               </div>
 
@@ -206,7 +220,9 @@ function Carrito() {
               </div>
 
               <p className="cart-shipping-note">
-                El costo de envío se calculará durante el proceso de compra.
+                 {cartTotal >= 150
+                   ? "Tu pedido califica para envío gratis."
+                   : "Envío gratis en compras desde S/ 150."}
               </p>
 
               <button
@@ -227,7 +243,50 @@ function Carrito() {
                 <span>¡Gracias por elegir nuestra tienda!</span>
               </div>
             </aside>
-          </div>
+            </div>
+
+            <div className="cart-benefits" aria-label="Beneficios de compra">
+            <div><ShieldCheck size={23} /><span><strong>Compra 100% segura</strong><small>Tus datos protegidos</small></span></div>
+            <div><Truck size={23} /><span><strong>Envíos discretos</strong><small>A todo el Perú</small></span></div>
+            <div><CreditCard size={23} /><span><strong>Múltiples medios de pago</strong><small>Tarjetas, Yape y más</small></span></div>
+            <div><Headphones size={23} /><span><strong>Atención personalizada</strong><small>Estamos para ayudarte</small></span></div>
+            </div>
+
+            {recommendedProducts.length > 0 && (
+            <section className="cart-recommendations" aria-labelledby="cart-recommendations-title">
+              <div className="cart-recommendations-heading">
+                <h2 id="cart-recommendations-title">También te puede interesar</h2>
+                <Link to="/ofertas">Ver más →</Link>
+              </div>
+              <div className="cart-recommendations-grid">
+                {recommendedProducts.map((product) => (
+                  <article className="cart-recommendation-card" key={product.id}>
+                    <Link to={`/producto/${product.id}`} className="cart-recommendation-image">
+                      <img src={product.image} alt={product.name} loading="lazy" />
+                      {product.tag && <span>{product.tag}</span>}
+                    </Link>
+                    <button
+                      type="button"
+                      className={`cart-recommendation-favorite${isFavorite(product.id) ? " is-active" : ""}`}
+                      onClick={() => toggleFavorite(product)}
+                      aria-label="Guardar en favoritos"
+                    >
+                      <Heart size={17} fill={isFavorite(product.id) ? "currentColor" : "none"} />
+                    </button>
+                    <div className="cart-recommendation-info">
+                      <h3>{product.name}</h3>
+                      <div><Star size={13} fill="currentColor" /> {Number(product.rating || 5).toFixed(1)}</div>
+                      <strong>S/ {Number(product.price || 0).toFixed(2)}</strong>
+                    </div>
+                    <button type="button" className="cart-recommendation-add" onClick={() => addToCart(product)}>
+                      <ShoppingBag size={15} /> Agregar al carrito
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+            )}
+          </>
         ) : (
           <div className="cart-empty">
             <div className="cart-empty-icon">

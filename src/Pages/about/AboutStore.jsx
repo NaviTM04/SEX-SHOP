@@ -24,7 +24,7 @@ export default function AboutStore() {
     <div className="about-store-page">
       <section className="about-store-hero">
         <div className="about-store-hero-copy" data-reveal>
-          <span className="about-store-eyebrow">ACERCA DE SEXSHOP</span>
+          <span className="about-store-eyebrow">ACERCA DE OSADÍA</span>
           <h1>Bienestar íntimo,<br /><em>a tu manera.</em></h1>
           <p>
             Un espacio pensado para descubrir, disfrutar y conectar contigo,

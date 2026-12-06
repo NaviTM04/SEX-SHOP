@@ -42,7 +42,7 @@ export async function openCulqiCheckout({ amount, email, description }) {
   return new Promise((resolve, reject) => {
     Culqi.publicKey = publicKey;
     Culqi.settings({
-      title: "SexShop",
+      title: "Osadía",
       currency: "PEN",
       amount,
       description,

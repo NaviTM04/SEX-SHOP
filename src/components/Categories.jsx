@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  HeartHandshake,
   Link2,
   Mars,
   Shirt,
@@ -29,13 +28,6 @@ const categories = [
     icon: Mars,
     style: "el",
     path: "/para-el"
-  },
-  {
-    name: "Para Parejas",
-    subtitle: "DESCUBRIR COLECCIÓN",
-    icon: HeartHandshake,
-    style: "parejas",
-    path: "/para-parejas"
   },
   {
     name: "Lencería",

@@ -21,10 +21,10 @@ export default function FeaturedProducts() {
       <div className="home-section-heading" data-reveal>
         <span className="home-featured-pill">
           <Sparkles size={13} />
-          NOVEDADES DE LA BOUTIQUE
+          PROMOCIONES
         </span>
-        <h2 className="home-featured-heading">Recién llegados al catálogo</h2>
-        <p>Descubre las últimas incorporaciones seleccionadas por su diseño y experiencia sensorial.</p>
+        <h2 className="home-featured-heading">Aprovecha nuestras mejores ofertas</h2>
+        <p>Cuida tu privacidad, disfruta sin límites.</p>
       </div>
 
       <div className="home-featured-grid">
@@ -121,7 +121,7 @@ export default function FeaturedProducts() {
 
       <div className="home-featured-action" data-reveal>
         <Link to="/para-ella" className="admin-btn admin-btn--secondary">
-          <span>Ver todo el catálogo completo</span>
+          <span>Ver todas las ofertas</span>
           <ArrowRight size={16} />
         </Link>
       </div>

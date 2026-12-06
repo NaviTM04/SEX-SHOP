@@ -180,7 +180,7 @@ function MiCuenta() {
         if (data.session) {
           showToast({
             title: "Cuenta creada",
-            message: "Tu cuenta ya está activa. Bienvenido a SexShop.",
+            message: "Tu cuenta ya está activa. Bienvenido a Osadía.",
             type: "success",
           });
         } else {

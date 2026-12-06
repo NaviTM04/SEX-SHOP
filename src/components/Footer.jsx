@@ -1,11 +1,10 @@
-import { BookOpenCheck } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
 
 const collections = [
   { label: "PARA ELLA", to: "/para-ella" },
   { label: "PARA ÉL", to: "/para-el" },
-  { label: "PARA PAREJAS", to: "/para-parejas" },
   { label: "LENCERÍA", to: "/lenceria" },
   { label: "JUGUETES", to: "/juguetes" },
   { label: "COSMÉTICA ERÓTICA", to: "/cosmetica-erotica" },
@@ -16,7 +15,37 @@ const collections = [
 function Footer() {
   return (
     <footer className="site-footer">
+      <section className="footer-newsletter" aria-labelledby="newsletter-title">
+        <div className="footer-newsletter-icon" aria-hidden="true">
+          <Mail size={38} strokeWidth={1.5} />
+        </div>
+        <div className="footer-newsletter-copy">
+          <h2 id="newsletter-title">Suscríbete a nuestro newsletter</h2>
+          <p>Recibe novedades, promociones y descuentos exclusivos.</p>
+        </div>
+        <form
+          className="footer-newsletter-form"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <input type="email" placeholder="Ingresa tu correo electrónico" aria-label="Correo electrónico" required />
+          <button type="submit">Suscribirme</button>
+        </form>
+      </section>
+
       <div className="footer-main">
+        <section className="footer-brand" data-reveal>
+          <Link className="footer-logo" to="/">
+            Osad<span>ía</span><b>♥</b>
+          </Link>
+          <p>Tu placer, sin límites. Una experiencia íntima, segura y discreta.</p>
+          <div className="footer-socials" aria-label="Redes sociales">
+            <a href="#instagram" aria-label="Instagram">ig</a>
+            <a href="#tiktok" aria-label="TikTok">tk</a>
+            <a href="#facebook" aria-label="Facebook">f</a>
+            <a href="#youtube" aria-label="YouTube">▶</a>
+          </div>
+        </section>
+
         <nav className="footer-column" data-reveal aria-label="Colecciones">
           <h2>Colecciones</h2>
           {collections.map((collection) => (
@@ -27,11 +56,12 @@ function Footer() {
         </nav>
 
         <section className="footer-column" data-reveal>
-          <h2>Información corporativa</h2>
+          <h2>Información</h2>
           <Link to="/sobre-nosotros">SOBRE NUESTRA TIENDA</Link>
           <Link to="/envios-discretos">ENVÍOS DISCRETOS</Link>
           <Link to="/metodos-de-pago">MÉTODOS DE PAGO</Link>
           <Link to="/privacidad-y-seguridad">PRIVACIDAD Y SEGURIDAD</Link>
+          <Link to="/mi-cuenta">MI CUENTA</Link>
           <a
             href="#atencion-personalizada"
             onClick={(event) => {
@@ -43,49 +73,20 @@ function Footer() {
           </a>
         </section>
 
-        <section className="footer-column footer-help" data-reveal>
-          <h2>Ayuda</h2>
-          <div className="footer-help-layout">
-            <nav className="footer-help-links" aria-label="Enlaces de ayuda">
-              <a
-                href="#contacto-whatsapp"
-                onClick={(event) => {
-                  event.preventDefault();
-                  openWhatsApp();
-                }}
-              >
-                CONTACTO
-              </a>
-              <span>SERVICIO AL CLIENTE</span>
-               <Link to="/mi-cuenta">MI CUENTA</Link>
-               <span>TÉRMINOS Y CONDICIONES</span>
-            </nav>
-
-            <div className="footer-claims-card" aria-label="Libro de Reclamaciones">
-              <BookOpenCheck size={38} strokeWidth={1.5} aria-hidden="true" />
-              <strong>Libro de<br />Reclamaciones</strong>
-            </div>
-          </div>
-
-          <div className="footer-help-legal">
-            <Link to="/privacidad-y-seguridad">AVISO DE PRIVACIDAD</Link>
-            <Link to="/metodos-de-pago">MÉTODOS DE PAGO</Link>
-            <span>CAMBIOS Y DEVOLUCIONES</span>
-          </div>
-        </section>
-
         <section className="footer-member" data-reveal>
-          <h2>Únete a nuestra comunidad</h2>
+          <h2>Mantente en contacto</h2>
           <p>
-            Descubre novedades, nuevas colecciones y beneficios especiales
-            pensados para disfrutar a tu manera.
+            Síguenos en nuestras redes y no te pierdas nuestras novedades.
           </p>
-          <span className="footer-member-note">NOVEDADES · EXPERIENCIAS · BIENESTAR</span>
+          <a href="#atencion-personalizada" onClick={(event) => { event.preventDefault(); openWhatsApp(); }}>
+            Atención personalizada
+          </a>
+          <span className="footer-member-note"><ShieldCheck size={15} /> Compra segura y discreta</span>
         </section>
       </div>
 
       <div className="footer-legal" data-reveal>
-        <span>© {new Date().getFullYear()} SexShop. Todos los derechos reservados.</span>
+        <span>© {new Date().getFullYear()} Osadía. Todos los derechos reservados.</span>
         <span>Solo para mayores de 18 años</span>
       </div>
     </footer>
