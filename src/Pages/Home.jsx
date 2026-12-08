@@ -23,7 +23,7 @@ const categories = [
   { name: "Ofertas", to: "/ofertas", cell: 5, desktopOnly: true },
 ];
 const benefits = [
-  { Icon: Truck, line1: "Envíos a", line2: "todo el Perú" },
+  { Icon: Truck, line1: "Envío gratis", line2: "a partir de S/ 150" },
   { Icon: ShieldCheck, line1: "Compra 100%", line2: "segura" },
   { Icon: LockKeyhole, line1: "Empaques", line2: "discretos" },
   { Icon: Headphones, line1: "Atención", line2: "personalizada" },
@@ -70,7 +70,7 @@ export default function Home() {
         </div>
       </section>
       <section className="store-benefits" aria-label="Ventajas de comprar con nosotros">
-        {benefits.map(({ Icon, line1, line2 }, index) => <div key={line1}><Icon className="store-benefit-mobile-icon" strokeWidth={1.7} />{index === 2 && <CreditCard className="store-benefit-desktop-icon" strokeWidth={1.7} />}<p className="store-benefit-mobile">{line1}<br />{line2}</p><p className="store-benefit-desktop">{[<>Envíos rápidos<br />a todo el Perú</>, <>Compra 100% segura<br />y discreta</>, <>Aceptamos múltiples<br />medios de pago</>, <>Atención personalizada<br />siempre</>][index]}</p></div>)}
+        {benefits.map(({ Icon, line1, line2 }, index) => <div key={line1}><Icon className="store-benefit-mobile-icon" strokeWidth={1.7} />{index === 2 && <CreditCard className="store-benefit-desktop-icon" strokeWidth={1.7} />}<p className="store-benefit-mobile">{line1}<br />{line2}</p><p className="store-benefit-desktop">{[<>Envío gratis<br />a partir de S/ 150</>, <>Compra 100% segura<br />y discreta</>, <>Aceptamos múltiples<br />medios de pago</>, <>Atención personalizada<br />siempre</>][index]}</p></div>)}
       </section>
       <CategorySection />
       <section className="store-featured">
@@ -183,7 +183,7 @@ function CategorySection({ expanded = false }) {
             <h3>{category.name}{expanded && <ArrowRight size={17} aria-hidden="true" />}</h3>
           </Link>
         ))}
-        {!expanded && <Link className="store-all-categories store-desktop-only" to="/categorias">Ver todas las categorías <ArrowRight size={15} /></Link>}
+        {!expanded && <Link className="store-all-categories" to="/categorias">Ver todas las categorías <ArrowRight size={15} /></Link>}
       </div>
     </section>
   );

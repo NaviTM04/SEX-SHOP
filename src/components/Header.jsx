@@ -20,6 +20,7 @@ import {
 
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
+import menuLogo from "../assets/logo-menu.png";
 import { allCatalogProducts } from "../data/catalogProducts";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
@@ -192,10 +193,7 @@ function Header() {
 
       <div className="main-header">
         <Link className="logo" to="/">
-          <div>
-            Osad<span>ía</span><b>♥</b>
-          </div>
-          <small>VIVE TU DESEO</small>
+          <img className="logo__image" src={menuLogo} alt="Osadía" />
         </Link>
 
         <form

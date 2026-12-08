@@ -10502,34 +10502,30 @@ html.motion-ready .motion-reveal {
 }
 
 .intro-splash__stage {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
   flex-direction: column;
   width: min(88vw, 720px);
   text-align: center;
-  animation: intro-splash-rise 900ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.intro-splash__logo-wrap {
+  position: relative;
+  display: block;
+  width: min(88vw, 620px);
+  aspect-ratio: 3 / 2;
+  margin-bottom: clamp(0px, .8vw, 8px);
+  background: radial-gradient(ellipse at center, rgb(196 131 47 / 12%), rgb(145 13 35 / 7%) 46%, transparent 74%);
 }
 
 .intro-splash__logo {
-  width: clamp(92px, 11vw, 150px);
-  height: auto;
-  margin-bottom: clamp(12px, 2.4vw, 24px);
-  filter: drop-shadow(0 12px 34px rgb(150 8 30 / 55%));
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
   animation: intro-splash-mark-in 900ms cubic-bezier(.16, 1, .3, 1) both;
-}
-
-.intro-splash__wordmark {
-  margin: 0;
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: clamp(66px, 15vw, 128px);
-  font-weight: 400;
-  letter-spacing: -.02em;
-  line-height: .92;
-  text-shadow: 0 12px 40px rgb(0 0 0 / 45%);
-  animation: intro-splash-fade 700ms ease-out .15s both;
 }
 
 .intro-splash__slogan {
@@ -10593,11 +10589,6 @@ html.motion-ready .motion-reveal {
   to { transform: rotate(360deg); }
 }
 
-@keyframes intro-splash-rise {
-  from { opacity: 0; transform: translateY(18px) scale(.985); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes intro-splash-mark-in {
   from { opacity: 0; transform: translateY(12px) scale(.82); }
   to { opacity: 1; transform: none; }
@@ -10623,9 +10614,7 @@ html.motion-ready .motion-reveal {
 
 @media (prefers-reduced-motion: reduce) {
   .intro-splash,
-  .intro-splash__stage,
   .intro-splash__logo,
-  .intro-splash__wordmark,
   .intro-splash__slogan,
   .intro-splash__loader,
   .intro-splash__spinner {
@@ -13626,5 +13615,42 @@ html.motion-ready .motion-reveal {
   .cart-quantity { min-width: 100px; }
   .cart-summary { margin-inline: 14px; }
   .cart-benefits { border-radius: 18px; }
+}
+
+/* El logo de cabecera conserva sus proporciones y recorta solo el margen blanco. */
+.main-header > .logo {
+  display: inline-flex;
+  width: 228px;
+  height: 70px;
+  align-items: center;
+  overflow: hidden;
+  transition: transform 220ms ease;
+}
+
+.main-header > .logo .logo__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.main-header > .logo:hover { transform: scale(1.025); }
+.main-header > .logo::before,
+.main-header > .logo::after { display: none; content: none; }
+.main-header > .logo:focus-visible { outline: 2px solid #b5122f; outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  .main-header > .logo { width: min(48vw, 184px); height: 58px; }
+}
+
+@media (max-width: 380px) {
+  .main-header > .logo { width: 164px; height: 54px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-header > .logo { transition: none; }
 }
 
