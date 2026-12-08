@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Lock, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { Lock, ArrowRight, ShieldCheck, UserRound, Eye, EyeOff, Package, ClipboardList, Layers } from "lucide-react";
+import "./AdminAccess.css";
 import { motion } from "framer-motion";
 import { isSupabaseConfigured, isAdminUser, supabase } from "../../utils/supabase";
 
 export default function AdminLogin({ onLogin }) {
+  const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -52,27 +54,28 @@ export default function AdminLogin({ onLogin }) {
   };
 
   return (
-    <div className="admin-login-screen">
+    <div className="admin-login-screen admin-access">
+      <section className="access-welcome">
+        <span className="access-badge"><ShieldCheck /> Portal administrativo</span>
+        <h1>Bienvenido de vuelta <sup>♥</sup></h1>
+        <p>Gestiona tu tienda Osadía.</p>
+        <ul><li><Layers /> Consulta tu catálogo</li><li><Package /> Administra productos</li><li><ClipboardList /> Gestiona pedidos</li></ul>
+      </section>
       <motion.div 
         className="admin-login-card"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="admin-login-badge">
-          <ShieldCheck size={16} />
-          <span>PORTAL ADMINISTRATIVO</span>
-        </div>
-
-        <h1 className="admin-login-title">Control & Catálogo</h1>
-           <p className="admin-login-subtitle">
-           Ingresa con tu cuenta administrativa para gestionar los productos, imágenes y stock de la boutique.
-        </p>
-
+        <div className="access-brand">Osadía<sup>♥</sup><small>VIVE TU DESEO</small></div>
+        <div className="access-divider" aria-hidden="true">♥</div>
+        <h2 className="admin-login-title">Iniciar sesión</h2>
+        <p className="admin-login-subtitle">Accede a tu panel administrativo</p>
         <form onSubmit={handleSubmit} className="admin-login-form">
            <div className="admin-input-group">
              <label htmlFor="admin-email">Correo administrativo</label>
              <div className="admin-input-wrapper">
+               <UserRound size={18} className="admin-input-icon" />
                <input
                  id="admin-email"
                  type="email"
@@ -91,13 +94,13 @@ export default function AdminLogin({ onLogin }) {
               <Lock size={18} className="admin-input-icon" />
               <input
                 id="admin-pass"
-                type="password"
+                type={visible ? "text" : "password"}
                 placeholder="Ingresa la contraseña..."
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoFocus
+                autoComplete="current-password"
                 required
-              />
+              /><button className="access-eye" type="button" aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </div>
           </div>
 
@@ -110,7 +113,7 @@ export default function AdminLogin({ onLogin }) {
           >
             {loading ? "Verificando..." : (
               <>
-                Acceder al Panel
+                Iniciar sesión
                 <ArrowRight size={18} />
               </>
             )}
@@ -118,8 +121,8 @@ export default function AdminLogin({ onLogin }) {
         </form>
 
          <div className="admin-login-hint">
-           <Sparkles size={14} />
-           <span>Acceso privado protegido por Supabase Auth</span>
+           <ShieldCheck size={18} />
+           <span>Acceso exclusivo para administradores</span>
         </div>
       </motion.div>
     </div>
