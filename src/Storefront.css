@@ -437,3 +437,23 @@
 @keyframes slide-appear { from { opacity:0; } }
 @keyframes shop-pulse { 50% { scale:1.16; } }
 @keyframes saved-flash { from { background-color:#f6c7d6; } }
+
+/* Keep product photography on a light surface inside dark storefront cards. */
+:root[data-theme="dark"] .store-home :is(.store-product-photo, .store-promo-photo) {
+  color-scheme: light;
+  background: rgb(249 244 246);
+  isolation: isolate;
+}
+:root[data-theme="dark"] .store-home :is(.store-product-photo, .store-promo-photo) img {
+  mix-blend-mode: normal;
+}
+:root[data-theme="dark"] .store-home .store-favorite {
+  background: rgb(255 255 255 / 92%);
+  color: rgb(63 29 43);
+}
+:root[data-theme="dark"] .store-home .store-favorite[aria-pressed="true"] {
+  color: var(--osadia-carmine);
+}
+:root[data-theme="dark"] .store-home :is(.store-price, .store-promo-price) strong {
+  color: rgb(255 133 158);
+}

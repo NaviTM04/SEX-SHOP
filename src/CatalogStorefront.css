@@ -590,3 +590,22 @@
   .mobile-bottom-nav--lingerie [aria-current=true] { color: #a6002a; font-weight: 800; }
 }
 @media (min-width: 600px) and (max-width: 1000px) { .cat-page--lingerie .cat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+
+:root[data-theme="dark"] .cat-page .cat-card-photo {
+  color-scheme: light;
+  background: rgb(249 244 246);
+  isolation: isolate;
+}
+:root[data-theme="dark"] .cat-card-photo :is(img, .cat-sprite-thumb) {
+  mix-blend-mode: normal;
+}
+:root[data-theme="dark"] .cat-card .cat-card-fav {
+  background: rgb(255 255 255 / 95%);
+  color: rgb(63 29 43);
+}
+:root[data-theme="dark"] .cat-card .cat-card-fav.is-active {
+  color: var(--osadia-carmine);
+}
+:root[data-theme="dark"] .cat-card-price strong {
+  color: rgb(255 133 158);
+}
