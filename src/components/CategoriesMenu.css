@@ -57,6 +57,7 @@ html:has(.category-sheet[open]), body:has(.category-sheet[open]) { overflow: hid
 .category-sheet-label svg { flex-shrink: 0; width: 29px; height: 29px; padding: 5px; border: 1px solid white; border-radius: 50%; color: #a5002a; background: #f9dce7; }
 .category-sheet-all { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; min-height: 49px; padding: 8px; text-align: center; border-radius: 40px; background: #a00028; color: #fff; font-size: clamp(12px,3.6vw,16px); font-weight: 700; }
 .category-sheet :is(a,button):focus-visible { outline: 2px solid #a00028; outline-offset: -2px; }
+:root[data-theme="dark"] .category-sheet-tile { color-scheme: light; }
 @media (prefers-reduced-motion: no-preference) {
   .category-sheet[open] { animation: category-sheet-enter .22s ease-out; }
   @keyframes category-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }

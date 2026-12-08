@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { footerLogoUrl } from "../utils/supabase";
 import defaultLogo from "../assets/logo-menu.png";
-import { LockKeyhole } from "lucide-react";
+import { BookOpen, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
 
@@ -104,6 +104,7 @@ function Footer() {
           >
             Contáctanos
           </a>
+          <span className="footer-complaints-book"><BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />Libro de Reclamaciones</span>
         </section>
 
         {hasSocials && <section className="footer-member" data-reveal>

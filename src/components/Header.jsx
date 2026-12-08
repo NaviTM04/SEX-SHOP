@@ -216,6 +216,13 @@ function Header() {
 
       <div className="main-header">
         <Link className="logo" to="/">
+          <svg className="logo-filter-defs" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="logo-white-only" colorInterpolationFilters="sRGB">
+                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -0.2126 -0.7152 -0.0722 0 1" />
+              </filter>
+            </defs>
+          </svg>
           <img className="logo__image" src={menuLogo} alt="Osadía" />
         </Link>
 

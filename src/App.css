@@ -5505,10 +5505,12 @@ html.motion-ready .trust-section .trust-card.motion-reveal.is-revealed:hover { t
 /* Privacidad y seguridad */
 .privacy-page { --privacy-pink: #8F1025; padding-bottom: 78px; background: #FFFCF4; color: #1B0B0E; }
 .privacy-hero { width: min(1180px, calc(100% - 48px)); margin: auto; padding: 76px 0 66px; text-align: center; }
+.privacy-hero-icon { display: grid; width: 48px; height: 48px; margin: 0 auto 17px; place-items: center; border: 1px solid #ead2d3; border-radius: 50%; background: linear-gradient(145deg, #fff, #f8eded); color: var(--privacy-pink); }
 .privacy-eyebrow { color: var(--privacy-pink); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
-.privacy-hero h1 { margin-top: 17px; font: 600 clamp(42px, 5vw, 62px)/1.08 var(--font-display); }
-.privacy-hero h1 em { color: var(--privacy-pink); }
-.privacy-hero > p { max-width: 620px; margin: 20px auto 0; color: #71636b; font-size: 16px; line-height: 1.8; }
+.privacy-hero h1 { margin-top: 17px; font: 600 clamp(38px, 5vw, 60px)/1.12 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
+.privacy-hero h1 em { color: var(--privacy-pink); font-style: normal; }
+.privacy-hero-divider { display: block; width: 72px; height: 2px; margin: 19px auto 0; border-radius: 99px; background: linear-gradient(90deg, #ead2d3, var(--privacy-pink), #ead2d3); }
+.privacy-hero > p { max-width: 590px; margin: 16px auto 0; color: #71636b; font-size: 16px; line-height: 1.8; text-wrap: pretty; }
 .privacy-principles { width: min(1080px, calc(100% - 48px)); margin: 0 auto 76px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .privacy-principles article { padding: 28px; border: 1px solid #E6D8AE; border-radius: 8px; background: white; }
 .privacy-principles article > span { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: #F3E7C3; color: var(--privacy-pink); }
@@ -5530,6 +5532,8 @@ html.motion-ready .trust-section .trust-card.motion-reveal.is-revealed:hover { t
 @media (max-width: 700px) {
   .privacy-hero, .privacy-principles, .privacy-rights, .privacy-note { width: calc(100% - 36px); }
   .privacy-hero { padding: 54px 0 45px; }
+  .privacy-hero h1 { font-size: clamp(34px, 9vw, 46px); }
+  .privacy-hero > p { font-size: 15px; line-height: 1.7; }
   .privacy-principles { grid-template-columns: 1fr; gap: 12px; margin-bottom: 48px; }
   .privacy-principles article { padding: 22px; }
   .privacy-rights { grid-template-columns: 1fr; gap: 24px; padding: 40px 0; }
@@ -13635,6 +13639,14 @@ html.motion-ready .motion-reveal {
   object-position: center 55%;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.main-header > .logo .logo-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .main-header > .logo:hover { transform: scale(1.025); }
