@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CATALOG_CATEGORIES, isSupabaseConfigured, saveFooterLogo, supabase } from "../../utils/supabase";
+import "./AdminOverview.css";
 import ProductFormModal from "./ProductFormModal";
 import AdminLogin from "./AdminLogin";
 import { useShop } from "../../context/ShopContext";
@@ -131,7 +132,14 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="admin-page">
+    <div className="admin-overview">
+      <nav className="overview-nav" aria-label="Secciones del panel">
+        <a href="#resumen"><Layers /> Inicio</a>
+        <a href="#catalogo"><PackageCheck /> Productos</a>
+        <a href="#pedidos"><ClipboardList /> Pedidos</a>
+        <a href="#configuracion"><Edit3 /> Configuración</a>
+      </nav>
+      <div className="admin-page" id="resumen">
       {/* Barra Superior de Control */}
       <header className="admin-header">
         <div className="admin-header-brand">
@@ -139,8 +147,8 @@ export default function AdminDashboard() {
             <Sparkles size={14} />
             <span>PANEL DE CONTROL</span>
           </div>
-          <h1>Gestión de la tienda</h1>
-          <p>Sube nuevos artículos fotográficos, ajusta precios y actualiza el stock en vivo.</p>
+          <h1>¡Hola, Administrador!</h1>
+          <p>Gestiona los productos y pedidos de Osadía.</p>
         </div>
 
         <div className="admin-header-actions">
@@ -207,7 +215,7 @@ export default function AdminDashboard() {
 
       </section>
 
-      <section className="admin-orders-panel">
+      <section id="pedidos" className="admin-orders-panel">
         <div className="admin-section-title">
           <div>
 
@@ -275,7 +283,7 @@ export default function AdminDashboard() {
       </section>
 
       {/* Filtros y Buscador */}
-      <h2 className="admin-catalog-title">Catálogo de productos</h2>
+      <h2 id="catalogo" className="admin-catalog-title">Catálogo de productos</h2>
       <section className="admin-filter-bar">
         <div className="admin-search-wrapper">
           <Search size={18} />
@@ -407,11 +415,12 @@ export default function AdminDashboard() {
         )}
       </section>
 
-      <section className="admin-brand-settings">
+      <section id="configuracion" className="admin-brand-settings">
         <label className="admin-field-label" htmlFor="footer-logo-file">Actualizar logo del pie de página (PNG, hasta 5 MB)</label>
         <input id="footer-logo-file" type="file" accept="image/png" disabled={savingLogo} onChange={updateFooterLogo} />
       </section>
 
+      </div>
       {/* Modal de Crear / Editar */}
       <ProductFormModal 
         isOpen={isModalOpen}

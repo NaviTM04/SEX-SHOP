@@ -1,0 +1,41 @@
+.admin-overview {
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: clamp(150px, 15vw, 224px) minmax(0,1fr);
+  background: #fffafb;
+}
+.overview-nav { padding: 38px 12px; background: linear-gradient(170deg,#330617 55%,#620728); }
+.overview-nav a { display:flex; gap:12px; align-items:center; padding:15px 12px; border-radius:10px; color:white; font-weight:600; }
+.overview-nav a:hover,.overview-nav a:focus-visible { background:#a30640; }
+.overview-nav svg { width:20px; }
+.admin-overview .admin-page { min-width:0; background:#fffafb; color:#321623; padding:clamp(14px,2vw,34px); }
+.admin-overview [id] { scroll-margin-top:190px; }
+.admin-overview .admin-header { background:linear-gradient(90deg,#380317e6,#52022270),url('../../assets/loading-silk.jpg') center/cover; border:0; color:white; }
+.admin-overview .admin-header-brand :is(p,h1),.admin-overview .admin-header-actions .admin-btn { color:white; }
+.admin-overview .admin-header-actions .admin-btn { background:#77062f; }
+.admin-overview .admin-stat-card { background:linear-gradient(150deg,#fff,#fce5ed); border-color:#eecdd9; }
+.admin-overview .admin-stat-icon { color:#b1094b; background:#ffd8e7; border:0; }
+.admin-overview .admin-page :is(.admin-stat-label,.admin-stat-value,.admin-section-title h2,.admin-catalog-title,.admin-table-prod-name,.admin-order-total,.admin-order-customer strong,.admin-field-label) { color:#321323; }
+.admin-overview .admin-page :is(.admin-section-title p,.admin-order-location,.admin-order-items,.admin-table-prod-sub,.admin-order-heading span,.admin-order-customer span) { color:#684757; }
+.admin-overview .admin-page :is(.admin-orders-panel,.admin-table-container,.admin-brand-settings,.admin-order-card) { background:white; border-color:#efd4df; }
+.admin-overview .admin-order-card { background:linear-gradient(110deg,#fff4f8,#fff)!important; }
+.admin-overview .admin-page .admin-table th { background:#f9eaf0; color:#512a3b; }
+.admin-overview .admin-table td { color:#351a29; border-color:#f3dfe7; }
+.admin-overview .admin-table tr:hover td { background:#fff3f7; }
+.admin-overview .admin-page .admin-table-price { color:#aa0037; }
+.admin-overview .admin-page :is(.admin-search-wrapper,.admin-category-filter,.admin-order-side select,.admin-filter-bar input,.admin-filter-bar select,.admin-action-btn,.admin-table-badge,.admin-btn--icon-only) { background:#fff7fa; border-color:#e2bfce; color:#54223a; }
+.admin-overview .admin-table-badge { background:#f7e4ed; }
+@media(max-width:760px){
+  .admin-overview { display:block; }
+  .overview-nav { display:flex; padding:5px; justify-content:space-around; }
+  .overview-nav a { padding:8px 4px; gap:4px; font-size:12px; }
+  .overview-nav svg { width:15px; }
+  .admin-overview .admin-table { display:block; min-width:0; }
+  .admin-overview .admin-table thead { display:none; }
+  .admin-overview .admin-table tbody { display:grid; }
+  .admin-overview .admin-table tr { display:grid; grid-template-columns:56px minmax(0,1fr) auto; align-items:center; padding:14px 10px; gap:6px; border-bottom:1px solid #ecd1dc; }
+  .admin-overview .admin-table td { padding:0; border:0; white-space:normal; }
+  .admin-overview .admin-table td:first-child { grid-row:span 2; }
+  .admin-overview .admin-table td:nth-child(3),.admin-overview .admin-table td:nth-child(6) { display:none; }
+  .admin-overview .admin-table td:last-child { justify-self:end; }
+}
