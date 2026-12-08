@@ -1,7 +1,7 @@
 import { catalogIndex } from "../data/catalogProducts";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
+import { Pause, Play, CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import { openWhatsApp } from "../utils/whatsapp";
 import campaignImage from "../assets/home-lingerie-hero.png";
@@ -46,19 +46,30 @@ function ProductVisual({ cell, className = "" }) {
 export default function Home() {
   const { customProducts, addToCart, toggleFavorite, isFavorite } = useShop();
   const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [progress, setProgress] = useState(0);
   useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (paused || hovered || focused) return;
     const timer = window.setTimeout(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
     }, 3000);
     return () => window.clearTimeout(timer);
-  }, [activeSlide]);
+  }, [activeSlide, paused, hovered, focused]);
   const slide = slides[activeSlide];
   const inventory = customProducts.filter((product) => product.is_active !== false);
   const products = inventory.length ? inventory.slice(0, 5) : findCatalogProducts(featuredIds);
   const promoProducts = inventory.length ? inventory.filter(isDiscounted).slice(0, 4) : findCatalogProducts(promoIds);
   return (
     <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
-      <section className="store-hero" aria-label="Colecciones destacadas">
+      <section onPointerEnter={e => setHovered(e.pointerType === "mouse")} onPointerLeave={() => setHovered(false)} onFocusCapture={e => setFocused(e.target.matches(":focus-visible"))} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }} className="store-hero" aria-label="Colecciones destacadas">
         {slides.map((item, index) => (
           <div key={item.title} className="store-hero-copy store-hero-copy--mobile" inert={index !== activeSlide} style={{ visibility: index === activeSlide ? "visible" : "hidden" }}>
           <p className="store-eyebrow">TU PLACER, SIN LÍMITES <span /></p>
@@ -67,13 +78,14 @@ export default function Home() {
           <Link className="store-hero-button" to={item.to}>Ver colección <ArrowRight size={17} /></Link>
         </div>
         ))}
-        <div className="store-hero-copy store-hero-copy--desktop">
+        <div key={slide.to} className="store-hero-copy store-hero-copy--desktop">
           <p className="store-eyebrow">DESCUBRE EL PLACER</p>
           <h1><b>{activeSlide === 0 ? "A TU" : slide.title}</b> <em>{activeSlide === 0 ? "MANERA" : slide.accent}</em></h1>
           <p className="store-hero-description">{activeSlide === 0 ? <>Lencería, juguetes y mucho más, con la mejor calidad<br /> y total discreción.</> : slide.description}</p>
           <Link className="store-hero-button" to={slide.to}>Comprar ahora <ArrowRight size={17} /></Link>
         </div>
         <div className="store-slide-controls" aria-label="Seleccionar colección">
+          <button type="button" className="slide-play" aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"} onClick={() => setPaused(!paused)}>{paused ? <Play size={13} /> : <Pause size={13} />}</button>
           {slides.map((item, index) => <button key={item.title} type="button" aria-label={`Ver ${item.title}`} aria-pressed={index === activeSlide} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} />)}
         </div>
       </section>
@@ -113,7 +125,7 @@ export default function Home() {
           <p className="store-promos-subtitle">Cuida tu privacidad, disfruta sin límites.</p>
           <Link className="store-promos-cta" to="/ofertas">Ver todas las ofertas <ArrowRight size={15} /></Link>
         </div>
-        <div className="store-promos-grid">
+        <div className="store-promos-grid" onScroll={({currentTarget: row}) => setProgress(row.scrollLeft / Math.max(1, row.scrollWidth - row.clientWidth))}>
           {promoProducts.map((product) => {
             const discount = product.discountPct || (product.old_price > product.price ? Math.round((1 - product.price / product.old_price) * 100) : 0);
             const destination = `/producto/${encodeURIComponent(product.id)}`;
@@ -145,6 +157,7 @@ export default function Home() {
             );
           })}
         </div>
+      {promoProducts.length > 1 && <div className="promo-scroll-line" aria-hidden="true"><i style={{ width: (25 + 75 * progress) + "%" }} /></div>}
       </section>}
       <section className="store-trust-banner" aria-labelledby="store-trust-banner-title">
         <div className="store-trust-inner">
@@ -176,6 +189,18 @@ export default function Home() {
 }
 
 function CategorySection({ expanded = false }) {
+  const grid = useRef(null);
+  useEffect(() => {
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("categories-visible");
+        observer.disconnect();
+      }
+    });
+    observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, []);
   return (
     <section className={expanded ? "store-categories store-categories--all" : "store-categories"} id="categorias">
       <div className="store-section-heading">
@@ -184,9 +209,9 @@ function CategorySection({ expanded = false }) {
           <Link className="store-categories-mobile-link" to="/lenceria">Ver todas <ArrowRight size={17} /></Link>
         </>}
       </div>
-      <div className="store-category-grid">
-        {categories.map((category) => (
-          <Link to={category.to} key={category.name} className={!expanded && category.desktopOnly ? "store-desktop-only" : undefined}>
+      <div ref={grid} className="store-category-grid">
+        {categories.map((category, index) => (
+          <Link style={{ animationDelay: (index * 40) + "ms" }} to={category.to} key={category.name} className={!expanded && category.desktopOnly ? "store-desktop-only" : undefined}>
             <ProductVisual cell={category.cell} />
             <h3>{category.name}{expanded && <ArrowRight size={17} aria-hidden="true" />}</h3>
           </Link>

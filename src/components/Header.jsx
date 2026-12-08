@@ -86,6 +86,18 @@ const topBarMessages = [
 ];
 
 function Header() {
+  const [scrollingDown, setScrollingDown] = useState(false);
+  useEffect(() => {
+    let previous = window.scrollY;
+    const update = () => {
+      const y = Math.max(0, window.scrollY);
+      if (Math.abs(y - previous) < 8 && y > 0) return;
+      setScrollingDown(y > 140 && y > previous);
+      previous = y;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   function toggleTheme() {
     const theme = dark ? "light" : "dark";
@@ -187,7 +199,7 @@ function Header() {
     <button className="theme-toggle" type="button" aria-label="Modo oscuro" title={dark ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={dark} onClick={toggleTheme}>{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span className="theme-toggle-label">Modo oscuro</span></button>
   );
   return (
-    <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
+    <header data-compact={scrollingDown} className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
       <div className="top-bar" role="region" aria-label="Información de la tienda">
         <div className="top-bar__track">
           {[0, 1].map((copy) => (

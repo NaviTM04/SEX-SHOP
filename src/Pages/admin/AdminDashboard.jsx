@@ -72,9 +72,11 @@ export default function AdminDashboard() {
     setIsModalOpen(true);
   };
 
+  const [savedId, setSavedId] = useState(null);
   const handleSaveProduct = async (productData, id) => {
     if (id) {
       await updateCustomProduct(id, productData);
+      setSavedId(id);
       showToast({
         title: "Producto actualizado",
         message: `Se guardaron los cambios de "${productData.name}".`,
@@ -349,7 +351,7 @@ export default function AdminDashboard() {
               {filteredProducts.map((product) => {
                 const categoryObj = CATALOG_CATEGORIES.find(c => c.id === product.category);
                 return (
-                  <tr key={product.id}>
+                  <tr key={product.id} className={savedId === product.id ? "row-just-saved" : undefined} onAnimationEnd={() => { if (savedId === product.id) setSavedId(null); }}>
                     <td>
                       <div className="admin-table-thumb-wrapper">
                         <img 

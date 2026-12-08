@@ -119,7 +119,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
     }
 
     try {
-      setUploading(true);
+      setUploading(imageFile ? "Subiendo imagen…" : "Guardando producto…");
       let finalImageUrl = formData.image || "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
 
       // Si seleccionó un archivo nuevo, lo subimos
@@ -136,6 +136,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
         is_active: true
       };
 
+      setUploading("Guardando producto…");
       await onSave(productPayload, editingProduct?.id);
       onClose();
     } catch (err) {
@@ -362,7 +363,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
               disabled={uploading}
             >
               {uploading ? (
-                <>Subiendo fotografía y guardando...</>
+                <>{uploading}</>
               ) : (
                 <>
                   <Check size={18} />
