@@ -12,8 +12,7 @@
 .access-welcome ul { list-style:none; margin:clamp(28px,6vw,90px) 0 0; display:grid; gap:16px; }
 .access-welcome li svg { box-sizing:content-box; padding:10px; background:#570420; border:1px solid #bd4166; border-radius:50%; }
 .admin-access .admin-login-card { width:100%; max-width:520px; margin:auto; padding:clamp(24px,3.6vw,56px); background:#fffafb; color:#35192b; border:1px solid #edbed1; border-radius:28px; box-shadow:0 15px 45px #63123428; }
-.access-brand { text-align:center; font:700 clamp(44px,5vw,76px)/1 Georgia,serif; color:#71042d; }
-.access-brand small { display:block; font:700 11px var(--font-body); letter-spacing:.36em; margin-top:6px; }
+.access-brand { display:block; width:min(76%, 260px); height:auto; margin-inline:auto; }
 .access-divider { display:flex; align-items:center; gap:12px; margin:22px 0 12px; color:#c01654; }
 .access-divider::after,.access-divider::before { content:''; height:1px; flex:1; background:#edc1d1; }
 .admin-access .admin-login-title { color:#331528; text-align:center; }

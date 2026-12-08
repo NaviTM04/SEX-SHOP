@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Lock, ArrowRight, ShieldCheck, UserRound, Eye, EyeOff, Package, ClipboardList, Layers } from "lucide-react";
+import menuLogo from "../../assets/logo-menu.png";
 import "./AdminAccess.css";
 import { motion } from "framer-motion";
 import { isSupabaseConfigured, isAdminUser, supabase } from "../../utils/supabase";
@@ -67,7 +68,7 @@ export default function AdminLogin({ onLogin }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="access-brand">Osadía<sup>♥</sup><small>VIVE TU DESEO</small></div>
+        <img className="access-brand" src={menuLogo} alt="Osadía" />
         <div className="access-divider" aria-hidden="true">♥</div>
         <h2 className="admin-login-title">Iniciar sesión</h2>
         <p className="admin-login-subtitle">Accede a tu panel administrativo</p>
