@@ -1,4 +1,6 @@
 :root {
+  --osadia-carmine: #D00026;
+  --osadia-carmine-hover: #A80020;
   --font-body: 'Plus Jakarta Sans', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Playfair Display', Georgia, serif;
   --font-brand: 'Great Vibes', cursive;
@@ -164,3 +166,8 @@ img {
   max-width: 100%;
   display: block;
 }
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] .logo__image { background: rgb(255 255 255); border-radius: 8px; padding: 3px 6px; }
+.header .header-actions button.theme-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 36px; padding: 4px; }

@@ -17,7 +17,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CATALOG_CATEGORIES, isSupabaseConfigured, supabase } from "../../utils/supabase";
+import { CATALOG_CATEGORIES, isSupabaseConfigured, saveFooterLogo, supabase } from "../../utils/supabase";
 import ProductFormModal from "./ProductFormModal";
 import AdminLogin from "./AdminLogin";
 import { useShop } from "../../context/ShopContext";
@@ -33,6 +33,22 @@ export default function AdminDashboard() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+
+  const [savingLogo, setSavingLogo] = useState(false);
+  async function updateFooterLogo(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    setSavingLogo(true);
+    try {
+      await saveFooterLogo(file);
+      showToast({ title: "Logo del pie actualizado", type: "success" });
+    } catch (error) {
+      showToast({ title: "No se pudo actualizar el logo", message: error.message, type: "error" });
+    } finally {
+      setSavingLogo(false);
+    }
+  }
 
   const handleLogout = () => {
     sessionStorage.removeItem("sexshop_admin_auth");
@@ -123,11 +139,12 @@ export default function AdminDashboard() {
             <Sparkles size={14} />
             <span>PANEL DE CONTROL</span>
           </div>
-          <h1>Gestión de Catálogo & Productos</h1>
+          <h1>Gestión de la tienda</h1>
           <p>Sube nuevos artículos fotográficos, ajusta precios y actualiza el stock en vivo.</p>
         </div>
 
         <div className="admin-header-actions">
+          <button onClick={handleOpenCreateModal} className="admin-btn admin-btn--primary"><Plus size={18} /> Nuevo producto</button>
           <Link to="/" className="admin-btn admin-btn--ghost" target="_blank">
             <Eye size={16} />
             Ver Tienda
@@ -138,6 +155,8 @@ export default function AdminDashboard() {
           </button>
         </div>
       </header>
+
+
 
       {/* Banner de Estado de Conexión */}
       {!isSupabaseConfigured && (
@@ -159,7 +178,7 @@ export default function AdminDashboard() {
             <Layers size={22} />
           </div>
           <div className="admin-stat-info">
-            <span className="admin-stat-label">Total Productos Creados</span>
+            <span className="admin-stat-label">Productos en catálogo</span>
             <span className="admin-stat-value">{customProducts.length}</span>
           </div>
         </div>
@@ -169,7 +188,7 @@ export default function AdminDashboard() {
             <PackageCheck size={22} />
           </div>
           <div className="admin-stat-info">
-            <span className="admin-stat-label">Categorías Activas</span>
+            <span className="admin-stat-label">Categorías del catálogo</span>
             <span className="admin-stat-value">{CATALOG_CATEGORIES.length}</span>
           </div>
         </div>
@@ -185,18 +204,13 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="admin-stat-card admin-stat-card--cta">
-          <button onClick={handleOpenCreateModal} className="admin-btn admin-btn--primary admin-btn--full">
-            <Plus size={18} />
-            Subir Nuevo Producto
-          </button>
-        </div>
+
       </section>
 
       <section className="admin-orders-panel">
         <div className="admin-section-title">
           <div>
-            <span className="admin-header-pill"><ClipboardList size={14} /> PEDIDOS RECIBIDOS</span>
+
             <h2>Solicitudes de clientes</h2>
             <p>Revisa los datos de entrega y actualiza el estado de cada solicitud.</p>
           </div>
@@ -261,6 +275,7 @@ export default function AdminDashboard() {
       </section>
 
       {/* Filtros y Buscador */}
+      <h2 className="admin-catalog-title">Catálogo de productos</h2>
       <section className="admin-filter-bar">
         <div className="admin-search-wrapper">
           <Search size={18} />
@@ -390,6 +405,11 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         )}
+      </section>
+
+      <section className="admin-brand-settings">
+        <label className="admin-field-label" htmlFor="footer-logo-file">Actualizar logo del pie de página (PNG, hasta 5 MB)</label>
+        <input id="footer-logo-file" type="file" accept="image/png" disabled={savingLogo} onChange={updateFooterLogo} />
       </section>
 
       {/* Modal de Crear / Editar */}

@@ -108,7 +108,7 @@
   padding: 8px 10px;
   border: 0;
   border-radius: 15px;
-  background: linear-gradient(115deg, #e21740, #b40024 70%);
+  background: var(--osadia-carmine);
   box-shadow: 0 12px 25px rgb(181 18 47 / 20%);
   color: #fff;
   font: 800 14px/1.1 var(--font-body), sans-serif;
@@ -306,3 +306,5 @@
 .favorite-removed-toast {
   background: #fff;
 }
+
+.cart-added-toast-view:hover { background: var(--osadia-carmine-hover); }

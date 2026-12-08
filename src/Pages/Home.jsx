@@ -1,5 +1,5 @@
 import { catalogIndex } from "../data/catalogProducts";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
@@ -46,6 +46,12 @@ function ProductVisual({ cell, className = "" }) {
 export default function Home() {
   const { customProducts, addToCart, toggleFavorite, isFavorite } = useShop();
   const [activeSlide, setActiveSlide] = useState(0);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide]);
   const slide = slides[activeSlide];
   const inventory = customProducts.filter((product) => product.is_active !== false);
   const products = inventory.length ? inventory.slice(0, 5) : findCatalogProducts(featuredIds);
@@ -53,16 +59,18 @@ export default function Home() {
   return (
     <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
       <section className="store-hero" aria-label="Colecciones destacadas">
-        <div className="store-hero-copy store-hero-copy--mobile">
+        {slides.map((item, index) => (
+          <div key={item.title} className="store-hero-copy store-hero-copy--mobile" inert={index !== activeSlide} style={{ visibility: index === activeSlide ? "visible" : "hidden" }}>
           <p className="store-eyebrow">TU PLACER, SIN LÍMITES <span /></p>
-          <h1>{slide.title}<em>{slide.accent}</em></h1>
-          <p className="store-hero-description">{slide.description}</p>
-          <Link className="store-hero-button" to={slide.to}>Ver colección <ArrowRight size={17} /></Link>
+          <h1>{item.title}<em>{item.accent}</em></h1>
+          <p className="store-hero-description">{item.description}</p>
+          <Link className="store-hero-button" to={item.to}>Ver colección <ArrowRight size={17} /></Link>
         </div>
+        ))}
         <div className="store-hero-copy store-hero-copy--desktop">
           <p className="store-eyebrow">DESCUBRE EL PLACER</p>
           <h1><b>{activeSlide === 0 ? "A TU" : slide.title}</b> <em>{activeSlide === 0 ? "MANERA" : slide.accent}</em></h1>
-          <p className="store-hero-description">Lencería, juguetes y mucho más, con la mejor calidad<br /> y total discreción.</p>
+          <p className="store-hero-description">{activeSlide === 0 ? <>Lencería, juguetes y mucho más, con la mejor calidad<br /> y total discreción.</> : slide.description}</p>
           <Link className="store-hero-button" to={slide.to}>Comprar ahora <ArrowRight size={17} /></Link>
         </div>
         <div className="store-slide-controls" aria-label="Seleccionar colección">

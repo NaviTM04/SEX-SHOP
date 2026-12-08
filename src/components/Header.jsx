@@ -2,6 +2,7 @@ import CategoriesMenu, { MobileCategoriesSheet } from "./CategoriesMenu";
 
 import { useEffect, useState } from "react";
 import {
+  Moon, Sun,
   Search,
   UserRound,
   Heart,
@@ -85,6 +86,13 @@ const topBarMessages = [
 ];
 
 function Header() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  function toggleTheme() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("osadia-theme", theme); } catch { /* Private browsing */ }
+    setDark(!dark);
+  }
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
@@ -175,6 +183,9 @@ function Header() {
     { name: "Ofertas", path: "/ofertas" },
   ];
 
+  const themeButton = (
+    <button className="theme-toggle" type="button" aria-label="Modo oscuro" title={dark ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={dark} onClick={toggleTheme}>{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span className="theme-toggle-label">Modo oscuro</span></button>
+  );
   return (
     <header className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
       <div className="top-bar" role="region" aria-label="Información de la tienda">
@@ -285,6 +296,7 @@ function Header() {
         </form>
 
         <div className="header-actions">
+          {themeButton}
           {isHome && <button className="store-search-trigger" type="button" aria-label="Ir a buscar productos" onClick={() => document.querySelector(".header--storefront .search-box input")?.focus()}><Search /></button>}
           <Link to="/mi-cuenta" aria-label="Mi cuenta">
             <UserRound />
@@ -332,6 +344,7 @@ function Header() {
             {item.name}
           </NavLink>
         ))}
+        <div className="desktop-theme-control">{themeButton}</div>
       </nav>
 
       <nav className={`mobile-bottom-nav${isLingerie ? " mobile-bottom-nav--lingerie" : ""}`} aria-label="Accesos rápidos">

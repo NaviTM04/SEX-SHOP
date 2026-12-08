@@ -25,9 +25,9 @@
 .saved-rating, .saved-price { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .saved-rating { font-size: 12px; color: #53454c; }
 .saved-rating svg { color: #ae6700; }
-.saved-price strong { color: var(--saved-red); font-size: clamp(17px, 2vw, 25px); white-space: nowrap; }
+.saved-price strong { color: var(--osadia-carmine); font-size: clamp(17px, 2vw, 25px); white-space: nowrap; }
 .saved-price del { color: #655960; font-size: 12px; white-space: nowrap; }
-.saved-page .saved-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin-top: auto; padding: 8px 12px; border: 0; border-radius: 30px; background: var(--saved-red); color: #fff; font: 700 13px/1.2 var(--font-body); text-align: center; cursor: pointer; }
+.saved-page .saved-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; margin-top: auto; padding: 8px 12px; border: 0; border-radius: 30px; background: var(--osadia-carmine); color: #fff; font: 700 13px/1.2 var(--font-body); text-align: center; cursor: pointer; }
 .saved-primary svg { flex-shrink: 0; }
 .saved-empty { display: grid; justify-items: center; gap: 12px; text-align: center; color: #57464e; padding: 36px 16px; }
 .saved-empty > svg { color: var(--saved-red); }
@@ -58,3 +58,5 @@
   .saved-product-details { overflow-wrap: anywhere; }
   .saved-page .saved-primary { padding-inline: 7px; font-size: 12px; }
 }
+
+.saved-page .saved-primary:hover { background: var(--osadia-carmine-hover); }

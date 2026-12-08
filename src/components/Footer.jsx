@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { footerLogoUrl } from "../utils/supabase";
+import defaultLogo from "../assets/logo-menu.png";
 import { LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
@@ -59,12 +62,18 @@ function SocialIcons() {
 }
 
 function Footer() {
+  const [logo, setLogo] = useState(() => footerLogoUrl() || defaultLogo);
+  useEffect(() => {
+    const refresh = () => setLogo(footerLogoUrl() + "?v=" + Date.now());
+    window.addEventListener("footer-logo-updated", refresh);
+    return () => window.removeEventListener("footer-logo-updated", refresh);
+  }, []);
   return (
     <footer className="site-footer">
       <div className={hasSocials ? "footer-main" : "footer-main footer-main--no-socials"}>
         <section className="footer-brand" data-reveal>
           <Link className="footer-logo" to="/">
-            Osad<span>ía</span><b>♥</b>
+            <img src={logo} alt="Osadía" onError={() => setLogo(defaultLogo)} />
           </Link>
           <p className="footer-tagline">TU PLACER, SIN LÍMITES</p>
         </section>

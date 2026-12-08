@@ -67,3 +67,22 @@ export async function uploadProductImage(file) {
 
   return data.publicUrl;
 }
+
+const footerLogoPath = "branding/footer-logo.png";
+
+export function footerLogoUrl() {
+  return supabase?.storage.from("product-images").getPublicUrl(footerLogoPath).data.publicUrl;
+}
+
+export async function saveFooterLogo(file) {
+  if (file.type !== "image/png" || file.size > 5 * 1024 * 1024) {
+    throw new Error("Selecciona una imagen PNG de hasta 5 MB.");
+  }
+  const bitmap = await createImageBitmap(file);
+  bitmap.close();
+  const { error } = await supabase.storage.from("product-images").upload(footerLogoPath, file, {
+    upsert: true, cacheControl: "0", contentType: "image/png"
+  });
+  if (error) throw error;
+  window.dispatchEvent(new Event("footer-logo-updated"));
+}

@@ -402,7 +402,7 @@
 .cat-card-price strong {
   font-size: 20px;
   font-weight: 800;
-  color: #c8001d;
+  color: var(--osadia-carmine);
 }
 
 .cat-card-price del {
@@ -420,7 +420,7 @@
   min-height: 40px;
   border: 0;
   border-radius: 99px;
-  background: #b8001c;
+  background: var(--osadia-carmine);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -429,7 +429,7 @@
 }
 
 .cat-card-add:hover {
-  background: #d40020;
+  background: var(--osadia-carmine-hover);
 }
 
 .cat-empty {
@@ -578,7 +578,7 @@
   .cat-page--lingerie .cat-main { padding-inline: 14px; }
   .cat-lingerie-types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .cat-lingerie-types button { min-height: 36px; padding: 6px clamp(10px,2vw,22px); border-radius: 25px; border: 1px solid #f3ccd9; color: #730320; background: #fbe5ec; cursor: pointer; font: 600 clamp(11px, 1.8vw, 16px) var(--font-body); }
-  .cat-lingerie-types button[aria-pressed=true] { background: #a6002a; color: white; border-color: #a6002a; }
+  .cat-lingerie-types button[aria-pressed=true] { background: var(--osadia-carmine); color: white; border-color: var(--osadia-carmine); }
   .cat-page--lingerie :is(.cat-mobile-filter-btn,.cat-sort select) { border-radius: 25px; }
   .cat-page--lingerie .cat-card { border-radius: 15px; box-shadow: none; }
   .cat-page--lingerie .cat-card-photo { background: #fae9ef; }

@@ -52,10 +52,10 @@
 .store-rating { display: flex; align-items: center; gap: 4px; color: #f4a300; margin: 10px 0; font-size: 13px; min-height: 18px; }
 .store-rating span { color: #57545a; }
 .store-price { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0 14px; }
-.store-price strong { color: #db001c; font-size: 26px; letter-spacing: -.7px; }
+.store-price strong { color: var(--osadia-carmine); font-size: 26px; letter-spacing: -.7px; }
 .store-price del { color: #999; font-size: 16px; }
-.store-home .store-add { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 50px; min-height: 46px; background: linear-gradient(110deg, #b80016, #d00020); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
-.store-add:hover { filter: brightness(1.1); }
+.store-home .store-add { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 50px; min-height: 46px; background: var(--osadia-carmine); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+
 .store-home .store-preview-note { font-size: 11px; color: #767078; margin-top: 12px; text-align: center; }
 .store-promos { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: center; max-width: 1536px; margin: 0 auto 36px; padding: 12px 24px 0; }
 .store-promos-eyebrow { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #7c7478; margin-bottom: 10px; }
@@ -76,7 +76,7 @@
 .store-promo-body { padding: 12px 14px 14px; }
 .store-promo-body h3 { font-size: 14px; font-weight: 600; color: #221f20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-promo-price { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
-.store-promo-price strong { font-size: 17px; font-weight: 800; color: #c8001d; }
+.store-promo-price strong { font-size: 17px; font-weight: 800; color: var(--osadia-carmine); }
 .store-promo-price del { font-size: 12px; color: #9c9598; }
 
 .store-trust-banner { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 34px; background: linear-gradient(90deg, #5d010d 0%, #860618 30%, #f4e6e4 42%, #f8ecea 100%); color: #fff; }
@@ -135,8 +135,8 @@
   .header--storefront .mobile-bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; width: 100%; border-top: 1px solid #eee; box-shadow: 0 -3px 10px #00000003; background: #fff; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); min-height: 65px; gap: 6px; }
   .header--storefront .mobile-bottom-nav > :is(a,button) { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; color: #111; border: 0; border-radius: 0; font-size: 10px; font-weight: 500; padding: 0 0 8px; min-height: 46px; }
   .header--storefront .mobile-bottom-nav svg { width: 24px; height: 24px; stroke-width: 1.7; }
-  .header--storefront .mobile-bottom-nav > [aria-current=page] { color: #d00020; border-bottom: 2px solid #d00020; }
-  .header--storefront .mobile-bottom-nav > [aria-current=page] svg { fill: #d00020; stroke: #d00020; }
+  .header--storefront .mobile-bottom-nav > [aria-current=page] { color: var(--osadia-carmine); border-bottom: 2px solid var(--osadia-carmine); }
+  .header--storefront .mobile-bottom-nav > [aria-current=page] svg { fill: var(--osadia-carmine); stroke: var(--osadia-carmine); }
   .header--storefront .mobile-bottom-nav i { top: -3px; left: 55%; right: auto; background: #d00020; }
   .app-shell--home .site-footer { display: none; }
   .store-home { padding: 0 5px 16px; }
@@ -181,7 +181,10 @@
 @media (max-width: 360px) { .header--storefront .main-header { column-gap: 10px; } .header--storefront .header-actions { gap: 13px; } .header--storefront .logo div { font-size: 26px; } .store-category-grid { gap: 8px; } .store-category-grid h3 { font-size: 8px; } .store-home .store-hero-button { margin-top: 8px; padding: 6px 10px; } .store-slide-controls { bottom: 1%; } .store-home .store-hero h1 { font-size: 28px; } .store-hero-copy { width: 57%; } }
 @media (prefers-reduced-motion: reduce) { .store-category-grid .store-product-visual { transition: none; } }
 @media (max-width: 1000px) {
-  .store-hero { aspect-ratio: 2.1; }
+  .store-hero { aspect-ratio: auto; display: grid; }
+  .store-hero::after { content: ""; grid-area: 1 / 1; width: 100%; aspect-ratio: 2.1; pointer-events: none; }
+  .store-hero-copy--mobile { grid-area: 1 / 1; padding-bottom: 32px; }
+  .store-home .store-hero-button { min-height: 44px; }
   .store-home .store-hero-description { max-width: 100%; }
   .store-home .store-hero-button { margin-top: 9px; }
   .header--storefront .search-box > button { min-height: 0; border-radius: 50%; background: transparent; box-shadow: none; }
@@ -353,4 +356,56 @@
   .store-category-directory .store-category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .store-category-directory .store-product-visual { width: min(100%, 135px); }
   .app-shell--directory .mobile-bottom-nav { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+
+.store-home .store-add:hover { background: var(--osadia-carmine-hover); }
+
+.desktop-theme-control, .theme-toggle-label { display: none; }
+@media (min-width: 1001px) {
+  .header .main-header .header-actions button.theme-toggle { display: none; }
+  .header .desktop-theme-control { display: flex; align-items: center; }
+  .desktop-theme-control .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    flex: none;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 1px solid #d9a6b0;
+    border-radius: 24px;
+    background: #fff3f6;
+    color: #790025;
+    cursor: pointer;
+  }
+  .theme-toggle .theme-toggle-label { display: inline; font-size: 13px; white-space: nowrap; }
+  .theme-toggle svg { width: 18px; height: 18px; }
+}
+
+@media (max-width: 1000px) {
+  .header--storefront .main-header .header-actions {
+    align-items: center;
+    gap: clamp(2px, 1vw, 8px);
+  }
+  .header--storefront .main-header .header-actions > :is(a, button) {
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+  }
+  .header--storefront .main-header .header-actions > :is(a, button) > svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+  }
+  .header--storefront .main-header .header-cart-trigger .header-count {
+    top: 3px;
+    right: 0;
+  }
 }

@@ -217,7 +217,7 @@
 .pd-price-row strong {
   font-size: 36px;
   font-weight: 800;
-  color: #b8001c;
+  color: var(--osadia-carmine);
   letter-spacing: -0.8px;
 }
 
@@ -324,7 +324,7 @@
   height: 48px;
   border: 0;
   border-radius: 99px;
-  background: #b8001c;
+  background: var(--osadia-carmine);
   color: #fff;
   font-size: 15px;
   font-weight: 700;
@@ -332,7 +332,7 @@
 }
 
 .pd-add-btn:hover {
-  background: #d40020;
+  background: var(--osadia-carmine-hover);
 }
 
 .pd-fav-btn {

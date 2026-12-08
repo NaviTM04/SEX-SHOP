@@ -1,5 +1,5 @@
 /* Checkout reference: styles are isolated from catalog and account pages. */
-.checkout-reference { --checkout-red: #ce001b; background: #fff; color: #111; padding: 34px max(24px, calc((100vw - 1120px) / 2)) 0; font-family: var(--font-body); }
+.checkout-reference { --checkout-red: var(--osadia-carmine); background: #fff; color: #111; padding: 34px max(24px, calc((100vw - 1120px) / 2)) 0; font-family: var(--font-body); }
 .checkout-reference h1, .checkout-reference h2, .checkout-reference h3 { font-family: var(--font-body); color: #111; letter-spacing: -.7px; }
 .checkout-reference .checkout-header { margin-bottom: 22px; }
 .checkout-reference .checkout-header h1 { font-size: clamp(28px, 3.3vw, 38px); font-weight: 800; margin: 0 0 8px; }
@@ -11,7 +11,7 @@
 .checkout-steps li:not(:last-child)::after { content: ''; height: 2px; background: #c8c8cb; position: absolute; width: calc(100% - 44px); left: calc(50% + 22px); top: 18px; }
 .checkout-steps li > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(#b9b9b9, #999); color: #fff; font-size: 20px; font-weight: 700; }
 .checkout-steps li.is-current { color: var(--checkout-red); }
-.checkout-steps li.is-current > span { background: linear-gradient(135deg, #e00023, #ae0017); }
+.checkout-steps li.is-current > span { background: var(--osadia-carmine); }
 .checkout-reference .checkout-card { padding: 22px; border: 1px solid #e6e5e9; border-radius: 16px; box-shadow: none; background: #fff; }
 .checkout-reference .checkout-section-heading { align-items: center; gap: 15px; margin-bottom: 20px; }
 .checkout-reference .checkout-section-heading > svg { color: var(--checkout-red); flex-shrink: 0; }
@@ -41,7 +41,7 @@
 .checkout-reference .checkout-payment-note { color: #707078; line-height: 1.5; }
 .checkout-terms { display: flex; align-items: flex-start; gap: 12px; margin: 20px -22px -22px; padding: 20px 22px; border-top: 1px solid #eee; font-size: 13px; line-height: 1.6; }
 .checkout-terms a { color: var(--checkout-red); text-decoration: underline; }
-.checkout-reference .checkout-submit { border: 0; border-radius: 40px; min-height: 58px; background: linear-gradient(110deg, #b70018, #db001f); font-size: 18px; gap: 16px; }
+.checkout-reference .checkout-submit { border: 0; border-radius: 40px; min-height: 58px; background: var(--osadia-carmine); font-size: 18px; gap: 16px; }
 .checkout-reference .checkout-submit:disabled { opacity: .6; cursor: wait; }
 .checkout-back { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--checkout-red); font-size: 14px; font-weight: 600; padding: 0 0 10px; }
 .checkout-sidebar { padding-top: 28px; display: grid; gap: 16px; min-width: 0; }
@@ -121,7 +121,7 @@
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 .checkout-reference .checkout-payment:hover { border-color: #d47785; }
-.checkout-reference .checkout-payment.is-selected { border-color: #c81025; background: #fff5f6; }
+.checkout-reference .checkout-payment.is-selected { border-color: var(--osadia-carmine); background: #fff5f6; }
 .checkout-reference .checkout-payment:focus-within { outline: 2px solid #b00020; outline-offset: 2px; }
 .checkout-reference .checkout-payment input[type="radio"] { width: 17px; height: 17px; }
 .checkout-reference .checkout-payment > svg { width: 28px; height: 28px; justify-self: center; }
@@ -157,3 +157,5 @@
 @media (prefers-reduced-motion: reduce) {
   .checkout-reference .checkout-payment { transition: none; }
 }
+
+.checkout-reference .checkout-submit:hover { background: var(--osadia-carmine-hover); }
