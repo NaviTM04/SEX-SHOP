@@ -6,10 +6,11 @@ import {
   Check, 
   ArrowLeft,
   Image as ImageIcon,
-  DollarSign,
+  Trash2,
   Tag,
   Package
 } from "lucide-react";
+import "./ProductEditor.css";
 import { CATALOG_CATEGORIES, uploadProductImage } from "../../utils/supabase";
 
 const emptyFormData = {
@@ -148,17 +149,18 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
   return (
     <div className="admin-modal-backdrop" onClick={onClose}>
       <div 
-        className="admin-modal-card" 
+        className="admin-modal-card product-editor" role="dialog" aria-modal="true" aria-labelledby="editor-title" 
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
       >
         <div className="admin-modal-header">
+          <span className="editor-wordmark">Osadía<sup>♥</sup></span>
           <div>
             <span className="admin-modal-eyebrow">
               <Sparkles size={13} />
-              {editingProduct ? "EDICIÓN DE ARTÍCULO" : "NUEVO PRODUCTO"}
+              {editingProduct ? "EDICIÓN DE PRODUCTO" : "NUEVO PRODUCTO"}
             </span>
-            <h2 className="admin-modal-title">
+            <h2 id="editor-title" className="admin-modal-title">
               {editingProduct ? "Editar Producto" : "Publicar Nuevo Producto"}
             </h2>
           </div>
@@ -170,7 +172,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
         <form onSubmit={handleSubmit} className="admin-modal-form">
           {/* Subida de Imagen */}
           <div className="admin-form-section">
-            <label className="admin-field-label">Imagen del Producto *</label>
+            <label className="admin-field-label">Imagen del producto * <small>PNG, JPG o WebP · Máx. 5 MB</small></label>
             <div 
               className={`admin-image-dropzone ${isDragging ? "dragging" : ""} ${imagePreview ? "has-image" : ""}`}
               onDragOver={handleDragOver}
@@ -182,7 +184,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
                 type="file" 
                 ref={fileInputRef} 
                 onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 style={{ display: "none" }}
               />
 
@@ -205,6 +207,10 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
               )}
             </div>
 
+            <div className="editor-upload-actions">
+              <button type="button" onClick={() => fileInputRef.current?.click()}><UploadCloud size={17} /> Seleccionar archivo</button>
+              {imagePreview && <button type="button" aria-label="Quitar imagen" onClick={() => { setImageFile(null); setImagePreview(""); setFormData(prev => ({ ...prev, image: "" })); fileInputRef.current.value = ""; }}><Trash2 size={17} /></button>}
+            </div>
             {/* Opción alternativa de URL directa */}
             <div className="admin-url-alt">
               <span>O pega una URL directa de imagen:</span>
@@ -222,7 +228,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
           </div>
 
           {/* Datos Generales */}
-          <div className="admin-form-grid-2">
+          <div className="admin-form-grid-2 editor-identity">
             <div className="admin-field-group">
               <label className="admin-field-label">Nombre del Producto *</label>
               <input 
@@ -256,7 +262,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
             <div className="admin-field-group">
               <label className="admin-field-label">Precio Actual (S/.) *</label>
               <div className="admin-input-icon-group">
-                <DollarSign size={16} />
+                <span className="editor-currency">S/</span>
                 <input 
                   type="number" 
                   step="0.10"
@@ -273,7 +279,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
             <div className="admin-field-group">
               <label className="admin-field-label">Precio Anterior (Tachado)</label>
               <div className="admin-input-icon-group">
-                <DollarSign size={16} />
+                <span className="editor-currency">S/</span>
                 <input 
                   type="number" 
                   step="0.10"
@@ -360,7 +366,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
               ) : (
                 <>
                   <Check size={18} />
-                  {editingProduct ? "Actualizar Producto" : "Publicar en Catálogo"}
+                  {editingProduct ? "Guardar cambios" : "Publicar en Catálogo"}
                 </>
               )}
             </button>
