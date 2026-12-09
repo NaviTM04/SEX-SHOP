@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { footerLogoUrl } from "../utils/supabase";
-import defaultLogo from "../assets/logo-menu.png";
+import defaultLogo from "../assets/osadia-footer-logo.png";
 import { BookOpen, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
@@ -62,7 +62,7 @@ function SocialIcons() {
 }
 
 function Footer() {
-  const [logo, setLogo] = useState(() => footerLogoUrl() || defaultLogo);
+  const [logo, setLogo] = useState(defaultLogo);
   useEffect(() => {
     const refresh = () => setLogo(footerLogoUrl() + "?v=" + Date.now());
     window.addEventListener("footer-logo-updated", refresh);

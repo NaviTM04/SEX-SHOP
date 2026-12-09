@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   ChevronRight,
   Headphones,
   Heart,
@@ -12,7 +11,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingCart,
-  Star,
   Truck,
 } from "lucide-react";
 import { useShop } from "../../context/ShopContext";
@@ -111,8 +109,8 @@ function ProductShowcase({ product }) {
   const savings = oldPrice > price ? oldPrice - price : 0;
   const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : [];
   const colorInfo = COLOR_MAP[product.color?.toLowerCase()];
-  const reviewsCount = product.reviews || 320;
-  const sku = product.sku || `OS-${String(product.id).slice(-3).toUpperCase().padStart(3, "0")}`;
+  const sku = product.sku;
+  const salesLine = product.short_description?.trim() || getProductDescription({ ...product, description: "" });
 
   const additionalImages = Array.isArray(product.images) ? product.images : [];
   const imageUrls = [product.image, ...additionalImages].filter((url) => typeof url === "string" && url.trim());
@@ -205,18 +203,11 @@ function ProductShowcase({ product }) {
             </div>
 
             <div className="pd-meta-row">
-              <div className="pd-stars">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={15} fill="#f4a300" color="#f4a300" />
-                ))}
-                <strong>{Number(product.rating || 4.8).toFixed(1)}</strong>
-                <span>({reviewsCount} reseñas)</span>
-              </div>
-              <span className="pd-sku">SKU: {sku}</span>
+              {sku && <span className="pd-sku">SKU: {sku}</span>}
             </div>
 
             <p className="pd-tagline">
-              Sensual, elegante y cómodo. Ideal para sentirte increíble.
+              {salesLine}
             </p>
 
             {sizes.length > 0 && <div className="pd-option">
@@ -323,26 +314,12 @@ function ProductShowcase({ product }) {
               >
                 Especificaciones
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "reviews"}
-                className={activeTab === "reviews" ? "is-active" : ""}
-                onClick={() => setActiveTab("reviews")}
-              >
-                Opiniones ({reviewsCount})
-              </button>
             </div>
 
             <div className="pd-tab-panel">
               {activeTab === "description" && (
                 <>
                   <p>{getProductDescription(product)}</p>
-                  <ul className="pd-checklist">
-                    <li><CheckCircle2 size={16} /> Encaje de alta calidad</li>
-                    <li><CheckCircle2 size={16} /> Ajuste cómodo</li>
-                    <li><CheckCircle2 size={16} /> Disponible en varias tallas</li>
-                  </ul>
                 </>
               )}
 
@@ -357,14 +334,6 @@ function ProductShowcase({ product }) {
                 </ul>
               )}
 
-              {activeTab === "reviews" && (
-                <div className="pd-reviews-box">
-                  <p>
-                    <strong>{Number(product.rating || 4.8).toFixed(1)} de 5.0</strong> basado en {reviewsCount} compras verificadas.
-                  </p>
-                  <p>“Excelente calidad, empaque totalmente discreto y envío rápido.”</p>
-                </div>
-              )}
             </div>
           </div>
 

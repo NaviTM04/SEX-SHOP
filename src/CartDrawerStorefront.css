@@ -64,7 +64,8 @@
   line-height: 1.5;
 }
 
-.cd-empty > button {
+.cd-empty > button,
+.cd-empty-cta {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,15 +81,18 @@
   font: 700 clamp(16px, 4vw, 19px)/1.2 var(--font-body), sans-serif;
   cursor: pointer;
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  text-decoration: none;
 }
 
-.cd-empty > button:hover {
+.cd-empty > button:hover,
+.cd-empty-cta:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 28px rgb(181 18 47 / 25%);
   filter: saturate(1.08);
 }
 
-.cd-empty > button:focus-visible {
+.cd-empty > button:focus-visible,
+.cd-empty-cta:focus-visible {
   outline: 3px solid #d2a044;
   outline-offset: 4px;
 }
@@ -115,7 +119,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cd-empty-art { animation: none; }
-  .cd-empty > button { transition: none; }
+  .cd-empty > button,
+  .cd-empty-cta { transition: none; }
 }
 
 /* Encabezado */
@@ -470,6 +475,13 @@
   object-fit: contain;
 }
 
+.cd-pay-yape img {
+  height: 19px;
+  width: 19px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
 .cd-pay-yape.is-fallback img {
   display: none;
 }
@@ -633,6 +645,7 @@
   }
   .cd-pay-box > svg { width: 25px; height: 25px; }
   .cd-pay-box img { width: auto; height: 34px; max-width: 54px; }
+  .cd-pay-yape img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
 
   .cd-btn-primary { min-height: 52px; gap: 9px; font-size: 15px; }
   .cd-btn-primary svg { width: 20px; height: 20px; }

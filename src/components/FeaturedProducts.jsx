@@ -74,11 +74,11 @@ export default function FeaturedProducts() {
 
             <div className="home-featured-body">
               <div className="home-featured-meta">
-                <span className="home-featured-mat">{product.material || "Silicona médica"}</span>
-                <span className="home-featured-rating">
+                {product.material && <span className="home-featured-mat">{product.material}</span>}
+                {!product.preview && Number(product.rating) > 0 && Number(product.reviews) > 0 && <span className="home-featured-rating">
                   <Star size={13} fill="#FFB800" color="#FFB800" />
-                  {Number(product.rating || 5).toFixed(1)}
-                </span>
+                  {Number(product.rating).toFixed(1)} · {Number(product.reviews)} reseñas
+                </span>}
               </div>
 
               <h3 

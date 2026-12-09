@@ -3170,29 +3170,405 @@ html.motion-ready .trust-section .trust-card.motion-reveal.is-revealed:hover { t
 }
 
 /* MÃ©todos de pago */
-.payments-page { --payments-pink: #8F1025; padding-bottom: 84px; background: #FFFCF4; color: #1B0B0E; }
-.payments-hero { width: min(1180px, calc(100% - 48px)); margin: auto; padding: 76px 0 54px; text-align: center; }
-.payments-eyebrow { color: var(--payments-pink); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
-.payments-hero h1 { margin-top: 17px; font: 600 clamp(42px, 5vw, 62px)/1.08 var(--font-display); }
-.payments-hero h1 em { color: var(--payments-pink); }
-.payments-hero p { max-width: 580px; margin: 19px auto 0; color: #71636b; font-size: 16px; line-height: 1.8; }
-.payments-methods { width: min(1080px, calc(100% - 48px)); margin: 0 auto 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.payments-method-card { position: relative; min-height: 230px; padding: 26px; border: 1px solid #E6D8AE; border-radius: 8px; background: #fff; }
-.payments-method-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #F3E7C3; color: var(--payments-pink); }
-.payments-method-tag { position: absolute; top: 27px; right: 22px; color: #8b7680; font-size: 11px; }
-.payments-method-card h2 { margin-top: 22px; font-size: 18px; }
-.payments-method-card p, .payments-status p { margin-top: 9px; color: #71636b; font-size: 14px; line-height: 1.75; }
-.payments-status { width: min(1080px, calc(100% - 48px)); margin: auto; display: flex; align-items: flex-start; gap: 16px; padding: 22px 24px; border-left: 3px solid var(--payments-pink); background: #faedf2; }
-.payments-status-icon { flex: 0 0 auto; color: var(--payments-pink); }
-.payments-status strong { font-size: 14px; }
-.payments-status p { margin-top: 5px; font-size: 13px; }
+.payments-page {
+  --payments-pink: #9c0d24;
+  --payments-rose: #b81d38;
+  --payments-border: #efe1e5;
+  padding: 20px 0 84px;
+  background:
+    radial-gradient(ellipse 38% 32% at 0% 8%, rgb(249 224 232 / 55%), transparent 70%),
+    radial-gradient(ellipse 38% 36% at 100% 72%, rgb(249 224 232 / 52%), transparent 70%),
+    #fffcfd;
+  color: #181214;
+}
+
+.payments-hero {
+  width: min(1160px, calc(100% - 48px));
+  margin: auto;
+  padding: 46px 0 38px;
+  text-align: center;
+}
+
+.payments-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: #5c4e53;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.payments-eyebrow::before,
+.payments-eyebrow::after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: rgb(156 13 36 / 50%);
+}
+
+.payments-hero h1 {
+  margin-top: 14px;
+  font: 700 clamp(40px, 5.2vw, 62px)/1.05 var(--font-display);
+  color: #161012;
+}
+
+.payments-hero h1 em {
+  color: var(--payments-pink);
+  font-style: italic;
+}
+
+.payments-hero p {
+  max-width: 560px;
+  margin: 14px auto 0;
+  color: #5a4f54;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.payments-methods {
+  width: min(1160px, calc(100% - 48px));
+  margin: 0 auto 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.payments-method-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 256px;
+  padding: 26px 24px 24px;
+  border: 1px solid var(--payments-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(156 13 36 / 4%);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.payments-method-card:hover {
+  transform: translateY(-2px);
+  border-color: #e6c9d2;
+  box-shadow: 0 14px 32px rgb(156 13 36 / 8%);
+}
+
+.payments-card-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.payments-method-icon {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #f7dce2;
+  border-radius: 14px;
+  background: #fdf0f3;
+  color: var(--payments-pink);
+}
+
+.payments-card-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.payments-method-tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #faecf0;
+  color: #7c4b56;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.payments-method-card h2 {
+  margin-top: 6px;
+  color: #181214;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.payments-method-card > p {
+  margin-top: 16px;
+  color: #4f454a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.payments-brand-strip {
+  margin-top: auto;
+  padding-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 82px;
+}
+
+.payments-brand-divider {
+  width: 1px;
+  height: 24px;
+  background: #e5dbe0;
+  flex: 0 0 1px;
+}
+
+.payments-brand-divider--tall {
+  height: 44px;
+}
+
+.payments-brand-strip--wallets {
+  gap: 24px;
+}
+
+.payments-logo-yape {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgb(95 18 112 / 22%);
+}
+
+.payments-logo-yape svg,
+.payments-logo-yape img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.payments-logo-plin {
+  display: inline-flex;
+  width: 66px;
+  height: 66px;
+  align-items: center;
+  justify-content: center;
+}
+
+.payments-logo-plin img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.payments-brand-strip--cards,
+.payments-brand-strip--banks {
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+
+.payments-brand-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.payments-brand-visa {
+  color: #1434cb;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.03em;
+}
+
+.payments-brand-mc svg {
+  width: 38px;
+  height: 24px;
+  display: block;
+}
+
+.payments-brand-amex {
+  flex-direction: column;
+  align-items: center;
+  color: #006fcf;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: .04em;
+}
+
+.payments-brand-diners {
+  gap: 4px;
+  color: #004b87;
+}
+
+.payments-brand-diners svg {
+  width: 22px;
+  height: 22px;
+}
+
+.payments-brand-diners span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.payments-brand-diners strong {
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.payments-brand-diners small {
+  font-size: 5.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.payments-bank-bcp {
+  color: #002a8d;
+  font-size: 14px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.02em;
+}
+
+.payments-bank-bcp i {
+  color: #ff7800;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.payments-bank-bbva {
+  color: #004481;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+
+.payments-bank-interbank {
+  gap: 5px;
+  color: #009c4d;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.payments-bank-interbank b {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #0039a6 60%, #00a850 60%);
+}
+
+.payments-bank-scotiabank {
+  color: #ec111a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.payments-trust-bar {
+  width: min(1160px, calc(100% - 48px));
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 20px 12px;
+  border: 1px solid #f7e0e6;
+  border-radius: 16px;
+  background: #fdf2f4;
+}
+
+.payments-trust-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 4px 18px;
+  border-right: 1px solid #eed2d9;
+}
+
+.payments-trust-item:last-child {
+  border-right: 0;
+}
+
+.payments-trust-icon {
+  display: grid;
+  flex: 0 0 auto;
+  color: var(--payments-pink);
+}
+
+.payments-trust-item strong {
+  display: block;
+  color: #181214;
+  font-size: 15px;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.payments-trust-item p {
+  margin-top: 2px;
+  color: #5c5055;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+@media (max-width: 1020px) {
+  .payments-methods {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+  }
+
+  .payments-method-card {
+    min-height: 0;
+  }
+
+  .payments-trust-bar {
+    grid-template-columns: 1fr;
+    max-width: 580px;
+    padding: 10px 20px;
+  }
+
+  .payments-trust-item {
+    justify-content: flex-start;
+    padding: 14px 4px;
+    border-right: 0;
+    border-bottom: 1px solid #eed2d9;
+  }
+
+  .payments-trust-item:last-child {
+    border-bottom: 0;
+  }
+}
 
 @media (max-width: 700px) {
-  .payments-page { padding-bottom: 56px; }
-  .payments-hero, .payments-methods, .payments-status { width: calc(100% - 36px); }
-  .payments-hero { padding: 54px 0 38px; }
-  .payments-methods { grid-template-columns: 1fr; gap: 12px; }
-  .payments-method-card { min-height: 0; padding: 22px; }
+  .payments-page {
+    padding: 10px 0 56px;
+  }
+
+  .payments-hero,
+  .payments-methods,
+  .payments-trust-bar {
+    width: calc(100% - 32px);
+  }
+
+  .payments-hero {
+    padding: 36px 0 28px;
+  }
+
+  .payments-eyebrow::before,
+  .payments-eyebrow::after {
+    width: 24px;
+  }
+
+  .payments-method-card {
+    padding: 22px 18px;
+  }
+
+  .payments-brand-strip--cards,
+  .payments-brand-strip--banks {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
 }
 
 /* Envios discretos: jerarquía editorial adaptable al tema */
@@ -13756,7 +14132,7 @@ html.motion-ready .motion-reveal {
   }
   .cart-mobile-payment-grid svg { color: #1d1920; }
   .cart-mobile-payment-grid img { width: 46px; height: 31px; object-fit: contain; }
-  .cart-mobile-yape img { width: 54px; }
+  .cart-mobile-yape img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
   .cart-mobile-plin img { width: 42px; }
   .cart-benefits {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -13835,12 +14211,12 @@ html.motion-ready .motion-reveal {
 
 .footer-brand .footer-logo img {
   display: block;
-  width: min(200px, 100%);
+  width: min(270px, 100%);
   height: auto;
-  max-height: 80px;
+  max-height: 160px;
   object-fit: contain;
-  background-color: rgb(255 255 255);
-  border-radius: 6px;
+  background-color: transparent;
+  border-radius: 0;
 }
 
 /* Panel de gestión */

@@ -11,7 +11,7 @@ const questions = [
   },
   {
     question: "¿A qué lugares realizan envíos?",
-    answer: "Realizamos envíos dentro de las zonas disponibles en Lima. La cobertura, el costo y el plazo estimado se confirman al coordinar tu pedido.",
+    answer: "Realizamos envíos a todo el Perú. El costo y el plazo estimado se confirman según el destino antes de completar tu compra.",
     link: "/envios-discretos",
     linkLabel: "Más información sobre envíos",
   },

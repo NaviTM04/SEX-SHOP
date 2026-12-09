@@ -322,7 +322,7 @@ function Header() {
             <span className="header-action-label">Mi cuenta</span>
           </Link>
 
-          <button className="header-favorites-trigger" type="button" onClick={openFavoritesDrawer}>
+          <button className="header-favorites-trigger" type="button" aria-label={`Abrir favoritos, ${favorites.length} ${favorites.length === 1 ? "producto" : "productos"}`} onClick={openFavoritesDrawer}>
             <Heart />
             <span className="header-action-label">Favoritos</span>
             <i className="header-count" key={favorites.length}>

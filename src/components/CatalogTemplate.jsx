@@ -408,11 +408,11 @@ export default function CatalogTemplate({
 
                     <div className="cat-card-body">
                       <h3>{product.name}</h3>
-                      <div className="cat-card-rating">
+                      {!product.preview && Number(product.rating) > 0 && Number(product.reviews) > 0 && <div className="cat-card-rating">
                         <Star size={14} fill="#f4a300" color="#f4a300" />
-                        <strong>{Number(product.rating || 4.8).toFixed(1)}</strong>
-                        <span>({product.reviews || 120} reseñas)</span>
-                      </div>
+                        <strong>{Number(product.rating).toFixed(1)}</strong>
+                        <span>({Number(product.reviews)} reseñas)</span>
+                      </div>}
                       <div className="cat-card-price">
                         <strong>S/ {price.toFixed(2)}</strong>
                         {oldPrice > price && <del>S/ {oldPrice.toFixed(2)}</del>}

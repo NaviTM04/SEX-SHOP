@@ -19,6 +19,7 @@ import { useShop } from "../../context/ShopContext";
 import { allCatalogProducts } from "../../data/catalogProducts";
 import { isSupabaseConfigured } from "../../utils/supabase";
 import plinLogo from "../../assets/plin-logo.png";
+import yapeLogo from "../../assets/yape-logo.png";
 import categorySprite from "../../assets/home-product-sprite.png";
 import desktopSprite from "../../assets/home-desktop-products.png";
 import "./Carrito.css";
@@ -264,7 +265,7 @@ function Carrito() {
                 <h4>Métodos de pago</h4>
                 <div className="cart-mobile-payment-grid">
                   <div><CreditCard size={25} /><span>Tarjetas</span></div>
-                  <div className="cart-mobile-yape"><img src="https://www.yape.com.pe/images/components/component-25/logo.png" alt="" /><span>Yape</span></div>
+                  <div className="cart-mobile-yape"><img src={yapeLogo} alt="Yape" /><span>Yape</span></div>
                   <div className="cart-mobile-plin"><img src={plinLogo} alt="" /><span>Plin</span></div>
                 </div>
               </div>
@@ -322,7 +323,7 @@ function Carrito() {
                       </button>
                       <div className="cart-recommendation-info">
                         <h3><Link to={destination} state={state}>{product.name}</Link></h3>
-                        {Number(product.rating) > 0 && <div><Star size={13} fill="currentColor" aria-hidden="true" /> {Number(product.rating).toFixed(1)}</div>}
+                        {!product.preview && Number(product.rating) > 0 && Number(product.reviews) > 0 && <div><Star size={13} fill="currentColor" aria-hidden="true" /> {Number(product.rating).toFixed(1)} · {Number(product.reviews)} reseñas</div>}
                         <strong>S/ {Number(product.price).toFixed(2)}</strong>
                       </div>
                       {needsDetails ? <Link to={destination} state={state} className="cart-recommendation-add">Ver producto</Link> : (

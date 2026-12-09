@@ -130,6 +130,7 @@
 .checkout-reference .checkout-payment-copy small { color: #56515a; font-size: 11px; line-height: 1.3; }
 .checkout-reference .checkout-wallet-brand { display: grid; width: 32px; height: 32px; place-items: center; }
 .checkout-wallet-brand img { width: 100%; height: 100%; object-fit: contain; }
+.checkout-wallet-brand--yape img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
 .checkout-wallet-brand img.is-unavailable { display: none; }
 .checkout-wallet-brand b { display: none; color: #891290; font-size: 11px; }
 .checkout-wallet-brand--plin b { color: #00676d; }

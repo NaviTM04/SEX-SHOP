@@ -10,6 +10,7 @@ import {
   openCulqiCheckout,
 } from "../../utils/culqi";
 import plinLogo from "../../assets/plin-logo.png";
+import yapeLogo from "../../assets/yape-logo.png";
 
 import "./Checkout.css";
 
@@ -272,7 +273,7 @@ export default function Checkout() {
                   {id === "card" ? <Icon size={32} strokeWidth={1.9} /> : (
                     <span className={`checkout-wallet-brand checkout-wallet-brand--${id}`} aria-hidden="true">
                       <img
-                        src={id === "yape" ? "https://www.yape.com.pe/images/components/component-25/logo.png" : plinLogo}
+                        src={id === "yape" ? yapeLogo : plinLogo}
                         alt=""
                         onError={(event) => event.currentTarget.classList.add("is-unavailable")}
                       />

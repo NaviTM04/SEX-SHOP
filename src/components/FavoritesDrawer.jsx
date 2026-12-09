@@ -76,7 +76,7 @@ export default function FavoritesDrawer() {
             <div className="favorites-empty-art"><EmptyFavoritesIllustration /></div>
             <h3>Aún no tienes favoritos</h3>
             <p>Guarda los productos que te gusten y los encontrarás aquí para comprarlos después.</p>
-            <button onClick={closeFavoritesDrawer}><Heart size={22} />Explorar productos<ArrowRight size={22} /></button>
+            <Link className="favorites-empty-cta" to="/categorias" onClick={closeFavoritesDrawer}><Heart size={22} />Explorar productos<ArrowRight size={22} /></Link>
           </div>
         )}
       </aside>

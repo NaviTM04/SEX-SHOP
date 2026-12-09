@@ -289,7 +289,12 @@
 @media (min-width: 1001px) {
   .store-hero-copy--desktop h1 em { margin-left: .18em; }
 }
-.site-footer { background: radial-gradient(ellipse at 80% 110%, rgba(168, 0, 28, .48), transparent 55%), radial-gradient(ellipse at 18% 108%, rgba(120, 0, 20, .38), transparent 45%), #0c0507; }
+.site-footer {
+  background:
+    radial-gradient(ellipse at 84% 100%, rgba(211, 0, 39, .55), transparent 52%),
+    radial-gradient(ellipse at 16% 108%, rgba(168, 0, 28, .42), transparent 50%),
+    linear-gradient(120deg, #20060b 0%, #3f0814 52%, #710018 100%);
+}
 .footer-tagline { margin: 10px 0 18px !important; font-size: 10px !important; letter-spacing: 2.6px; color: #dcd0d4 !important; text-transform: uppercase; }
 .footer-socials { display: flex; gap: 10px; }
 .footer-socials a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .38); color: #fff; text-decoration: none; transition: border-color .2s, background-color .2s; }

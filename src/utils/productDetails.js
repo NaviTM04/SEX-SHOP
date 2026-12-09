@@ -1,4 +1,7 @@
 export function getProductDescription(product) {
+  const suppliedDescription = String(product.description || "").trim();
+  if (suppliedDescription) return suppliedDescription;
+
   const details = `${product.name} ${product.category}`.toLowerCase();
   const name = product.name;
 
@@ -30,10 +33,6 @@ export function getProductFeatures(product) {
 
   if (/^(set|kit|conjunto|juego)\b/i.test(product.name)) {
     features.push({ label: "Presentación", value: "Set o kit" });
-  }
-
-  if (product.rating) {
-    features.push({ label: "Valoración", value: `${product.rating} de 5` });
   }
 
   if (product.tag && features.length < 4) {

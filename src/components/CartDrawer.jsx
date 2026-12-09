@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import plinLogo from "../assets/plin-logo.png";
+import yapeLogo from "../assets/yape-logo.png";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
 import "../CartDrawerStorefront.css";
@@ -269,9 +270,8 @@ export default function CartDrawer() {
                     <img
                       loading="lazy"
                       decoding="async"
-                      src="https://www.yape.com.pe/images/components/component-25/logo.png"
+                      src={yapeLogo}
                       alt="Yape"
-                      onError={(e) => e.currentTarget.parentElement.classList.add("is-fallback")}
                     />
                     <span>Yape</span>
                   </div>
@@ -329,11 +329,11 @@ export default function CartDrawer() {
             </div>
             <h3>Tu carrito está vacío</h3>
             <p>Explora la tienda y encuentra algo especial.</p>
-            <button type="button" onClick={closeCartDrawer}>
+            <Link className="cd-empty-cta" to="/categorias" onClick={closeCartDrawer}>
               <ShoppingBag size={23} />
               Explorar productos
               <ArrowRight size={23} />
-            </button>
+            </Link>
           </div>
         )}
       </aside>
