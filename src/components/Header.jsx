@@ -21,7 +21,8 @@ import {
 
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
-import menuLogo from "../assets/logo-menu.png";
+import headerLogoLight from "../assets/logo-osadia-header-light.png";
+import headerLogoDark from "../assets/logo-osadia-header-dark.png";
 import { allCatalogProducts } from "../data/catalogProducts";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
@@ -216,14 +217,7 @@ function Header() {
 
       <div className="main-header">
         <Link className="logo" to="/">
-          <svg className="logo-filter-defs" aria-hidden="true" focusable="false">
-            <defs>
-              <filter id="logo-white-only" colorInterpolationFilters="sRGB">
-                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -0.2126 -0.7152 -0.0722 0 1" />
-              </filter>
-            </defs>
-          </svg>
-          <img className="logo__image" src={menuLogo} alt="Osadía" />
+          <img className="logo__image" src={dark ? headerLogoDark : headerLogoLight} alt="Osadía" />
         </Link>
 
         <form
