@@ -8,6 +8,20 @@ function unauthorized() {
   });
 }
 
+// Comparación en tiempo constante para no filtrar el secreto por temporización.
+function safeEqual(a: string, b: string) {
+  const encoder = new TextEncoder();
+  const aBytes = encoder.encode(a);
+  const bBytes = encoder.encode(b);
+  if (aBytes.length !== bBytes.length) return false;
+
+  let diff = 0;
+  for (let index = 0; index < aBytes.length; index += 1) {
+    diff |= aBytes[index] ^ bBytes[index];
+  }
+  return diff === 0;
+}
+
 function hasValidBasicAuth(request: Request) {
   const username = Deno.env.get("CULQI_WEBHOOK_USERNAME");
   const password = Deno.env.get("CULQI_WEBHOOK_PASSWORD");
@@ -18,7 +32,7 @@ function hasValidBasicAuth(request: Request) {
 
   try {
     const received = atob(authorization.slice(6));
-    return received === `${username}:${password}`;
+    return safeEqual(received, `${username}:${password}`);
   } catch {
     return false;
   }

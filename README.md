@@ -1,4 +1,33 @@
-# React + Vite
+# Osadía — SEX-SHOP
+
+Tienda de bienestar íntimo construida con **React + Vite**, alojada en **Vercel** y con **Supabase** como backend.
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run lint
+npm run build
+```
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` y completa los valores. Solo los valores **públicos** van con prefijo `VITE_`
+(Supabase publishable key y Culqi public key). Las claves privadas viven únicamente en las
+Edge Functions de Supabase (`Deno.env`).
+
+## Despliegue y seguridad
+
+- Guía de Cloudflare (HTTPS obligatorio, WAF y bots): [`docs/cloudflare.md`](docs/cloudflare.md)
+- Auditoría de seguridad (OWASP Top 10 y arreglos): [`docs/security-audit.md`](docs/security-audit.md)
+- Verificación del dominio publicado:
+  `powershell -File scripts/verify-deployment.ps1 -Domain tu-dominio.com -ExpectCloudflare`
+- Cabeceras de seguridad y caché: `vercel.json`
+
+---
+
+## Plantilla base (Vite)
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

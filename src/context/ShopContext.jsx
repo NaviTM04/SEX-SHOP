@@ -105,7 +105,8 @@ export function ShopProvider({ children }) {
           createdAt: order.created_at,
         }));
         setOrders(normalizedOrders);
-        localStorage.setItem("sexshop-orders", JSON.stringify(normalizedOrders));
+        // Los pedidos contienen datos personales: no se persisten en el navegador.
+        localStorage.removeItem("sexshop-orders");
       }
     } catch (err) {
       console.warn("Error cargando solicitudes:", err);
@@ -447,44 +448,16 @@ export function ShopProvider({ children }) {
   };
 
   const createOrder = async (orderData) => {
+    // Los pedidos reales se crean exclusivamente en la Edge Function
+    // create-culqi-charge (con validación de precios, stock y pago).
+    // Aquí solo se conserva el modo local/simulación: nunca se escribe
+    // directamente en Supabase desde el navegador.
     const order = {
       ...orderData,
       id: orderData.id || `SS-${Date.now().toString().slice(-6)}`,
       createdAt: new Date().toISOString(),
       status: "pending",
     };
-
-    if (isSupabaseConfigured && supabase && !orderData.localOnly) {
-      try {
-        const { data, error } = await supabase
-          .from("orders")
-          .insert([{
-            id: order.id,
-            customer: order.customer,
-            shipping: order.shipping,
-            items: order.items,
-            total: order.total,
-            delivery: order.delivery,
-      payment: order.payment,
-      status: order.status,
-      user_id: order.user_id,
-      payment_status: order.payment_status || "pending",
-      payment_reference: order.payment_reference || null,
-          }])
-          .select()
-          .single();
-
-        if (!error && data) {
-          const savedOrder = { ...data, createdAt: data.created_at };
-          setOrders((current) => [savedOrder, ...current]);
-          return savedOrder;
-        }
-        if (error) throw error;
-      } catch (err) {
-        console.warn("Error guardando solicitud:", err);
-        throw err;
-      }
-    }
 
     setOrders((current) => [order, ...current]);
     return order;
