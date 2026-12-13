@@ -108,10 +108,12 @@ serve(async (request) => {
     const eventType =
       (typeof body.type === "string" && body.type) ||
       url.searchParams.get("type") ||
+      url.searchParams.get("topic") ||
       "";
     const rawDataId =
       (body.data as Record<string, unknown> | undefined)?.id ??
-      url.searchParams.get("data.id");
+      url.searchParams.get("data.id") ??
+      url.searchParams.get("id");
     const dataId = rawDataId == null ? "" : String(rawDataId);
 
     // Solo se procesan pagos; otros eventos se ignoran.
