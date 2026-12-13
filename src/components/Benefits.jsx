@@ -21,7 +21,7 @@ function Benefits() {
     {
       icon: <CreditCard />,
       title: "Pagos flexibles",
-      description: "Yape, Plin y tarjetas"
+      description: "Mercado Pago: tarjeta, Yape y más"
     },
     {
       icon: <Headphones />,

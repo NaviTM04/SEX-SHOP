@@ -1,5 +1,4 @@
 import { Building2, CreditCard, Lock, ShieldCheck, Smartphone, Zap } from "lucide-react";
-import plinLogo from "../../assets/plin-logo.png";
 import yapeLogo from "../../assets/yape-logo.png";
 
 function YapeBrandLogo() {
@@ -62,26 +61,22 @@ function BankBrandLogos() {
 
 const methods = [
   {
-    icon: Smartphone,
-    name: "Yape y Plin",
-    description: "Opciones de pago móvil contempladas para facilitar tus compras.",
-    tag: "Pago móvil",
-    renderBrands: () => (
-      <div className="payments-brand-strip payments-brand-strip--wallets" aria-label="Billeteras digitales">
-        <YapeBrandLogo />
-        <span className="payments-brand-divider payments-brand-divider--tall" aria-hidden="true" />
-        <span className="payments-logo-plin">
-          <img src={plinLogo} alt="Plin" />
-        </span>
-      </div>
-    ),
+    icon: CreditCard,
+    name: "Mercado Pago",
+    description: "Tarjetas de crédito y débito procesadas por la pasarela segura de Mercado Pago.",
+    tag: "Pago seguro",
+    renderBrands: () => <CardBrandLogos />,
   },
   {
-    icon: CreditCard,
-    name: "Tarjetas",
-    description: "Pago con tarjeta de débito o crédito mediante una pasarela segura.",
-    tag: "Débito y crédito",
-    renderBrands: () => <CardBrandLogos />,
+    icon: Smartphone,
+    name: "Yape",
+    description: "Paga con Yape desde el checkout de Mercado Pago, sin compartir datos con la tienda.",
+    tag: "Billetera digital",
+    renderBrands: () => (
+      <div className="payments-brand-strip payments-brand-strip--wallets" aria-label="Yape">
+        <YapeBrandLogo />
+      </div>
+    ),
   },
   {
     icon: Building2,
@@ -121,12 +116,12 @@ export default function PaymentMethods() {
           <em>quieres pagar.</em>
         </h1>
         <p>
-          Estamos preparando distintas formas de pago para que elijas la que
-          mejor se adapte a ti.
+          Paga de forma segura con Mercado Pago: tarjeta de crédito, débito
+          o Yape. La confirmación llega automáticamente a tu pedido.
         </p>
       </section>
 
-      <section className="payments-methods" aria-label="Métodos de pago disponibles y previstos">
+      <section className="payments-methods" aria-label="Métodos de pago disponibles">
         {methods.map(({ icon: Icon, name, description, tag, renderBrands }) => (
           <article className="payments-method-card" data-reveal key={name}>
             <div className="payments-card-head">

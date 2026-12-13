@@ -160,3 +160,6 @@
 }
 
 .checkout-reference .checkout-submit:hover { background: var(--osadia-carmine-hover); }
+
+/* Checkout Pro: una sola opción de pago ocupa todo el ancho. */
+.checkout-reference .checkout-payment-options { grid-template-columns: minmax(0, 1fr); }

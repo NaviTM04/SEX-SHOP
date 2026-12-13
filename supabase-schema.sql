@@ -147,6 +147,14 @@ CREATE POLICY "Solo admin puede leer solicitudes"
   ON public.orders FOR SELECT
   USING (public.is_admin());
 
+-- Cada cliente puede consultar el estado de sus propios pedidos
+-- (necesario para confirmar el retorno de Mercado Pago).
+DROP POLICY IF EXISTS "Clientes pueden leer sus propios pedidos" ON public.orders;
+
+CREATE POLICY "Clientes pueden leer sus propios pedidos"
+  ON public.orders FOR SELECT
+  USING (auth.uid() = user_id);
+
 CREATE POLICY "Solo admin puede actualizar solicitudes"
   ON public.orders FOR UPDATE
   USING (public.is_admin())
@@ -181,6 +189,16 @@ BEGIN
     ALTER TABLE public.orders
       ADD CONSTRAINT orders_payment_status_valid
       CHECK (payment_status IN ('pending', 'processing', 'paid', 'failed', 'refunded', 'simulated'));
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'orders_payment_valid'
+      AND conrelid = 'public.orders'::regclass
+  ) THEN
+    ALTER TABLE public.orders
+      ADD CONSTRAINT orders_payment_valid
+      CHECK (payment IN ('mercadopago', 'card', 'yape', 'plin'));
   END IF;
 END $$;
 

@@ -1,16 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, CreditCard, LockKeyhole, Truck, ArrowLeft, ArrowRight, MapPin, ShieldCheck, ShoppingBag, Package, Headphones } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import {
+  clearMercadoPagoReturn,
+  createMercadoPagoPreference,
   createSimulatedPayment,
   isPaymentSimulation,
-  openCulqiCheckout,
-} from "../../utils/culqi";
-import plinLogo from "../../assets/plin-logo.png";
-import yapeLogo from "../../assets/yape-logo.png";
+  readMercadoPagoReturn,
+} from "../../utils/mercadopago";
 
 import "./Checkout.css";
 
@@ -23,13 +23,16 @@ const initialForm = {
   district: "",
   address: "",
   delivery: "delivery",
-  payment: "card",
+  payment: "mercadopago",
 };
 
 const paymentMethods = [
-  { id: "card", label: "Tarjeta", detail: "Crédito o débito", icon: CreditCard },
-  { id: "yape", label: "Yape", detail: "Billetera digital" },
-  { id: "plin", label: "Plin", detail: "Confirmación manual" },
+  {
+    id: "mercadopago",
+    label: "Mercado Pago",
+    detail: "Tarjeta, Yape y más",
+    icon: CreditCard,
+  },
 ];
 
 const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -45,11 +48,61 @@ export default function Checkout() {
     const fields = [...addressFieldsRef.current.querySelectorAll("input, select")];
     if (fields.every((field) => field.reportValidity())) setEditingAddress(false);
   };
-  const [submitted, setSubmitted] = useState(false);
-  const [orderReference, setOrderReference] = useState("");
-  const [completedPaymentStatus, setCompletedPaymentStatus] = useState("");
+  const [returnInfo] = useState(() => readMercadoPagoReturn());
+  const [submitted, setSubmitted] = useState(
+    () => returnInfo.status === "approved" || returnInfo.status === "pending" || returnInfo.status === "in_process"
+  );
+  const [orderReference, setOrderReference] = useState(returnInfo.orderId);
+  const [completedPaymentStatus, setCompletedPaymentStatus] = useState(() => {
+    if (returnInfo.status === "approved") return "paid";
+    if (returnInfo.status === "pending" || returnInfo.status === "in_process") return "processing";
+    return "";
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const checkoutAttemptRef = useRef(null);
+  const handledReturnRef = useRef(false);
+
+  // Al volver de Mercado Pago, muestra el resultado del pago.
+  useEffect(() => {
+    if (handledReturnRef.current) return;
+
+    const { status, orderId } = returnInfo;
+    if (!status && !orderId) return;
+
+    handledReturnRef.current = true;
+
+    if (orderId) setOrderReference(orderId);
+
+    if (status === "approved") {
+      setCompletedPaymentStatus("paid");
+      setSubmitted(true);
+      clearCart();
+      clearMercadoPagoReturn();
+      showToast({
+        title: "Pago confirmado",
+        message: "Mercado Pago aprobó tu pago correctamente.",
+        type: "success",
+      });
+    } else if (status === "pending" || status === "in_process") {
+      setCompletedPaymentStatus("processing");
+      setSubmitted(true);
+      clearCart();
+      clearMercadoPagoReturn();
+      showToast({
+        title: "Pago en proceso",
+        message: "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite.",
+        type: "info",
+      });
+    } else if (status) {
+      clearMercadoPagoReturn();
+      showToast({
+        title: "El pago no se completó",
+        message: "No se realizó ningún cobro. Puedes intentarlo nuevamente.",
+        type: "error",
+      });
+    }
+  }, [clearCart, returnInfo, showToast]);
+
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
     ? [...provinces.byRegionId(selectedDepartment.id)].sort((a, b) => a.name.localeCompare(b.name, "es"))
@@ -71,46 +124,14 @@ export default function Checkout() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
 
     try {
       const idempotencyKey = checkoutAttemptRef.current || crypto.randomUUID();
       checkoutAttemptRef.current = idempotencyKey;
-      const orderId = `SS-${Date.now().toString().slice(-6)}`;
-      let paymentStatus = "pending";
-      let paymentReference = null;
-      let savedOrder;
-
-      if (form.payment === "card" || form.payment === "yape") {
-        if (isPaymentSimulation) {
-          const simulatedPayment = createSimulatedPayment({
-            amount: Math.round(cartTotal * 100),
-          });
-          paymentStatus = "pending";
-          paymentReference = simulatedPayment.reference;
-        } else if (!isSupabaseConfigured || !supabase) {
-          throw new Error("Configura Supabase antes de habilitar pagos online.");
-        }
-      }
-
-      if (!isPaymentSimulation) {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) {
-          throw new Error("Inicia sesión antes de confirmar tu pedido.");
-        }
-      }
-
-      let sourceId = null;
-      if (!isPaymentSimulation && (form.payment === "card" || form.payment === "yape")) {
-        sourceId = await openCulqiCheckout({
-          amount: Math.round(cartTotal * 100),
-          email: form.email,
-          description: `Pedido ${orderId} en Osadía`,
-        });
-      }
 
       const orderPayload = {
-        id: orderId,
         idempotency_key: idempotencyKey,
         customer: {
           name: form.name,
@@ -118,7 +139,7 @@ export default function Checkout() {
           phone: form.phone,
         },
         delivery: form.delivery,
-        payment: form.payment,
+        payment: "mercadopago",
         shipping: {
           department: form.department,
           city: form.city,
@@ -133,46 +154,66 @@ export default function Checkout() {
           selectedSize: product.selectedSize,
           selectedColor: product.selectedColor,
         })),
-        total: cartTotal,
-        payment_status: paymentStatus,
-        payment_reference: paymentReference,
-        localOnly: isPaymentSimulation,
       };
 
       if (isPaymentSimulation) {
-        savedOrder = await createOrder(orderPayload);
-      } else {
-        const { data, error } = await supabase.functions.invoke("create-culqi-charge", {
-          body: {
-            sourceId,
-            order: orderPayload,
-          },
+        const simulatedPayment = createSimulatedPayment({
+          amount: Math.round(cartTotal * 100),
         });
-        if (error) throw error;
-        savedOrder = data?.order;
-        paymentStatus = savedOrder?.payment_status || "pending";
-        paymentReference = savedOrder?.payment_reference || null;
+        const savedOrder = await createOrder({
+          ...orderPayload,
+          total: cartTotal,
+          payment_status: "simulated",
+          payment_reference: simulatedPayment.reference,
+          localOnly: true,
+        });
+
+        if (!savedOrder?.id) throw new Error("No se pudo registrar el pedido.");
+
+        setOrderReference(savedOrder.id);
+        setCompletedPaymentStatus("simulated");
+        setSubmitted(true);
+        checkoutAttemptRef.current = null;
+        clearCart();
+        showToast({
+          title: "Simulación completada",
+          message: "El pedido se guardó en modo simulación. No se realizó ningún cobro.",
+          type: "success",
+        });
+        return;
       }
 
-      if (!savedOrder?.id) throw new Error("No se pudo registrar el pedido.");
-      setOrderReference(savedOrder.id);
-      setCompletedPaymentStatus(isPaymentSimulation ? "simulated" : paymentStatus);
-      setSubmitted(true);
-      checkoutAttemptRef.current = null;
-      clearCart();
-      showToast({
-        title: isPaymentSimulation
-          ? "Simulación completada"
-          : paymentStatus === "paid"
-            ? "Pago confirmado"
-            : "Solicitud preparada",
-        message: isPaymentSimulation
-          ? "El pedido se guardó en modo simulación. No se realizó ningún cobro."
-          : paymentStatus === "paid"
-            ? "Tu pago fue procesado correctamente."
-            : "Tu solicitud ya fue enviada a la administración.",
-        type: "success",
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error("Configura Supabase antes de habilitar pagos online.");
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        throw new Error("Inicia sesión antes de confirmar tu pedido.");
+      }
+
+      const result = await createMercadoPagoPreference({
+        supabase,
+        order: orderPayload,
       });
+
+      if (result.already_paid) {
+        setOrderReference(result.order.id);
+        setCompletedPaymentStatus("paid");
+        setSubmitted(true);
+        checkoutAttemptRef.current = null;
+        clearCart();
+        showToast({
+          title: "Pago confirmado",
+          message: "Este pedido ya estaba pagado.",
+          type: "success",
+        });
+        return;
+      }
+
+      // El pedido ya quedó creado en estado pendiente. Mercado Pago confirmará
+      // el pago mediante su webhook y luego volverá a /checkout.
+      window.location.assign(result.init_point);
     } catch (error) {
       showToast({
         title: "No se pudo completar el pedido",
@@ -201,12 +242,14 @@ export default function Checkout() {
       <main className="checkout-page checkout-success">
         <div className="checkout-success-icon"><Check size={38} /></div>
         <span className="checkout-eyebrow">TODO LISTO</span>
-           <h1>Pedido preparado</h1>
+           <h1>{completedPaymentStatus === "paid" ? "Pago confirmado" : completedPaymentStatus === "processing" ? "Pago en proceso" : "Pedido preparado"}</h1>
            <p>
            {completedPaymentStatus === "simulated"
              ? "La simulación se completó correctamente. No se realizó ningún cobro."
             : completedPaymentStatus === "paid"
               ? "Tu pago fue confirmado correctamente."
+            : completedPaymentStatus === "processing"
+              ? "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite."
               : "Hemos preparado tu pedido. El siguiente paso será completar el pago mediante el método seleccionado."}
            </p>
         <div className="checkout-success-reference">
@@ -270,21 +313,12 @@ export default function Checkout() {
               {paymentMethods.map(({ id, label, detail, icon: Icon }) => (
                 <label className={"checkout-payment " + (form.payment === id ? "is-selected" : "")} key={id}>
                   <input type="radio" name="payment" value={id} checked={form.payment === id} onChange={updateField} />
-                  {id === "card" ? <Icon size={32} strokeWidth={1.9} /> : (
-                    <span className={`checkout-wallet-brand checkout-wallet-brand--${id}`} aria-hidden="true">
-                      <img
-                        src={id === "yape" ? yapeLogo : plinLogo}
-                        alt=""
-                        onError={(event) => event.currentTarget.classList.add("is-unavailable")}
-                      />
-                      <b aria-hidden="true">{id === "yape" ? "yape" : "plin"}</b>
-                    </span>
-                  )}
+                  <Icon size={32} strokeWidth={1.9} />
                   <span className="checkout-payment-copy"><strong>{label}</strong><small>{detail}</small></span>
                 </label>
               ))}
             </div>
-            <p className="checkout-payment-note" aria-live="polite"><LockKeyhole size={19} />{form.payment === "plin" ? "Tu solicitud de pago con Plin quedará pendiente de confirmación." : isPaymentSimulation ? "El pago seguro se procesará mediante Culqi. Esta simulación no realizará ningún cobro real." : "El pago seguro se procesará mediante Culqi."}</p>
+            <p className="checkout-payment-note" aria-live="polite"><LockKeyhole size={19} />{isPaymentSimulation ? "Simulación activa: no se realizará ningún cobro real." : "Serás redirigido a Mercado Pago para completar el pago de forma segura."}</p>
             <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
           </section>
         </div>

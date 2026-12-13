@@ -23,7 +23,7 @@ const questions = [
   },
   {
     question: "¿Qué métodos de pago aceptan?",
-    answer: "Puedes elegir entre tarjeta, Yape o Plin cuando estas opciones estén disponibles para tu pedido. Las alternativas se muestran durante el proceso de compra.",
+    answer: "Pagas de forma segura mediante Mercado Pago con tarjeta de crédito, débito o Yape. Las opciones disponibles aparecen al confirmar tu pedido.",
     link: "/metodos-de-pago",
     linkLabel: "Conoce los métodos de pago",
   },

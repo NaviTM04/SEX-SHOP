@@ -1,0 +1,353 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+
+const allowedOrigins = (Deno.env.get("APP_ORIGINS") ||
+  "https://sex-shop-beta.vercel.app,http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const MERCADOPAGO_API = "https://api.mercadopago.com";
+
+function corsHeaders(origin: string | null) {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (origin && allowedOrigins.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
+}
+
+function jsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  origin: string | null,
+) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders(origin),
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+function cleanText(value: unknown, maxLength: number) {
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+}
+
+serve(async (request) => {
+  const origin = request.headers.get("origin");
+
+  if (request.method === "OPTIONS") {
+    if (origin && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
+      return new Response("Origin not allowed", { status: 403 });
+    }
+    return new Response("ok", { headers: corsHeaders(origin) });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Método no permitido." }, 405, origin);
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+    const appUrl = (Deno.env.get("APP_URL") ||
+      "https://sex-shop-beta.vercel.app").replace(/\/+$/, "");
+    const authHeader = request.headers.get("Authorization");
+    const token = authHeader?.replace(/^Bearer\s+/i, "");
+
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error("La función no tiene configuradas las credenciales de Supabase.");
+    }
+
+    if (!token) {
+      return jsonResponse({ error: "Se requiere una sesión válida." }, 401, origin);
+    }
+
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const { data: userData, error: userError } = await adminClient.auth.getUser(token);
+
+    if (userError || !userData.user) {
+      return jsonResponse({ error: "La sesión no es válida." }, 401, origin);
+    }
+
+    const payload = await request.json();
+    const orderInput = payload?.order;
+
+    if (!orderInput || typeof orderInput !== "object") {
+      return jsonResponse({ error: "Datos de pedido incompletos." }, 400, origin);
+    }
+
+    const customer = {
+      name: cleanText(orderInput.customer?.name, 120),
+      email: cleanText(orderInput.customer?.email, 160).toLowerCase(),
+      phone: cleanText(orderInput.customer?.phone, 30),
+    };
+    const shipping = {
+      department: cleanText(orderInput.shipping?.department, 80),
+      city: cleanText(orderInput.shipping?.city, 80),
+      district: cleanText(orderInput.shipping?.district, 80),
+      address: cleanText(orderInput.shipping?.address, 240),
+    };
+    const delivery = cleanText(orderInput.delivery, 20);
+    const payment = cleanText(orderInput.payment, 20);
+    const idempotencyKey = cleanText(orderInput.idempotency_key, 100);
+    const inputItems = Array.isArray(orderInput.items) ? orderInput.items : [];
+
+    if (
+      !customer.name ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) ||
+      !customer.phone ||
+      !shipping.department ||
+      !shipping.city ||
+      !shipping.district ||
+      !shipping.address ||
+      delivery !== "delivery" ||
+      payment !== "mercadopago" ||
+      !idempotencyKey ||
+      inputItems.length < 1 ||
+      inputItems.length > 50
+    ) {
+      return jsonResponse({ error: "Los datos del pedido no son válidos." }, 400, origin);
+    }
+
+    if (!accessToken) {
+      return jsonResponse(
+        { error: "El pago con Mercado Pago aún no está configurado." },
+        503,
+        origin,
+      );
+    }
+
+    const { data: existingOrder, error: existingOrderError } = await adminClient
+      .from("orders")
+      .select("*")
+      .eq("idempotency_key", idempotencyKey)
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+
+    if (existingOrderError) throw existingOrderError;
+
+    if (existingOrder?.payment_status === "paid") {
+      return jsonResponse(
+        { order: existingOrder, already_paid: true },
+        200,
+        origin,
+      );
+    }
+
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: recentOrders, error: rateError } = await adminClient
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userData.user.id)
+      .gte("created_at", oneHourAgo);
+
+    if (rateError) throw rateError;
+    if ((recentOrders || 0) >= 10) {
+      return jsonResponse(
+        { error: "Se alcanzó el límite temporal de pedidos. Inténtalo más tarde." },
+        429,
+        origin,
+      );
+    }
+
+    let order = existingOrder;
+
+    if (!order) {
+      const itemIds = inputItems.map((item: { id?: unknown }) => Number(item?.id));
+      const quantities = inputItems.map(
+        (item: { quantity?: unknown }) => Number(item?.quantity),
+      );
+
+      if (
+        itemIds.some((id) => !Number.isSafeInteger(id) || id <= 0) ||
+        quantities.some(
+          (quantity) => !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99,
+        )
+      ) {
+        return jsonResponse(
+          { error: "Los productos o cantidades no son válidos." },
+          400,
+          origin,
+        );
+      }
+
+      const uniqueItemIds = [...new Set(itemIds)];
+      const quantityById = new Map<number, number>();
+      itemIds.forEach((id, index) => {
+        quantityById.set(id, (quantityById.get(id) || 0) + quantities[index]);
+      });
+
+      const { data: products, error: productsError } = await adminClient
+        .from("products")
+        .select("id,name,price,stock,is_active")
+        .in("id", uniqueItemIds);
+
+      if (productsError) throw productsError;
+
+      const productMap = new Map(
+        (products || []).map((product) => [Number(product.id), product]),
+      );
+      const normalizedItems = [];
+      let totalCents = 0;
+
+      for (let index = 0; index < itemIds.length; index += 1) {
+        const product = productMap.get(itemIds[index]);
+        const quantity = quantities[index];
+        const priceCents = Math.round(Number(product?.price || 0) * 100);
+
+        if (
+          !product ||
+          !product.is_active ||
+          product.stock < (quantityById.get(itemIds[index]) || 0) ||
+          priceCents <= 0
+        ) {
+          return jsonResponse(
+            { error: "Uno de los productos ya no está disponible." },
+            409,
+            origin,
+          );
+        }
+
+        totalCents += priceCents * quantity;
+        normalizedItems.push({
+          id: product.id,
+          name: product.name,
+          price: priceCents / 100,
+          quantity,
+          selectedSize: cleanText(inputItems[index]?.selectedSize, 32),
+          selectedColor: cleanText(inputItems[index]?.selectedColor, 40),
+        });
+      }
+
+      if (totalCents <= 0 || totalCents > 100000000) {
+        return jsonResponse({ error: "El total del pedido no es válido." }, 400, origin);
+      }
+
+      const orderId = `SS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+      const { data: insertedOrder, error: insertError } = await adminClient
+        .from("orders")
+        .insert({
+          id: orderId,
+          idempotency_key: idempotencyKey,
+          customer,
+          shipping,
+          items: normalizedItems,
+          total: totalCents / 100,
+          delivery,
+          payment,
+          status: "pending",
+          user_id: userData.user.id,
+          payment_status: "pending",
+          payment_reference: null,
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+      order = insertedOrder;
+    }
+
+    const preferenceBody = {
+      items: (order.items || []).map((item: {
+        id: number;
+        name: string;
+        quantity: number;
+        price: number;
+      }) => ({
+        id: String(item.id),
+        title: item.name,
+        quantity: item.quantity,
+        unit_price: Number(item.price),
+        currency_id: "PEN",
+      })),
+      payer: {
+        name: order.customer?.name,
+        email: order.customer?.email,
+      },
+      external_reference: order.id,
+      notification_url: `${supabaseUrl}/functions/v1/mercadopago-webhook`,
+      back_urls: {
+        success: `${appUrl}/checkout`,
+        failure: `${appUrl}/checkout`,
+        pending: `${appUrl}/checkout`,
+      },
+      auto_return: "approved",
+      statement_descriptor: "OSADIA",
+      metadata: {
+        order_id: order.id,
+        user_id: userData.user.id,
+      },
+    };
+
+    const preferenceResponse = await fetch(`${MERCADOPAGO_API}/checkout/preferences`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": order.id,
+      },
+      body: JSON.stringify(preferenceBody),
+    });
+
+    const preference = await preferenceResponse.json();
+
+    if (!preferenceResponse.ok || !preference?.id) {
+      console.error("Mercado Pago preference error:", preference);
+
+      if (!existingOrder) {
+        await adminClient.from("orders").delete().eq("id", order.id);
+      }
+
+      return jsonResponse(
+        { error: "Mercado Pago no pudo iniciar el pago. Inténtalo nuevamente." },
+        502,
+        origin,
+      );
+    }
+
+    const { data: updatedOrder, error: updateOrderError } = await adminClient
+      .from("orders")
+      .update({ payment_reference: preference.id })
+      .eq("id", order.id)
+      .select()
+      .single();
+
+    if (updateOrderError) throw updateOrderError;
+
+    const isTest = accessToken.startsWith("TEST-");
+    const initPoint = isTest
+      ? preference.sandbox_init_point || preference.init_point
+      : preference.init_point;
+
+    if (!initPoint) {
+      return jsonResponse(
+        { error: "Mercado Pago no devolvió un enlace de pago." },
+        502,
+        origin,
+      );
+    }
+
+    return jsonResponse(
+      {
+        order: updatedOrder || order,
+        init_point: initPoint,
+        sandbox: isTest,
+      },
+      200,
+      origin,
+    );
+  } catch (error) {
+    console.error("create-mercadopago-preference error:", error);
+    return jsonResponse({ error: "No se pudo procesar el pedido." }, 500, origin);
+  }
+});

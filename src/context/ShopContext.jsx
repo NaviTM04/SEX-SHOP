@@ -449,7 +449,7 @@ export function ShopProvider({ children }) {
 
   const createOrder = async (orderData) => {
     // Los pedidos reales se crean exclusivamente en la Edge Function
-    // create-culqi-charge (con validación de precios, stock y pago).
+    // create-mercadopago-preference (con validación de precios, stock y pago).
     // Aquí solo se conserva el modo local/simulación: nunca se escribe
     // directamente en Supabase desde el navegador.
     const order = {

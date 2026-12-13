@@ -7,6 +7,11 @@
 (`dangerouslySetInnerHTML`, `eval`, `innerHTML`, secretos hardcodeados, URLs `http://`) + revisión de
 las políticas RLS y del flujo de pago.
 
+> **Actualización (12 dic 2026):** la pasarela de pago se migró de **Culqi** a **Mercado Pago
+> Checkout Pro**. Las referencias a Culqi en este informe describen el estado auditado; la
+> configuración vigente está en [`docs/mercadopago.md`](mercadopago.md). Los hallazgos y arreglos
+> de seguridad siguen siendo válidos.
+
 > **Límite de esta auditoría:** no es una prueba dinámica (DAST). No se probaron ataques reales contra
 > el proyecto de Supabase ni se revisó la configuración del panel (políticas de contraseña, MFA,
 > límites de Auth). Esas acciones están listadas en la sección final.
@@ -48,9 +53,9 @@ de negocio** (stock no atómico), no de código explotable directamente.
 | S-11 | A05 / A08 | Bucket sin límite de tamaño ni tipos MIME a nivel de servidor | Baja | ✅ Corregido |
 | S-12 | A03 / A04 | `products.price` y `products.stock` sin restricción `>= 0` | Baja | ✅ Corregido |
 | S-13 | A05 | `img-src https:` permite cargar imágenes de cualquier dominio | Baja | ✅ Aceptado |
-| S-14 | A08 | Terceros sin SRI ni versión fija (Google Fonts, Culqi, esm.sh) | Baja | ⚠️ Recomendación |
+| S-14 | A08 | Terceros sin SRI ni versión fija (Google Fonts, esm.sh) | Baja | ⚠️ Recomendación |
 | S-15 | A09 | Sin registro de auditoría de acciones administrativas | Baja | ⚠️ Recomendación |
-| S-16 | A04 | Pedidos `plin` quedan pendientes sin comprobante; límite 10/h por usuario | Baja | ✅ Aceptado |
+| S-16 | A04 | Los pedidos quedan `pending` hasta que el webhook confirma el pago; límite 10/h por usuario | Baja | ✅ Aceptado |
 | S-17 | A07 | Los errores de Auth se muestran tal cual llegan de Supabase | Baja | ✅ Aceptado |
 | S-18 | A02 | `.env` dentro de OneDrive (sincronización a la nube) | Baja | ⚠️ Recomendación |
 
@@ -74,7 +79,7 @@ Lo que ya está bien:
 Mejora aplicada (S-03): `ShopContext.createOrder` todavía contenía una rama que insertaba pedidos
 directamente desde el navegador. Era inalcanzable en producción y RLS la bloqueaba, pero era una
 puerta que podía reactivarse por error si alguien añadía una política de INSERT. Se eliminó: ahora
-los pedidos reales se crean **solo** en `create-culqi-charge`.
+los pedidos reales se crean **solo** en `create-mercadopago-preference`.
 
 Recomendación: la ruta `/admin` es pública como UI, pero eso no expone datos (RLS). No requiere
 cambio; si se quiere, se puede ocultar el enlace, pero no aporta seguridad real.
@@ -90,17 +95,18 @@ Lo que ya está bien:
 - Todo el sitio va por HTTPS (redirección 308 + HSTS de 1 año + TLS 1.3).
 - Las contraseñas las gestiona Supabase Auth (bcrypt/scrypt del lado servidor); nunca pasan por
   nuestro backend ni se almacenan.
-- Las claves privadas (`SUPABASE_SERVICE_ROLE_KEY`, `CULQI_SECRET_KEY`, `CULQI_WEBHOOK_*`) solo
-  existen en las Edge Functions vía `Deno.env`.
-- La publishable key de Supabase y la public key de Culqi son públicas por diseño.
+- Las claves privadas (`SUPABASE_SERVICE_ROLE_KEY`, `MERCADOPAGO_ACCESS_TOKEN`,
+  `MERCADOPAGO_WEBHOOK_SECRET`) solo existen en las Edge Functions vía `Deno.env`.
+- La publishable key de Supabase es pública por diseño (la protege el RLS).
 
 Mejoras aplicadas:
 
 - **S-02:** el panel admin guardaba en `localStorage` la lista completa de pedidos (incluía nombre,
   teléfono, correo y dirección). Ahora se mantiene solo en memoria y se borra cualquier copia
   antigua (`ShopContext.jsx`).
-- **S-05:** el webhook comparaba `usuario:contraseña` con `===`, lo que filtra información por
-  temporización. Ahora usa una comparación en tiempo constante (`safeEqual`).
+- **S-05:** el webhook comparaba credenciales con `===`, lo que filtra información por
+  temporización. La firma HMAC de Mercado Pago y las comparaciones del webhook usan comparación en
+  tiempo constante (`safeEqual`).
 
 Recomendación (S-18): el `.env` vive en una carpeta de OneDrive. No afecta al código, pero conviene
 moverlo a una ruta local no sincronizada o usar el gestor de secretos del hosting.
@@ -115,8 +121,8 @@ moverlo a una ruta local no sincronizada o usar el gestor de secretos del hostin
 - React escapa todo el contenido dinámico (nombres de producto, descripciones, datos del pedido).
 - Las consultas a Supabase usan el cliente oficial (consultas parametrizadas), no SQL concatenado.
 - La Edge Function normaliza el texto con `cleanText(value, maxLength)` y valida tipos/rangos.
-- El webhook construye la URL de Culqi con un `resourcePath` de un conjunto fijo y
-  `encodeURIComponent(resourceId)`.
+- El webhook construye la URL de Mercado Pago con un identificador de pago numérico y
+  `encodeURIComponent(paymentId)`.
 - `JSON.parse(event.data)` está dentro de `try/catch`.
 
 Mejora aplicada (S-12): se añadieron restricciones `CHECK (price >= 0)` y `CHECK (stock >= 0)` en
@@ -131,9 +137,9 @@ Mejora aplicada (S-12): se añadieron restricciones `CHECK (price >= 0)` y `CHEC
 Lo que ya está bien:
 
 - El **total se recalcula en el servidor** con los precios de la base de datos
-  (`create-culqi-charge`); el precio que envía el navegador se ignora.
+  (`create-mercadopago-preference`); el precio que envía el navegador se ignora.
 - Se valida `is_active`, stock y cantidades (1–99) antes de cobrar.
-- Idempotencia por `idempotency_key` + `X-Idempotency-Key` hacia Culqi.
+- Idempotencia por `idempotency_key` + `X-Idempotency-Key` hacia Mercado Pago.
 - Límite de 10 pedidos/hora por usuario.
 - La simulación de pago está condicionada a `import.meta.env.DEV`, por lo que **no puede activarse
   en producción**.
@@ -164,8 +170,8 @@ $$;
 
 Llamarla dentro de la Edge Function antes de crear el pedido; si falla, responder `409`.
 
-S-16 (aceptado): los pedidos con `plin` quedan `pending` sin comprobante. Es un flujo manual
-razonable; conviene que el admin no los marque como pagados sin verificar el abono.
+S-16 (aceptado): el pedido queda `pending` hasta que el webhook de Mercado Pago confirma el pago.
+El webhook es la fuente de verdad; el retorno del navegador solo afecta a la interfaz.
 
 ---
 
@@ -179,8 +185,8 @@ Ya estaba bien:
   `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`,
   `frame-ancestors 'none'`, `form-action 'self'`.
 - `upgrade-insecure-requests` en la CSP.
-- `verify_jwt = true` en `create-culqi-charge` y `verify_jwt = false` solo en el webhook, que se
-  autentica con Basic Auth.
+- `verify_jwt = true` en `create-mercadopago-preference` y `verify_jwt = false` solo en el webhook,
+  que se autentica con la firma HMAC de Mercado Pago.
 
 Corregido antes de esta auditoría (S-01): la CSP bloqueaba la hoja de Google Fonts (los títulos
 caían a Georgia) y el script inline que aplica el tema oscuro. Se movió el tema a
@@ -251,16 +257,17 @@ permiten enumerar usuarios. No se muestran trazas internas.
 
 **Estado: correcto; recomendaciones menores.**
 
-- El webhook **no confía en el cuerpo del evento**: con el `id` recibido consulta el recurso real a
-  `api.culqi.com` y usa el estado devuelto por Culqi. Así un evento falso no puede marcar un pedido
-  como pagado.
-- Basic Auth con usuario/contraseña (`CULQI_WEBHOOK_USERNAME/PASSWORD`) protege el endpoint.
-- Idempotencia en pedidos y en el cobro.
+- El webhook **no confía en el cuerpo del evento**: valida la firma HMAC (`x-signature`) y, con el
+  `id` recibido, consulta el pago real a `api.mercadopago.com`. Así un evento falso no puede marcar
+  un pedido como pagado.
+- `MERCADOPAGO_WEBHOOK_SECRET` protege el endpoint y `MERCADOPAGO_ACCESS_TOKEN` firma las consultas.
+- Idempotencia en pedidos y en la preferencia de pago.
+- Se verifica que el importe y la moneda (`PEN`) coincidan con el pedido.
 
 Recomendaciones:
 
-- Usar una contraseña de webhook larga y aleatoria (32+ caracteres).
-- Si Culqi lo permite, restringir el webhook por IP o firma además del Basic Auth.
+- Usar una clave de webhook larga y aleatoria (32+ caracteres).
+- Configurar la clave de firma en el panel de Mercado Pago.
 - Fijar versiones de dependencias (S-07) y considerar SRI para scripts de terceros (S-14).
 
 ---
@@ -283,7 +290,7 @@ investigar incidentes y a cumplir trazabilidad.
 
 **Estado: sin hallazgos.**
 
-- La única petición saliente del servidor va a un host fijo (`https://api.culqi.com`) y el
+- La única petición saliente del servidor va a un host fijo (`https://api.mercadopago.com`) y el
   identificador se codifica con `encodeURIComponent`.
 - El frontend no realiza peticiones a URLs controladas por el usuario.
 
@@ -293,7 +300,7 @@ investigar incidentes y a cumplir trazabilidad.
 
 | Archivo | Cambio |
 |---------|--------|
-| `supabase/functions/culqi-webhook/index.ts` | Comparación en tiempo constante del Basic Auth |
+| `supabase/functions/mercadopago-webhook/index.ts` | Firma HMAC y comparación en tiempo constante |
 | `src/context/ShopContext.jsx` | Eliminado el `INSERT` directo a `orders`; pedidos fuera de `localStorage` |
 | `vercel.json` | Añadidos `COOP`, `CORP` y `X-Permitted-Cross-Domain-Policies` |
 | `supabase-schema.sql` | Bucket con límite de 5 MB y MIME permitidos; `CHECK` de precio/stock |
@@ -313,10 +320,10 @@ pueden correr sobre la base actual sin borrar datos.
 - [ ] Activar MFA para administradores.
 - [ ] Exigir confirmación de email.
 - [ ] Revisar límites de Auth (rate limits) y expiración de JWT.
-- [ ] Rotar `SUPABASE_SERVICE_ROLE_KEY` y `CULQI_SECRET_KEY` si alguna vez se compartieron.
+- [ ] Rotar `SUPABASE_SERVICE_ROLE_KEY` y `MERCADOPAGO_ACCESS_TOKEN` si alguna vez se compartieron.
 
 ### Vercel
-- [ ] Cargar `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_CULQI_PUBLIC_KEY` y
+- [ ] Cargar `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y
   `VITE_PAYMENT_MODE` en *Environment Variables* antes del build.
 
 ### Cloudflare

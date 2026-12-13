@@ -14,8 +14,10 @@ npm run build
 ## Variables de entorno
 
 Copia `.env.example` a `.env` y completa los valores. Solo los valores **públicos** van con prefijo `VITE_`
-(Supabase publishable key y Culqi public key). Las claves privadas viven únicamente en las
-Edge Functions de Supabase (`Deno.env`).
+(Supabase publishable key). El `MERCADOPAGO_ACCESS_TOKEN` y el secreto del webhook viven únicamente
+en las Edge Functions de Supabase (`Deno.env`).
+
+- Integración de pagos con Mercado Pago: [`docs/mercadopago.md`](docs/mercadopago.md)
 
 ## Despliegue y seguridad
 

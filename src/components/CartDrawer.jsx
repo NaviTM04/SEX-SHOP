@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CreditCard,
   Info,
-  Landmark,
   LockKeyhole,
   Minus,
   Package,
@@ -17,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import { useShop } from "../context/ShopContext";
-import plinLogo from "../assets/plin-logo.png";
 import yapeLogo from "../assets/yape-logo.png";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
@@ -276,12 +274,8 @@ export default function CartDrawer() {
                     <span>Yape</span>
                   </div>
                   <div className="cd-pay-box">
-                    <img src={plinLogo} alt="Plin" />
-                    <span>Plin</span>
-                  </div>
-                  <div className="cd-pay-box">
-                    <Landmark size={18} />
-                    <span>Transferencia</span>
+                    <ShieldCheck size={18} />
+                    <span>Mercado Pago</span>
                   </div>
                 </div>
               </div>

@@ -134,7 +134,7 @@ Acción: **Block**.
 > El WAF **solo ve el tráfico del dominio**. La app habla directo con
 > `*.supabase.co` (login, productos, pedidos, Edge Functions), y eso **no pasa por Cloudflare**.
 > Ahí la protección real es el **RLS** de Supabase y el rate limit que ya existe en
-> `supabase/functions/create-culqi-charge` (máximo 10 pedidos/hora por usuario).
+> `supabase/functions/create-mercadopago-preference` (máximo 10 pedidos/hora por usuario).
 
 ---
 
@@ -153,9 +153,8 @@ Cloudflare → **Security → Bots**.
 Activa **Bot Fight Mode**. Ten en cuenta:
 
 - Cloudflare inyecta un reto en la página; con la CSP actual
-  (`script-src 'self' https://checkout.culqi.com`) los scripts de `/cdn-cgi/` del mismo origen
-  sí cargan, pero si el reto se sirve **inline** el navegador lo bloqueará y el usuario verá
-  un fallo silencioso.
+  (`script-src 'self'`) los scripts de `/cdn-cgi/` del mismo origen sí cargan, pero si el reto se
+  sirve **inline** el navegador lo bloqueará y el usuario verá un fallo silencioso.
 - Si eso ocurre, la solución correcta **no** es agregar `'unsafe-inline'`, sino apagar
   Bot Fight Mode y usar **Managed Challenge** vía WAF (que carga el reto desde `/cdn-cgi/`).
 
@@ -213,7 +212,7 @@ Requiere dos cambios, uno en Cloudflare y otro en el código:
 3. Ampliar la CSP de `vercel.json`:
 
 ```
-script-src 'self' https://checkout.culqi.com https://challenges.cloudflare.com;
+script-src 'self' https://challenges.cloudflare.com;
 frame-src  ... https://challenges.cloudflare.com;
 connect-src ... https://challenges.cloudflare.com;
 ```
@@ -262,7 +261,7 @@ Debe aparecer `server: cloudflare` y un `cf-ray`.
 | Retos bloqueados por CSP | Managed Challenge en vez de Bot Fight Mode |
 | Vercel ve IPs de Cloudflare | Usar `CF-Connecting-IP` si algún día se limita por IP en servidor |
 | Certificado de Vercel no emitido | Proxear **después** de validar con DNS only |
-| Webhooks de Culqi | Van a Supabase, no pasan por Cloudflare (no se ven afectados) |
+| Webhooks de Mercado Pago | Van a Supabase, no pasan por Cloudflare (no se ven afectados) |
 
 **Rollback:** en Cloudflare → DNS, cambia el registro a **DNS only (gris)**. El tráfico vuelve
 directo a Vercel sin tocar el código. Como último recurso, *Pause Cloudflare*.
@@ -276,12 +275,12 @@ La CSP vive en `vercel.json` y se aplica a todas las rutas. Directivas actuales:
 | Directiva | Valor | Por qué |
 |-----------|-------|---------|
 | `default-src` | `'self'` | Todo lo no declarado queda bloqueado |
-| `script-src` | `'self' https://checkout.culqi.com` | Sin scripts inline: el tema se aplica desde `/theme-init.js` |
+| `script-src` | `'self'` | Sin scripts inline: el tema se aplica desde `/theme-init.js` |
 | `style-src` | `'self' 'unsafe-inline' https://fonts.googleapis.com` | Google Fonts + estilos inline de React |
 | `font-src` | `'self' data: https://fonts.gstatic.com` | Solo los archivos de Google Fonts |
 | `img-src` | `'self' data: blob: https:` | Fotos de producto (Supabase Storage, Unsplash, URLs del admin) |
-| `connect-src` | `'self' https://*.supabase.co https://api.culqi.com` | Auth, tablas, storage y pagos |
-| `frame-src` | `'self' https://*.supabase.co https://accounts.google.com https://checkout.culqi.com` | Checkout de Culqi y login social |
+| `connect-src` | `'self' https://*.supabase.co` | Auth, tablas, storage y Edge Functions |
+| `frame-src` | `'self' https://*.supabase.co https://accounts.google.com` | Login social |
 | `base-uri` | `'self'` | Evita secuestro de `<base>` |
 | `object-src` | `'none'` | Sin plugins |
 | `frame-ancestors` | `'none'` | No se puede embeber el sitio (anti-clickjacking) |

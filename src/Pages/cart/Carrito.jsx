@@ -18,7 +18,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import { allCatalogProducts } from "../../data/catalogProducts";
 import { isSupabaseConfigured } from "../../utils/supabase";
-import plinLogo from "../../assets/plin-logo.png";
 import yapeLogo from "../../assets/yape-logo.png";
 import categorySprite from "../../assets/home-product-sprite.png";
 import desktopSprite from "../../assets/home-desktop-products.png";
@@ -266,7 +265,7 @@ function Carrito() {
                 <div className="cart-mobile-payment-grid">
                   <div><CreditCard size={25} /><span>Tarjetas</span></div>
                   <div className="cart-mobile-yape"><img src={yapeLogo} alt="Yape" /><span>Yape</span></div>
-                  <div className="cart-mobile-plin"><img src={plinLogo} alt="" /><span>Plin</span></div>
+                  <div className="cart-mobile-mp"><ShieldCheck size={25} /><span>Mercado Pago</span></div>
                 </div>
               </div>
 
