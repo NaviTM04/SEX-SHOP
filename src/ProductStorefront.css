@@ -52,6 +52,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .pd-thumb {
@@ -138,6 +141,7 @@
   position: absolute;
   right: 14px;
   top: 50%;
+  z-index: 2;
   transform: translateY(-50%);
   width: 36px;
   height: 36px;
@@ -149,6 +153,27 @@
   place-items: center;
   cursor: pointer;
   box-shadow: 0 2px 8px #00000014;
+}
+
+.pd-photo-arrow--prev {
+  left: 14px;
+  right: auto;
+}
+
+.pd-photo-counter {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(36, 30, 32, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
 }
 
 .pd-badge {
@@ -676,7 +701,11 @@
   .pd-thumbs {
     flex-direction: row;
     order: 2;
+    max-height: none;
     overflow-x: auto;
+    overflow-y: hidden;
+    padding-right: 0;
+    padding-bottom: 2px;
   }
 
   .pd-thumb-next {

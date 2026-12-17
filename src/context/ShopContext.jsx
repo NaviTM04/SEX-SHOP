@@ -7,8 +7,16 @@ import {
   useCallback
 } from "react";
 import { isAdminUser, supabase, isSupabaseConfigured } from "../utils/supabase";
+import { normalizeProductImages } from "../utils/productImages";
 
 const ShopContext = createContext(null);
+
+// Asegura que `images` siempre sea un arreglo de URLs, tanto si viene de
+// Supabase (JSONB) como del respaldo antiguo en localStorage (string JSON).
+function normalizeProductRecord(product) {
+  if (!product || typeof product !== "object") return product;
+  return { ...product, images: normalizeProductImages(product.images) };
+}
 
 export function ShopProvider({ children }) {
   const [favorites, setFavorites] = useState(() => {
@@ -44,7 +52,8 @@ export function ShopProvider({ children }) {
   // GESTIÓN DE PRODUCTOS PERSONALIZADOS (SUPABASE + LOCALSTORAGE FALLBACK)
   const [customProducts, setCustomProducts] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("sexshop-custom-products")) || [];
+      const stored = JSON.parse(localStorage.getItem("sexshop-custom-products")) || [];
+      return Array.isArray(stored) ? stored.map(normalizeProductRecord) : [];
     } catch {
       return [];
     }
@@ -68,8 +77,9 @@ export function ShopProvider({ children }) {
       }
 
       if (data && Array.isArray(data)) {
-        setCustomProducts(data);
-        localStorage.setItem("sexshop-custom-products", JSON.stringify(data));
+        const normalized = data.map(normalizeProductRecord);
+        setCustomProducts(normalized);
+        localStorage.setItem("sexshop-custom-products", JSON.stringify(normalized));
       }
     } catch (err) {
       console.warn("Error cargando productos de Supabase:", err);
@@ -122,25 +132,26 @@ export function ShopProvider({ children }) {
   // Función para agregar producto
   const addCustomProduct = async (productData) => {
     const tempId = `prod-${Date.now()}`;
-    const newProduct = {
+    const newProduct = normalizeProductRecord({
       ...productData,
       id: tempId,
       created_at: new Date().toISOString()
-    };
+    });
 
     if (isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase
           .from("products")
-          .insert([productData])
+          .insert([{ ...productData, images: normalizeProductImages(productData.images) }])
           .select()
           .single();
 
         if (!error && data) {
-          setCustomProducts(prev => [data, ...prev]);
-          const updated = [data, ...customProducts];
+          const normalized = normalizeProductRecord(data);
+          setCustomProducts(prev => [normalized, ...prev]);
+          const updated = [normalized, ...customProducts];
           localStorage.setItem("sexshop-custom-products", JSON.stringify(updated));
-          return data;
+          return normalized;
         }
         if (error) throw error;
       } catch (err) {
@@ -158,18 +169,24 @@ export function ShopProvider({ children }) {
 
   // Función para editar producto
   const updateCustomProduct = async (id, updatedData) => {
+    const payload = {
+      ...updatedData,
+      images: normalizeProductImages(updatedData.images),
+    };
+
     if (isSupabaseConfigured && supabase && typeof id === "number") {
       try {
         const { data, error } = await supabase
           .from("products")
-          .update(updatedData)
+          .update(payload)
           .eq("id", id)
           .select()
           .single();
 
         if (!error && data) {
-          setCustomProducts(prev => prev.map(p => p.id === id ? data : p));
-          return data;
+          const normalized = normalizeProductRecord(data);
+          setCustomProducts(prev => prev.map(p => p.id === id ? normalized : p));
+          return normalized;
         }
         if (error) throw error;
       } catch (err) {
@@ -180,7 +197,7 @@ export function ShopProvider({ children }) {
 
     // Fallback local
     setCustomProducts(prev => {
-      const next = prev.map(p => p.id === id ? { ...p, ...updatedData } : p);
+      const next = prev.map(p => p.id === id ? normalizeProductRecord({ ...p, ...payload }) : p);
       localStorage.setItem("sexshop-custom-products", JSON.stringify(next));
       return next;
     });

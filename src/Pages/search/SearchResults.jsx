@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useShop } from "../../context/ShopContext";
+import ProductPhotoCarousel from "../../components/ProductPhotoCarousel";
 import { allCatalogProducts } from "../../data/catalogProducts";
 import heroImage from "../../assets/home-lingerie-hero.png";
 import categorySprite from "../../assets/home-product-sprite.png";
@@ -434,12 +435,11 @@ export default function SearchResults() {
                       openProductDetails(product);
                     }}
                   >
-                    <div className="cat-card-photo">
-                      {product.image ? (
-                        <img src={product.image} alt={product.name} loading="lazy" />
-                      ) : (
-                        <SpriteThumb cell={product.cell ?? 0} />
-                      )}
+                    <ProductPhotoCarousel
+                      product={product}
+                      className="cat-card-photo"
+                      fallback={<SpriteThumb cell={product.cell ?? 0} />}
+                    >
                       {discount > 0 && <span className="cat-card-badge">-{discount}%</span>}
                       <button
                         type="button"
@@ -450,7 +450,7 @@ export default function SearchResults() {
                       >
                         <Heart size={18} fill={isFavorite(product.id) ? "currentColor" : "none"} />
                       </button>
-                    </div>
+                    </ProductPhotoCarousel>
 
                     <div className="cat-card-body">
                       <h3>{product.name}</h3>

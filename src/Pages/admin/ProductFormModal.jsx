@@ -8,10 +8,16 @@ import {
   Image as ImageIcon,
   Trash2,
   Tag,
-  Package
+  Package,
+  Plus
 } from "lucide-react";
 import "./ProductEditor.css";
 import { CATALOG_CATEGORIES, uploadProductImage } from "../../utils/supabase";
+import { normalizeProductImages } from "../../utils/productImages";
+
+const MAX_GALLERY_IMAGES = 8;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const emptyFormData = {
   name: "",
@@ -22,11 +28,12 @@ const emptyFormData = {
   tag: "NUEVO",
   description: "",
   stock: 10,
-  image: ""
+  image: "",
+  images: []
 };
 
 function getProductFormData(product) {
-  if (!product) return emptyFormData;
+  if (!product) return { ...emptyFormData, images: [] };
 
   return {
     name: product.name ?? "",
@@ -37,7 +44,8 @@ function getProductFormData(product) {
     tag: product.tag ?? "",
     description: product.description ?? "",
     stock: product.stock ?? 0,
-    image: product.image ?? ""
+    image: product.image ?? "",
+    images: [...new Set(normalizeProductImages(product.images))]
   };
 }
 
@@ -48,16 +56,35 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
   const [imagePreview, setImagePreview] = useState(editingProduct?.image || "");
   const [uploading, setUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [galleryFiles, setGalleryFiles] = useState([]);
+  const [isGalleryDragging, setIsGalleryDragging] = useState(false);
+  const [galleryUrl, setGalleryUrl] = useState("");
   const fileInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
+  const galleryFilesRef = useRef([]);
+
+  useEffect(() => {
+    galleryFilesRef.current = galleryFiles;
+  }, [galleryFiles]);
+
+  useEffect(() => {
+    return () => {
+      galleryFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview));
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    galleryFilesRef.current.forEach((item) => URL.revokeObjectURL(item.preview));
     const nextFormData = getProductFormData(editingProduct);
     setFormData(nextFormData);
     setImageFile(null);
     setImagePreview(nextFormData.image);
     setIsDragging(false);
+    setGalleryFiles([]);
+    setIsGalleryDragging(false);
+    setGalleryUrl("");
   }, [isOpen, editingProduct]);
 
   if (!isOpen) return null;
@@ -95,6 +122,90 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
     }
   };
 
+  const handleGallerySelect = (fileList) => {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    const availableSlots =
+      MAX_GALLERY_IMAGES - formData.images.length - galleryFiles.length;
+
+    if (availableSlots <= 0) {
+      alert(`Puedes agregar hasta ${MAX_GALLERY_IMAGES} imágenes adicionales.`);
+      return;
+    }
+
+    const validFiles = [];
+    for (const file of files) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        alert(`"${file.name}" no es una imagen JPG, PNG o WEBP válida.`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        alert(`"${file.name}" supera los 5 MB permitidos.`);
+        continue;
+      }
+      validFiles.push(file);
+    }
+
+    const selectedFiles = validFiles.slice(0, availableSlots);
+    if (validFiles.length > availableSlots) {
+      alert(`Solo se agregaron ${availableSlots} imágenes (máximo ${MAX_GALLERY_IMAGES}).`);
+    }
+    if (!selectedFiles.length) return;
+
+    const nextItems = selectedFiles.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+    }));
+    setGalleryFiles((current) => [...current, ...nextItems]);
+  };
+
+  const handleGalleryDrop = (e) => {
+    e.preventDefault();
+    setIsGalleryDragging(false);
+    if (e.dataTransfer.files?.length) {
+      handleGallerySelect(e.dataTransfer.files);
+    }
+  };
+
+  const removeGalleryFile = (index) => {
+    const item = galleryFiles[index];
+    if (item) URL.revokeObjectURL(item.preview);
+    setGalleryFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const removeGalleryUrl = (index) => {
+    setFormData((current) => ({
+      ...current,
+      images: current.images.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const handleAddGalleryUrl = () => {
+    const value = galleryUrl.trim();
+    if (!value) return;
+
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== "https:") throw new Error("invalid protocol");
+    } catch {
+      alert("La URL de la galería no es válida. Debe comenzar con https://.");
+      return;
+    }
+
+    if (formData.images.length + galleryFiles.length >= MAX_GALLERY_IMAGES) {
+      alert(`Puedes agregar hasta ${MAX_GALLERY_IMAGES} imágenes adicionales.`);
+      return;
+    }
+    if (formData.images.includes(value)) {
+      alert("Esa imagen ya está en la galería.");
+      return;
+    }
+
+    setFormData((current) => ({ ...current, images: [...current.images, value] }));
+    setGalleryUrl("");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -118,14 +229,47 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
       }
     }
 
-    try {
-      setUploading(imageFile ? "Subiendo imagen…" : "Guardando producto…");
-      let finalImageUrl = formData.image || "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
-
-      // Si seleccionó un archivo nuevo, lo subimos
-      if (imageFile) {
-        finalImageUrl = await uploadProductImage(imageFile);
+    for (const url of formData.images) {
+      try {
+        const galleryUrlValue = new URL(url);
+        if (galleryUrlValue.protocol !== "https:") {
+          throw new Error("invalid protocol");
+        }
+      } catch {
+        alert("Una de las URLs de la galería no es válida.");
+        return;
       }
+    }
+
+    try {
+      const totalUploads = (imageFile ? 1 : 0) + galleryFiles.length;
+      let uploadStep = 0;
+      const uploadWithProgress = async (file) => {
+        uploadStep += 1;
+        setUploading(`Subiendo imagen ${uploadStep} de ${totalUploads}…`);
+        return uploadProductImage(file);
+      };
+
+      setUploading(totalUploads > 0 ? "Preparando imágenes…" : "Guardando producto…");
+
+      const uploadedGallery = [];
+      for (const item of galleryFiles) {
+        uploadedGallery.push(await uploadWithProgress(item.file));
+      }
+
+      let finalImageUrl =
+        formData.image ||
+        formData.images[0] ||
+        "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
+
+      // Si seleccionó un archivo nuevo para la portada, lo subimos
+      if (imageFile) {
+        finalImageUrl = await uploadWithProgress(imageFile);
+      }
+
+      const galleryImages = [
+        ...new Set([...formData.images, ...uploadedGallery].filter(Boolean)),
+      ];
 
       const productPayload = {
         ...formData,
@@ -133,6 +277,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
         old_price: formData.old_price ? Number(formData.old_price) : null,
         stock: Number(formData.stock) || 0,
         image: finalImageUrl,
+        images: galleryImages,
         is_active: true
       };
 
@@ -146,6 +291,8 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
       setUploading(false);
     }
   };
+
+  const galleryCount = formData.images.length + galleryFiles.length;
 
   return (
     <div className="admin-modal-backdrop" onClick={onClose}>
@@ -173,7 +320,7 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
         <form onSubmit={handleSubmit} className="admin-modal-form">
           {/* Subida de Imagen */}
           <div className="admin-form-section">
-            <label className="admin-field-label">Imagen del producto * <small>PNG, JPG o WebP · Máx. 5 MB</small></label>
+            <label className="admin-field-label">Imagen principal del producto * <small>PNG, JPG o WebP · Máx. 5 MB</small></label>
             <div 
               className={`admin-image-dropzone ${isDragging ? "dragging" : ""} ${imagePreview ? "has-image" : ""}`}
               onDragOver={handleDragOver}
@@ -225,6 +372,111 @@ export default function ProductFormModal({ isOpen, onClose, onSave, editingProdu
                 }}
                 className="admin-input-text"
               />
+            </div>
+          </div>
+
+          {/* Galería adicional */}
+          <div className="admin-form-section admin-gallery-section">
+            <label className="admin-field-label">
+              Galería del producto{" "}
+              <small>
+                Hasta {MAX_GALLERY_IMAGES} imágenes adicionales · se muestran en la ficha y en las flechas del catálogo
+              </small>
+            </label>
+
+            <div className="admin-gallery-grid">
+              {formData.images.map((url, index) => (
+                <figure className="admin-gallery-item" key={`${url}-${index}`}>
+                  <img src={url} alt={`Imagen adicional ${index + 1}`} />
+                  <button
+                    type="button"
+                    className="admin-gallery-remove"
+                    onClick={() => removeGalleryUrl(index)}
+                    aria-label={`Quitar imagen adicional ${index + 1}`}
+                  >
+                    <X size={14} />
+                  </button>
+                </figure>
+              ))}
+              {galleryFiles.map((item, index) => (
+                <figure className="admin-gallery-item is-new" key={item.preview}>
+                  <img src={item.preview} alt={`Nueva imagen ${index + 1}`} />
+                  <span className="admin-gallery-new-tag">Nueva</span>
+                  <button
+                    type="button"
+                    className="admin-gallery-remove"
+                    onClick={() => removeGalleryFile(index)}
+                    aria-label={`Quitar nueva imagen ${index + 1}`}
+                  >
+                    <X size={14} />
+                  </button>
+                </figure>
+              ))}
+            </div>
+
+            <input
+              type="file"
+              ref={galleryInputRef}
+              multiple
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                handleGallerySelect(e.target.files);
+                e.target.value = "";
+              }}
+              style={{ display: "none" }}
+            />
+
+            {galleryCount < MAX_GALLERY_IMAGES ? (
+              <div
+                className={`admin-gallery-dropzone ${isGalleryDragging ? "dragging" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsGalleryDragging(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  setIsGalleryDragging(false);
+                }}
+                onDrop={handleGalleryDrop}
+                onClick={() => galleryInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    galleryInputRef.current?.click();
+                  }
+                }}
+              >
+                <UploadCloud size={17} />
+                <span>Arrastra o selecciona más imágenes ({galleryCount}/{MAX_GALLERY_IMAGES})</span>
+              </div>
+            ) : (
+              <p className="admin-gallery-limit">
+                Alcanzaste el máximo de {MAX_GALLERY_IMAGES} imágenes adicionales.
+              </p>
+            )}
+
+            <div className="admin-url-alt admin-gallery-url">
+              <span>O pega una URL directa para agregar a la galería:</span>
+              <div className="admin-gallery-url-row">
+                <input
+                  type="url"
+                  placeholder="https://ejemplo.com/foto-extra.jpg"
+                  value={galleryUrl}
+                  onChange={(e) => setGalleryUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddGalleryUrl();
+                    }
+                  }}
+                  className="admin-input-text"
+                />
+                <button type="button" onClick={handleAddGalleryUrl}>
+                  <Plus size={16} /> Agregar
+                </button>
+              </div>
             </div>
           </div>
 

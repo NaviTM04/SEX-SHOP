@@ -14,12 +14,17 @@ CREATE TABLE IF NOT EXISTS public.products (
   rating NUMERIC(2, 1) DEFAULT 5.0,
   tag TEXT DEFAULT 'Nuevo',
   image TEXT NOT NULL,
+  images JSONB NOT NULL DEFAULT '[]'::jsonb,
   description TEXT,
   stock INTEGER DEFAULT 10,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Galería adicional de cada producto (imágenes extra además de la portada `image`).
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- Índices para búsqueda veloz por categoría
 CREATE INDEX IF NOT EXISTS idx_products_category ON public.products(category);
@@ -44,6 +49,15 @@ BEGIN
   ) THEN
     ALTER TABLE public.products
       ADD CONSTRAINT products_stock_nonnegative CHECK (stock >= 0);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'products_images_array'
+      AND conrelid = 'public.products'::regclass
+  ) THEN
+    ALTER TABLE public.products
+      ADD CONSTRAINT products_images_array CHECK (jsonb_typeof(images) = 'array');
   END IF;
 END $$;
 

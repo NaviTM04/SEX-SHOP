@@ -1,6 +1,7 @@
 import { ArrowRight, Heart, PackageCheck, ShieldCheck, ShoppingCart, Star, Trash2, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
+import ProductPhotoCarousel from "../../components/ProductPhotoCarousel";
 import heroImage from "../../assets/home-lingerie-hero.png";
 import productSprite from "../../assets/home-product-sprite.png";
 import desktopSprite from "../../assets/home-desktop-products.png";
@@ -28,10 +29,18 @@ function FavoriteCard({ product, onRemove, onAdd }) {
 
   return (
     <article className="saved-product">
-      <Link className="saved-product-image" to={destination} state={productState} aria-label={`Ver ${product.name}`}>
-        <FavoriteImage product={product} />
+      <ProductPhotoCarousel
+        product={product}
+        className="saved-product-image"
+        fallback={<FavoriteImage product={{ ...product, image: "" }} />}
+        renderImage={(image) => (
+          <Link className="product-photo-link" to={destination} state={productState} aria-label={`Ver ${product.name}`}>
+            {image}
+          </Link>
+        )}
+      >
         {discount > 0 && <span className="saved-discount">−{discount}%</span>}
-      </Link>
+      </ProductPhotoCarousel>
       <button type="button" className="saved-product-remove" onClick={() => onRemove(product.id)} aria-label={`Quitar ${product.name} de favoritos`}>
         <Heart fill="currentColor" size={23} />
       </button>

@@ -17,6 +17,7 @@ import {
 
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
+import ProductPhotoCarousel from "./ProductPhotoCarousel";
 import heroImage from "../assets/home-lingerie-hero.png";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
@@ -388,12 +389,11 @@ export default function CatalogTemplate({
                       openProductDetails(product);
                     }}
                   >
-                    <div className="cat-card-photo">
-                      {product.image ? (
-                        <img src={product.image} alt={product.name} loading="lazy" />
-                      ) : (
-                        <SpriteThumb cell={product.cell ?? 0} />
-                      )}
+                    <ProductPhotoCarousel
+                      product={product}
+                      className="cat-card-photo"
+                      fallback={<SpriteThumb cell={product.cell ?? 0} />}
+                    >
                       {discount > 0 && <span className="cat-card-badge">-{discount}%</span>}
                       <button
                         type="button"
@@ -404,7 +404,7 @@ export default function CatalogTemplate({
                       >
                         <Heart size={18} fill={isFavorite(product.id) ? "currentColor" : "none"} />
                       </button>
-                    </div>
+                    </ProductPhotoCarousel>
 
                     <div className="cat-card-body">
                       <h3>{product.name}</h3>

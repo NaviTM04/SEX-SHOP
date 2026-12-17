@@ -1,6 +1,7 @@
 import { Heart, ShoppingBag, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
+import ProductPhotoCarousel from "./ProductPhotoCarousel";
 
 export default function RecommendedProducts() {
   const { favorites, cart, customProducts, addToCart, toggleFavorite, isFavorite } = useShop();
@@ -34,9 +35,16 @@ export default function RecommendedProducts() {
       <div className="recommended-grid">
         {products.map((product) => (
           <article className="recommended-card" data-reveal key={product.id}>
-            <Link className="recommended-image" to={`/producto/${product.id}`} aria-label={`Ver ${product.name}`}>
-              {product.image ? <img src={product.image} alt="" loading="lazy" decoding="async" /> : <Sparkles size={30} />}
-            </Link>
+            <ProductPhotoCarousel
+              product={product}
+              className="recommended-image"
+              fallback={<Sparkles size={30} />}
+              renderImage={(image) => (
+                <Link className="product-photo-link" to={`/producto/${product.id}`} aria-label={`Ver ${product.name}`}>
+                  {image}
+                </Link>
+              )}
+            />
             <div className="recommended-body">
               <span>{product.category || "Selección especial"}</span>
               <h3><Link to={`/producto/${product.id}`}>{product.name}</Link></h3>

@@ -1,6 +1,7 @@
 import { Sparkles, ArrowRight, Star, Heart, ShoppingBag } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
+import ProductPhotoCarousel from "./ProductPhotoCarousel";
 
 export default function FeaturedProducts() {
   const { customProducts, toggleFavorite, isFavorite, addToCart } = useShop();
@@ -34,7 +35,8 @@ export default function FeaturedProducts() {
             className="home-featured-card"
             data-reveal
           >
-            <div 
+            <ProductPhotoCarousel
+              product={product}
               className="home-featured-image-box"
               onClick={() => handleOpenProduct(product)}
               onKeyDown={(event) => {
@@ -46,16 +48,10 @@ export default function FeaturedProducts() {
               role="button"
               tabIndex="0"
               aria-label={`Ver ${product.name}`}
+              onImageError={(e) => {
+                e.currentTarget.src = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
+              }}
             >
-              <img 
-                src={product.image} 
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                onError={(e) => {
-                  e.target.src = "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600";
-                }}
-              />
               {product.tag && (
                 <span className="home-featured-tag">{product.tag}</span>
               )}
@@ -70,7 +66,7 @@ export default function FeaturedProducts() {
               >
                 <Heart size={18} fill={isFavorite(product.id) ? "currentColor" : "none"} />
               </button>
-            </div>
+            </ProductPhotoCarousel>
 
             <div className="home-featured-body">
               <div className="home-featured-meta">

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pause, Play, CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
+import ProductPhotoCarousel from "../components/ProductPhotoCarousel";
 import { openWhatsApp } from "../utils/whatsapp";
 import campaignImage from "../assets/home-lingerie-hero.png";
 import categorySprite from "../assets/home-product-sprite.png";
@@ -100,13 +101,19 @@ export default function Home() {
             const discount = product.old_price > product.price ? Math.floor((1 - product.price / product.old_price) * 100) : 0;
             const destination = `/producto/${encodeURIComponent(product.id)}`;
             return <article className={`store-product-card ${product.desktopOnly ? "store-desktop-only" : ""}`} key={product.id}>
-              <div className="store-product-photo">
-                <Link to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
-                  {!product.image ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
-                </Link>
+              <ProductPhotoCarousel
+                product={product}
+                className="store-product-photo"
+                fallback={<ProductVisual cell={product.cell} />}
+                renderImage={(image) => (
+                  <Link className="product-photo-link" to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
+                    {image}
+                  </Link>
+                )}
+              >
                 {discount > 0 && <span className="store-discount">-{discount}%</span>}{product.tag && !discount && <span className="store-discount store-tag-new">{product.tag}</span>}
                 <button className="store-favorite" type="button" aria-label={`${isFavorite(product.id) ? "Quitar" : "Guardar"} ${product.name} ${isFavorite(product.id) ? "de" : "en"} favoritos`} aria-pressed={isFavorite(product.id)} onClick={() => toggleFavorite(product)}><Heart fill={isFavorite(product.id) ? "currentColor" : "none"} /></button>
-              </div>
+              </ProductPhotoCarousel>
               <div className="store-product-body">
                 <h3><Link to={destination} state={{ product }}>{product.name}</Link></h3>
                 <div className="store-rating">{product.rating ? <><Star size={15} fill="currentColor" /><strong>{Number(product.rating).toFixed(1)}</strong>{product.reviews > 0 && <span>({product.reviews} reseñas)</span>}</> : <span>{product.preview ? "Colección de inspiración" : "Nuestra selección"}</span>}</div>
@@ -131,10 +138,16 @@ export default function Home() {
             const destination = `/producto/${encodeURIComponent(product.id)}`;
             return (
               <article className="store-promo-card" key={product.id}>
-                <div className="store-promo-photo">
-                  <Link to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
-                    {!product.image ? <ProductVisual cell={product.cell} /> : <img src={product.image} alt={product.name} loading="lazy" />}
-                  </Link>
+                <ProductPhotoCarousel
+                  product={product}
+                  className="store-promo-photo"
+                  fallback={<ProductVisual cell={product.cell} />}
+                  renderImage={(image) => (
+                    <Link className="product-photo-link" to={destination} state={{ product }} aria-label={`Ver ${product.name}`}>
+                      {image}
+                    </Link>
+                  )}
+                >
                   {discount > 0 && <span className="store-promo-badge">-{discount}%</span>}
                   <button
                     className="store-favorite"
@@ -145,7 +158,7 @@ export default function Home() {
                   >
                     <Heart fill={isFavorite(product.id) ? "currentColor" : "none"} />
                   </button>
-                </div>
+                </ProductPhotoCarousel>
                 <div className="store-promo-body">
                   <h3><Link to={destination} state={{ product }}>{product.name}</Link></h3>
                   <div className="store-promo-price">

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronLeft,
   ChevronRight,
   Headphones,
   Heart,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useShop } from "../../context/ShopContext";
 import { getProductDescription, getProductFeatures, getProductFromSession } from "../../utils/productDetails";
+import { getProductImages } from "../../utils/productImages";
 import { catalogIndex } from "../../data/catalogProducts";
 import heroImage from "../../assets/home-lingerie-hero.png";
 import categorySprite from "../../assets/home-product-sprite.png";
@@ -112,11 +114,14 @@ function ProductShowcase({ product }) {
   const sku = product.sku;
   const salesLine = product.short_description?.trim() || getProductDescription({ ...product, description: "" });
 
-  const additionalImages = Array.isArray(product.images) ? product.images : [];
-  const imageUrls = [product.image, ...additionalImages].filter((url) => typeof url === "string" && url.trim());
-  const gallery = [...new Set(imageUrls)].map((image) => ({ ...product, image }));
-  if (!gallery.length) gallery.push(product);
+  const galleryImages = getProductImages(product);
+  const gallery = galleryImages.length
+    ? galleryImages.map((image) => ({ ...product, image }))
+    : [product];
   const currentImage = gallery[activeThumb] || gallery[0];
+  const moveGallery = (direction) => {
+    setActiveThumb((current) => (current + direction + gallery.length) % gallery.length);
+  };
 
   const handleAddToCart = () => {
     if (sizes.length && !selectedSize) {
@@ -179,14 +184,29 @@ function ProductShowcase({ product }) {
               >
                 <Heart size={20} fill={isFavorite(product.id) ? "currentColor" : "none"} />
               </button>
-              {gallery.length > 1 && <button
-                type="button"
-                className="pd-photo-arrow"
-                onClick={() => setActiveThumb((prev) => (prev + 1) % gallery.length)}
-                aria-label="Siguiente imagen"
-              >
-                <ChevronRight size={20} />
-              </button>}
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="pd-photo-arrow pd-photo-arrow--prev"
+                    onClick={() => moveGallery(-1)}
+                    aria-label="Imagen anterior"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    className="pd-photo-arrow"
+                    onClick={() => moveGallery(1)}
+                    aria-label="Siguiente imagen"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                  <span className="pd-photo-counter" aria-live="polite">
+                    {activeThumb + 1} / {gallery.length}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
