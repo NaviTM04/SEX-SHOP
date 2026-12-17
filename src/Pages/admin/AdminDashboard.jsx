@@ -114,7 +114,12 @@ export default function AdminDashboard() {
     });
   }, [customProducts, searchTerm, selectedCategory]);
 
-  const pendingOrders = orders.filter((order) => order.status === "pending").length;
+  // Solo los pagos confirmados pasan a la lista operativa de solicitudes.
+  // Los intentos pendientes/rechazados permanecen en la base de datos como
+  // registro, pero no deben confundirse con pedidos listos para preparar.
+  const confirmedOrders = orders.filter((order) => order.payment_status === "paid");
+  const unconfirmedPaymentCount = orders.length - confirmedOrders.length;
+  const pendingOrders = confirmedOrders.filter((order) => order.status === "pending").length;
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -208,9 +213,9 @@ export default function AdminDashboard() {
             <ClipboardList size={22} />
           </div>
           <div className="admin-stat-info">
-            <span className="admin-stat-label">Solicitudes de pedido</span>
-            <span className="admin-stat-value">{orders.length}</span>
-            <span className="admin-stat-meta">{pendingOrders} pendientes</span>
+            <span className="admin-stat-label">Pedidos pagados</span>
+            <span className="admin-stat-value">{confirmedOrders.length}</span>
+            <span className="admin-stat-meta">{pendingOrders} por preparar</span>
           </div>
         </div>
 
@@ -222,10 +227,10 @@ export default function AdminDashboard() {
           <div>
 
             <h2>Solicitudes de clientes</h2>
-            <p>Revisa los datos de entrega y actualiza el estado de cada solicitud.</p>
+            <p>Solo aparecen pedidos con el pago aprobado por Mercado Pago.</p>
           </div>
           <div className="admin-orders-actions">
-            <span className="admin-orders-count">{orders.length} total</span>
+            <span className="admin-orders-count">{confirmedOrders.length} pagados</span>
             <button
               className="admin-btn admin-btn--ghost admin-btn--icon-only"
               onClick={refreshOrders}
@@ -237,14 +242,23 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {orders.length === 0 ? (
+        {unconfirmedPaymentCount > 0 && (
+          <div className="admin-payment-note">
+            <AlertCircle size={16} />
+            <span>
+              {unconfirmedPaymentCount} {unconfirmedPaymentCount === 1 ? "pedido" : "pedidos"} sin pago aprobado actualmente quedan fuera de esta lista y no deben prepararse.
+            </span>
+          </div>
+        )}
+
+        {confirmedOrders.length === 0 ? (
           <div className="admin-orders-empty">
             <Clock3 size={28} />
-            <span>Aún no hay solicitudes de pedido.</span>
+            <span>Aún no hay pedidos con el pago confirmado.</span>
           </div>
         ) : (
           <div className="admin-orders-list">
-            {orders.map((order) => (
+            {confirmedOrders.map((order) => (
               <article className="admin-order-card" key={order.id}>
                 <div className="admin-order-main">
                   <div className="admin-order-heading">

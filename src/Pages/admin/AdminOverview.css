@@ -25,6 +25,8 @@
 .admin-overview .admin-page .admin-table-price { color:#aa0037; }
 .admin-overview .admin-page :is(.admin-search-wrapper,.admin-category-filter,.admin-order-side select,.admin-filter-bar input,.admin-filter-bar select,.admin-action-btn,.admin-table-badge,.admin-btn--icon-only) { background:#fff7fa; border-color:#e2bfce; color:#54223a; }
 .admin-overview .admin-table-badge { background:#f7e4ed; }
+.admin-overview .admin-payment-note { display:flex; align-items:flex-start; gap:9px; margin:0 0 16px; padding:12px 14px; border:1px solid #ecd8a6; border-radius:12px; background:#fff9e9; color:#735417; font-size:12px; line-height:1.5; }
+.admin-overview .admin-payment-note svg { flex:0 0 auto; margin-top:1px; }
 @media(max-width:760px){
   .admin-overview { display:block; }
   .overview-nav { display:flex; padding:5px; justify-content:space-around; }
