@@ -187,9 +187,31 @@ export default function Checkout() {
         throw new Error("Configura Supabase antes de habilitar pagos online.");
       }
 
-      const { data: sessionData } = await supabase.auth.getSession();
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+
+      // La compra no requiere que el cliente cree una cuenta. Supabase crea
+      // una sesión anónima para asociar el pedido de forma segura y permitir
+      // que la Edge Function valide el JWT antes de crear la preferencia.
       if (!sessionData.session) {
-        throw new Error("Inicia sesión antes de confirmar tu pedido.");
+        const { data: anonymousData, error: anonymousError } =
+          await supabase.auth.signInAnonymously();
+
+        if (anonymousError) {
+          if (/anonymous.*disabled/i.test(anonymousError.message)) {
+            throw new Error(
+              "La compra anónima aún no está habilitada en Supabase. Inténtalo más tarde."
+            );
+          }
+
+          throw new Error(
+            "No se pudo iniciar una sesión segura para tu compra. Inténtalo nuevamente."
+          );
+        }
+
+        if (!anonymousData.session) {
+          throw new Error("No se pudo iniciar una sesión segura para tu compra.");
+        }
       }
 
       const result = await createMercadoPagoPreference({

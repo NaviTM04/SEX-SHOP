@@ -22,6 +22,11 @@ Mercado Pago (init_point) ──► el cliente paga
 
 - Cuenta de Mercado Pago Perú (para cobrar en soles).
 - Proyecto de Supabase con las Edge Functions desplegadas.
+- En Supabase Dashboard → **Authentication → Sign In / Providers**, habilitar
+  **Anonymous Sign-Ins**. El comprador no crea una cuenta visible ni una contraseña; Supabase
+  genera una sesión técnica anónima para proteger el pedido.
+- Se recomienda proteger la creación de sesiones anónimas con CAPTCHA/Cloudflare Turnstile. Para
+  activarlo en Supabase también hay que integrar el token del widget en el frontend.
 - Dominio público con HTTPS (el `back_urls.success` de `auto_return` debe ser HTTPS).
   En local se usa el modo simulación, no Mercado Pago real.
 
@@ -31,7 +36,7 @@ En **Mercado Pago Developers → Tus integraciones → tu aplicación → Creden
 
 | Credencial | Dónde se usa |
 |------------|--------------|
-| **Access Token** (`TEST-...` o `APP_USR-...`) | Solo en las Edge Functions (`MERCADOPAGO_ACCESS_TOKEN`) |
+| **Access Token** (copiado con el entorno correcto seleccionado en Mercado Pago) | Solo en las Edge Functions (`MERCADOPAGO_ACCESS_TOKEN`) |
 | **Clave secreta del webhook** | Solo en la Edge Function del webhook (`MERCADOPAGO_WEBHOOK_SECRET`) |
 
 > El Access Token **nunca** lleva prefijo `VITE_` ni se expone en el navegador.
@@ -71,8 +76,9 @@ En **Tus integraciones → tu aplicación → Webhooks**:
 - Copia la **clave secreta** y guárdala en `MERCADOPAGO_WEBHOOK_SECRET`.
 
 La Edge Function valida la cabecera `x-signature` (HMAC SHA-256) y, además, consulta el pago real
-a `https://api.mercadopago.com/v1/payments/{id}` antes de actualizar el pedido. Un evento falso no
-puede marcar un pedido como pagado.
+a `https://api.mercadopago.com/v1/payments/{id}` antes de actualizar el pedido. La firma secreta es
+obligatoria: si no está configurada, el webhook responde `503` y no procesa pagos. Un evento falso
+no puede marcar un pedido como pagado.
 
 ## 6. Flujo y estados
 
@@ -129,6 +135,8 @@ Desde el panel de Mercado Pago también puedes enviar una **notificación de pru
 ## 9. Seguridad
 
 - El Access Token solo existe en Supabase (`Deno.env`).
+- El comprador obtiene una sesión anónima de Supabase antes del checkout; la Edge Function conserva
+  `verify_jwt = true` y asocia el pedido al identificador de esa sesión.
 - El precio y el total se recalculan en el servidor; el navegador no puede alterarlos.
 - Se valida que el importe y la moneda del pago coincidan con el pedido (`PEN`).
 - Se valida la firma del webhook y se consulta el pago real a Mercado Pago.

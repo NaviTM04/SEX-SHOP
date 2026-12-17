@@ -35,13 +35,11 @@ function safeEqual(a: string, b: string) {
   return diff === 0;
 }
 
-async function hasValidSignature(request: Request, dataId: string) {
-  const secret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET");
-  if (!secret) {
-    console.warn("MERCADOPAGO_WEBHOOK_SECRET no configurado; firma no verificada.");
-    return true;
-  }
-
+async function hasValidSignature(
+  request: Request,
+  dataId: string,
+  secret: string,
+) {
   const signature = request.headers.get("x-signature") || "";
   const requestId = request.headers.get("x-request-id") || "";
   const parts: Record<string, string> = {};
@@ -87,6 +85,7 @@ serve(async (request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const accessToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+    const webhookSecret = Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET");
 
     if (!supabaseUrl || !serviceRoleKey || !accessToken) {
       throw new Error("Faltan secretos para procesar el webhook.");
@@ -121,7 +120,12 @@ serve(async (request) => {
       return json({ received: true }, 200);
     }
 
-    if (!(await hasValidSignature(request, dataId))) {
+    if (!webhookSecret) {
+      console.error("MERCADOPAGO_WEBHOOK_SECRET no configurado; se rechazó el pago.");
+      return json({ error: "Webhook no configurado." }, 503);
+    }
+
+    if (!(await hasValidSignature(request, dataId, webhookSecret))) {
       return json({ error: "Firma inválida." }, 401);
     }
 
