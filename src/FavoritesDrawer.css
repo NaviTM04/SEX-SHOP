@@ -35,8 +35,8 @@
 
 .favorites-empty-art {
   display: grid;
-  width: clamp(170px, 44vw, 218px);
-  aspect-ratio: 1;
+  width: clamp(190px, 48vw, 260px);
+  aspect-ratio: 3 / 2;
   place-items: center;
   margin-bottom: 14px;
   animation: favorites-empty-appear 650ms cubic-bezier(.2,.75,.25,1) both;
@@ -45,7 +45,7 @@
 .favorites-empty-illustration {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .favorites-empty h3 {
@@ -113,3 +113,4 @@
   .favorites-empty > button,
   .favorites-empty-cta { transition: none; }
 }
+
