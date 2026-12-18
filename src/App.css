@@ -11057,7 +11057,7 @@ html.motion-ready .motion-reveal {
 }
 
 .intro-splash__logo {
-  width: clamp(92px, 11vw, 150px);
+  width: clamp(120px, 14.5vw, 200px);
   height: auto;
   margin-bottom: clamp(12px, 2.4vw, 24px);
   filter: drop-shadow(0 12px 34px rgb(193 17 43 / 60%));
