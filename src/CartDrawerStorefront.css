@@ -37,8 +37,8 @@
 
 .cd-empty-art {
   display: grid;
-  width: clamp(150px, 40vw, 190px);
-  aspect-ratio: 1;
+  width: clamp(165px, 42vw, 215px);
+  aspect-ratio: 1312 / 1199;
   place-items: center;
   margin-bottom: 12px;
   animation: cd-empty-appear 650ms cubic-bezier(.2,.75,.25,1) both;
@@ -47,7 +47,8 @@
 .cd-empty-illustration {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .cart-drawer-layer .cd-empty h3 {
