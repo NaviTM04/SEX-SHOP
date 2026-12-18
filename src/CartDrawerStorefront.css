@@ -37,8 +37,8 @@
 
 .cd-empty-art {
   display: grid;
-  width: clamp(165px, 42vw, 215px);
-  aspect-ratio: 1312 / 1199;
+  width: clamp(190px, 48vw, 260px);
+  aspect-ratio: 3 / 2;
   place-items: center;
   margin-bottom: 12px;
   animation: cd-empty-appear 650ms cubic-bezier(.2,.75,.25,1) both;
@@ -740,3 +740,4 @@
 
 /* Mercado Pago reemplaza a Plin/Transferencia: tres métodos visibles. */
 .cd-payments-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+

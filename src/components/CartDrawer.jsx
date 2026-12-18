@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import yapeLogo from "../assets/yape-logo.png";
-import cartIllustration from "../assets/CarritoCompras.png";
+import cartIllustration from "../assets/Logotipodecarrito.png";
 import categorySprite from "../assets/home-product-sprite.png";
 import desktopSprite from "../assets/home-desktop-products.png";
 import "../CartDrawerStorefront.css";
@@ -285,3 +285,4 @@ export default function CartDrawer() {
     </div>
   );
 }
+
