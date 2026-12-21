@@ -1,0 +1,144 @@
+/* Ajustes comunes: botones flotantes, aviso de edad y página no encontrada. */
+
+/* WhatsApp y "volver arriba" comparten la esquina derecha, sin tapar el pie. */
+.app-shell .back-to-top {
+  right: 34px;
+  bottom: 100px;
+  left: auto;
+}
+
+@media (min-width: 1001px) {
+  .site-footer .footer-legal {
+    padding-right: 110px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .app-shell .whatsapp-button {
+    right: 14px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell .back-to-top {
+    right: 18px;
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+}
+
+.site-footer .footer-legal,
+.top-bar {
+  font-size: 12px;
+}
+
+.site-footer .footer-column > a {
+  font-size: 13px;
+}
+
+.age-gate {
+  width: min(430px, calc(100vw - 32px));
+  margin: auto;
+  padding: 34px 28px 26px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #1b1215;
+  text-align: center;
+}
+
+.age-gate::backdrop {
+  background: rgb(38 3 11 / 88%);
+}
+
+.age-gate h2 {
+  color: inherit;
+  font: 800 26px/1.2 var(--font-body);
+  letter-spacing: -.5px;
+}
+
+.age-gate p {
+  margin-top: 10px;
+  color: #5c5356;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.age-gate-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.age-gate-confirm,
+.not-found-primary {
+  min-height: 48px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(208 0 38);
+  color: #fff;
+  font: 700 15px var(--font-body);
+  cursor: pointer;
+}
+
+.age-gate-confirm:hover,
+.not-found-primary:hover {
+  background: rgb(168 0 32);
+}
+
+.age-gate-exit,
+.not-found-secondary {
+  padding: 13px;
+  color: #5c5356;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.age-gate :is(a, button):focus-visible,
+.not-found a:focus-visible {
+  outline: 3px solid rgb(232 93 117);
+  outline-offset: 3px;
+}
+
+.not-found {
+  display: grid;
+  min-height: 52vh;
+  place-content: center;
+  padding: 60px 20px;
+  background: #fff;
+  color: #1b1215;
+  text-align: center;
+}
+
+.not-found h1 {
+  font: 800 clamp(26px, 4vw, 40px)/1.15 var(--font-body);
+  letter-spacing: -1px;
+  text-wrap: balance;
+}
+
+.not-found p {
+  margin-top: 12px;
+  color: #5c5356;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+/* El pago no muestra la barra inferior: WhatsApp baja a la esquina. */
+@media (max-width: 1000px) {
+  .app-shell:has(.checkout-page) .whatsapp-button {
+    bottom: 16px;
+  }
+
+  .app-shell:has(.checkout-page) .back-to-top {
+    bottom: 76px;
+  }
+
+  .app-shell:has(.checkout-page) .footer-legal {
+    padding-bottom: 72px;
+  }
+}

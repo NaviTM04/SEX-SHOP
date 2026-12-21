@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import silkMobile from "../assets/loading-silk-mobile.jpg";
 import silkDesktop from "../assets/loading-silk.jpg";
-import heartLogo from "../assets/CorazonDiabolico.png";
+import heartLogo from "../assets/CorazonDiabolico.webp";
 
 const SPLASH_DURATION = 2000;
 const SPLASH_FADE = 320;

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Heart, ShoppingBag, Trash2, X } from "lucide-react";
 import { useShop } from "../context/ShopContext";
-import favoritesIllustration from "../assets/CorazonDiabolicoFlechaRoja.png";
+import favoritesIllustration from "../assets/CorazonDiabolicoFlechaRoja.webp";
 import "../FavoritesDrawer.css";
 
 function EmptyFavoritesIllustration() {

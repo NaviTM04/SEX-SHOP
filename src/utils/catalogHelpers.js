@@ -25,11 +25,10 @@ export function mergeCustomProducts(defaultProducts, customProducts, categoryId)
       name: p.name || "Producto sin título",
       price: Number(p.price) || 0,
       oldPrice: p.old_price ? Number(p.old_price) : (p.oldPrice ? Number(p.oldPrice) : null),
-      material: p.material || "Silicona",
-      // Si el producto no tiene una subcategoría que coincida, asignamos una válida del catálogo para que los filtros no lo oculten
-      category: p.category_name || (defaultProducts[0]?.category || "General"),
-      rating: Number(p.rating) || 5.0,
-      tag: p.tag || "NUEVO",
+      material: p.material || "",
+      category: p.category_name || p.category || "",
+      rating: Number(p.rating) || 0,
+      tag: p.tag || "",
       image: p.image || "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600",
       description: p.description || ""
     }));

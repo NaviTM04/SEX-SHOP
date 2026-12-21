@@ -14,7 +14,6 @@ export default function PrivacySecurity() {
         <span className="privacy-hero-icon" data-reveal aria-hidden="true"><ShieldCheck size={24} strokeWidth={1.7} /></span>
         <span className="privacy-eyebrow" data-reveal>TRANSPARENCIA Y CONFIANZA</span>
         <h1 data-reveal>Tu privacidad <em>es importante.</em></h1>
-        <span className="privacy-hero-divider" data-reveal aria-hidden="true" />
         <p data-reveal>
           Protegemos tus datos y cuidamos la discreción en cada compra, para que explores con tranquilidad.
         </p>

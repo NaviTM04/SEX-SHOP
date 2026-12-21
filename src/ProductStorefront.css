@@ -248,7 +248,7 @@
 
 .pd-price-row del {
   font-size: 18px;
-  color: #9e9699;
+  color: #6b6266;
 }
 
 .pd-savings {
@@ -606,8 +606,8 @@
 }
 
 .pd-related-price del {
-  font-size: 11px;
-  color: #9e9699;
+  font-size: 13px;
+  color: #6b6266;
 }
 
 .pd-bottom-banner {
@@ -639,19 +639,19 @@
 }
 
 .pd-bottom-banner-inner h2 {
-  margin: 0 auto;
-  font-family: Georgia, "Times New Roman", serif;
+  margin: 0;
+  font-family: var(--font-body);
   font-size: clamp(26px, 3vw, 38px);
-  font-weight: 400;
+  font-weight: 700;
   color: #fff;
-  text-align: center;
+  text-align: left;
   line-height: 1.05;
 }
 
 .pd-bottom-banner-inner h2 em {
-  display: block;
-  color: #f3d285;
-  font-style: italic;
+  color: #fff;
+  font-style: normal;
+  font-weight: 300;
 }
 
 .pd-bottom-banner-inner a {
@@ -729,4 +729,99 @@
   .pd-gallery .pd-main-photo :is(img, .pd-sprite) { width: auto; height: 100%; aspect-ratio: 1; max-width: 100%; margin-inline: auto; }
   .pd-info .pd-price-block { margin-block: 8px 12px; }
   .pd-sizes button { min-height: 44px; min-width: 44px; }
+}
+
+.pd-related-area h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Compra a mano en el celular: se apoya sobre la barra de navegación. */
+.pd-buy-bar {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .pd-buy-bar {
+    position: fixed;
+    right: 0;
+    bottom: calc(65px + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 16px;
+    border-top: 1px solid #eadfe2;
+    background: #fff;
+    animation: pd-buy-bar-in 200ms ease-out;
+  }
+
+  .pd-buy-bar span {
+    display: grid;
+    min-width: 0;
+  }
+
+  .pd-buy-bar small {
+    overflow: hidden;
+    color: #5c5356;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pd-buy-bar strong {
+    color: var(--osadia-carmine);
+    font-size: 19px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .pd-buy-bar button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 99px;
+    background: rgb(208 0 38);
+    color: #fff;
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+
+  .app-shell:has(.pd-buy-bar) :is(.whatsapp-button, .back-to-top) {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .pd-buy-bar strong {
+    color: rgb(255 133 158);
+  }
+}
+
+@keyframes pd-buy-bar-in {
+  from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-buy-bar { animation: none; }
+}
+
+/* Cuatro sugerencias completan dos filas en el celular; en escritorio caben tres. */
+@media (min-width: 1001px) {
+  .pd-related-grid > :nth-child(4) {
+    display: none;
+  }
+}
+
+/* La fotografía necesita un fondo claro: muchos productos son oscuros. */
+:root[data-theme="dark"] :is(.pd-thumb, .pd-main-photo, .pd-related-photo) {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] :is(.pd-price-row, .pd-related-price) strong {
+  color: rgb(255 133 158);
 }

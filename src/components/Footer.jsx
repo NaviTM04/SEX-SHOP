@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { footerLogoUrl } from "../utils/supabase";
-import defaultLogo from "../assets/osadia-footer-logo.png";
+import defaultLogo from "../assets/osadia-footer-logo.webp";
 import { BookOpen, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";

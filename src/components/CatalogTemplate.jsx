@@ -18,9 +18,9 @@ import {
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
 import ProductPhotoCarousel from "./ProductPhotoCarousel";
-import heroImage from "../assets/home-lingerie-hero.png";
-import categorySprite from "../assets/home-product-sprite.png";
-import desktopSprite from "../assets/home-desktop-products.png";
+import heroImage from "../assets/home-lingerie-hero.webp";
+import categorySprite from "../assets/home-product-sprite.webp";
+import desktopSprite from "../assets/home-desktop-products.webp";
 import "../CatalogStorefront.css";
 
 const PRICE_RANGES = [
@@ -39,6 +39,18 @@ const COLOR_SWATCHES = [
 ];
 
 const PAGE_SIZE = 12;
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL"];
+
+// Producto que protagoniza el banner de cada categoría (celda del sprite).
+// Lencería conserva la fotografía de campaña.
+const HERO_CELLS = {
+  "para-ella": 7,
+  "para-el": 4,
+  juguetes: 2,
+  cosmetica: 8,
+  bdsm: 3,
+  ofertas: 5,
+};
 
 function SpriteThumb({ cell = 0 }) {
   const isDesktop = cell >= 6;
@@ -59,12 +71,9 @@ export default function CatalogTemplate({
   title,
   accentTitle,
   subtitle,
-  sizes = ["S", "M", "L", "XL"],
-  types = ["Conjunto", "Body", "Babydoll", "Sexy"],
   baseProducts = [],
-  fallbackProducts = [],
 }) {
-  const { toggleFavorite, isFavorite, addToCart, customProducts } = useShop();
+  const { toggleFavorite, isFavorite, addToCart, customProducts, isProductsLoading } = useShop();
   const navigate = useNavigate();
   const isLingerie = slug === "lenceria";
 
@@ -82,10 +91,26 @@ export default function CatalogTemplate({
     type: true,
   });
 
-  const combinedProducts = useMemo(() => {
-    const merged = mergeCustomProducts(baseProducts, customProducts, slug);
-    return merged.length > 0 ? merged : fallbackProducts;
-  }, [baseProducts, customProducts, slug, fallbackProducts]);
+  const combinedProducts = useMemo(
+    () => mergeCustomProducts(baseProducts, customProducts.filter((item) => item.is_active !== false), slug),
+    [baseProducts, customProducts, slug]
+  );
+
+  // Solo se ofrecen filtros que algún producto de la categoría puede cumplir.
+  const sizes = useMemo(
+    () => [...new Set(combinedProducts.flatMap((product) => product.sizes || []))]
+      .sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)),
+    [combinedProducts]
+  );
+  const types = useMemo(
+    () => [...new Set(combinedProducts.map((product) => product.type).filter(Boolean))],
+    [combinedProducts]
+  );
+  const swatches = COLOR_SWATCHES.filter((swatch) =>
+    combinedProducts.some((product) => product.color === swatch.id)
+  );
+  const hasReviews = combinedProducts.some((product) => Number(product.reviews) > 0);
+  const heroCell = HERO_CELLS[slug];
 
   const toggleItem = (setter, value) => {
     setPage(1);
@@ -114,17 +139,14 @@ export default function CatalogTemplate({
 
       const sizeOk =
         selectedSizes.length === 0 ||
-        !product.sizes ||
-        selectedSizes.some((s) => product.sizes.includes(s));
+        selectedSizes.some((s) => product.sizes?.includes(s));
 
       const colorOk =
         selectedColors.length === 0 ||
-        !product.color ||
         selectedColors.includes(product.color);
 
       const typeOk =
         selectedTypes.length === 0 ||
-        !product.type ||
         selectedTypes.includes(product.type);
 
       return priceOk && sizeOk && colorOk && typeOk;
@@ -178,7 +200,8 @@ export default function CatalogTemplate({
         <Link to="/categorias">Categorías</Link><ChevronRight size={14} aria-hidden="true" />
         <span aria-current="page">Lencería</span>
       </nav>}
-      <div className="cat-hero">
+      <div className={heroCell === undefined ? "cat-hero" : "cat-hero cat-hero--product"}>
+        {heroCell !== undefined && <span className="cat-hero-product" aria-hidden="true"><SpriteThumb cell={heroCell} /></span>}
         <div className="cat-hero-inner">
           <div className="cat-hero-copy">
             <p className="cat-hero-eyebrow">
@@ -190,14 +213,25 @@ export default function CatalogTemplate({
             </h1>
             <p className="cat-hero-subtitle">{subtitle}</p>
             {isLingerie && <p className="cat-lingerie-mobile-copy">Sensualidad en cada detalle <Heart size={17} aria-hidden="true" /></p>}
-            <a className="cat-hero-cta" href="#cat-products">
+            {combinedProducts.length > 0 && <a className="cat-hero-cta" href="#cat-products">
               Ver productos <ArrowRight size={16} />
-            </a>
+            </a>}
           </div>
         </div>
       </div>
 
-      <div className="cat-main" id="cat-products">
+      {combinedProducts.length === 0 ? (
+        <div className="cat-coming" role="status">
+          {isProductsLoading ? <p>Cargando productos…</p> : <>
+            <h2>Estamos preparando esta colección</h2>
+            <p>Todavía no hay productos disponibles aquí. Escríbenos y te ayudamos a encontrar lo que buscas.</p>
+            <div className="cat-coming-actions">
+              <button type="button" className="cat-hero-cta" onClick={openWhatsApp}>Consultar por WhatsApp</button>
+              <Link to="/ofertas">Ver productos en oferta</Link>
+            </div>
+          </>}
+        </div>
+      ) : <div className="cat-main" id="cat-products">
         <aside className={`cat-sidebar ${mobileFiltersOpen ? "is-open" : ""}`}>
           <div className="cat-sidebar-header">
             <h2>Filtros</h2>
@@ -265,7 +299,7 @@ export default function CatalogTemplate({
             </div>
           )}
 
-          <div className="cat-filter-group">
+          {swatches.length > 0 && <div className="cat-filter-group">
             <button
               type="button"
               className="cat-filter-toggle"
@@ -277,7 +311,7 @@ export default function CatalogTemplate({
             </button>
             {openGroups.color && (
               <div className="cat-swatches">
-                {COLOR_SWATCHES.map((swatch) => {
+                {swatches.map((swatch) => {
                   const active = selectedColors.includes(swatch.id);
                   return (
                     <button
@@ -294,7 +328,7 @@ export default function CatalogTemplate({
                 })}
               </div>
             )}
-          </div>
+          </div>}
 
           {types.length > 0 && (
             <div className="cat-filter-group">
@@ -326,7 +360,7 @@ export default function CatalogTemplate({
         </aside>
 
         <div className="cat-content">
-          {isLingerie && <div className="cat-lingerie-types" role="group" aria-label="Tipo de lencería">
+          {isLingerie && types.length > 0 && <div className="cat-lingerie-types" role="group" aria-label="Tipo de lencería">
             <button type="button" aria-pressed={!selectedTypes.length} onClick={() => { setSelectedTypes([]); setPage(1); }}>Todos</button>
             {types.map((type) => (
               <button type="button" key={type} aria-pressed={selectedTypes.includes(type)} onClick={() => toggleItem(setSelectedTypes, type)}>
@@ -357,10 +391,10 @@ export default function CatalogTemplate({
                   setPage(1);
                 }}
               >
-                <option value="popular">{isLingerie ? "Destacados" : "Más vendidos"}</option>
+                <option value="popular">Destacados</option>
                 <option value="low">Menor precio</option>
                 <option value="high">Mayor precio</option>
-                <option value="rating">Mejor valorados</option>
+                {hasReviews && <option value="rating">Mejor valorados</option>}
               </select>
               <ChevronDown size={15} />
             </label>
@@ -477,7 +511,7 @@ export default function CatalogTemplate({
             </div>
           )}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

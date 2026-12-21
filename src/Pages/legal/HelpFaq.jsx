@@ -62,7 +62,7 @@ export default function HelpFaq() {
   const [openQuestion, setOpenQuestion] = useState(null);
 
   return (
-    <main className="faq-page">
+    <div className="faq-page">
       <header className="faq-header">
         <span className="faq-eyebrow">Estamos aquí para ayudarte</span>
         <h1>Preguntas frecuentes</h1>
@@ -96,6 +96,6 @@ export default function HelpFaq() {
           );
         })}
       </section>
-    </main>
+    </div>
   );
 }

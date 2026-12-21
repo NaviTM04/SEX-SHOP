@@ -16,9 +16,8 @@ import {
 import { useShop } from "../../context/ShopContext";
 import ProductPhotoCarousel from "../../components/ProductPhotoCarousel";
 import { allCatalogProducts } from "../../data/catalogProducts";
-import heroImage from "../../assets/home-lingerie-hero.png";
-import categorySprite from "../../assets/home-product-sprite.png";
-import desktopSprite from "../../assets/home-desktop-products.png";
+import categorySprite from "../../assets/home-product-sprite.webp";
+import desktopSprite from "../../assets/home-desktop-products.webp";
 import "../../CatalogStorefront.css";
 
 const PAGE_SIZE = 12;
@@ -37,8 +36,6 @@ const COLOR_SWATCHES = [
   { id: "beige", label: "Crema", hex: "#f3e5d0" },
   { id: "blanco", label: "Blanco", hex: "#ffffff", bordered: true },
 ];
-
-const SIZES = ["S", "M", "L", "XL"];
 
 function normalizeText(value) {
   return String(value || "")
@@ -91,9 +88,9 @@ export default function SearchResults() {
         name: product.name,
         price: Number(product.price),
         oldPrice: product.old_price ? Number(product.old_price) : null,
-        material: product.material || "Silicona",
-        category: product.category || "General",
-        tag: product.tag || "NUEVO",
+        material: product.material || "",
+        category: product.category || "",
+        tag: product.tag || "",
         image: product.image,
       })),
       ...allCatalogProducts,
@@ -126,6 +123,12 @@ export default function SearchResults() {
       })
       .map((entry) => entry.product);
   }, [fullProductList, terms, normalizedQuery]);
+
+  const availableSizes = [...new Set(baseResults.flatMap((product) => product.sizes || []))];
+  const availableColors = COLOR_SWATCHES.filter((swatch) =>
+    baseResults.some((product) => product.color === swatch.id)
+  );
+  const hasReviews = baseResults.some((product) => Number(product.reviews) > 0);
 
   const availableTypes = useMemo(
     () =>
@@ -162,14 +165,13 @@ export default function SearchResults() {
 
       const sizeOk =
         selectedSizes.length === 0 ||
-        !product.sizes ||
-        selectedSizes.some((size) => product.sizes.includes(size));
+        selectedSizes.some((size) => product.sizes?.includes(size));
 
       const colorOk =
-        selectedColors.length === 0 || !product.color || selectedColors.includes(product.color);
+        selectedColors.length === 0 || selectedColors.includes(product.color);
 
       const typeOk =
-        selectedTypes.length === 0 || !product.type || selectedTypes.includes(product.type);
+        selectedTypes.length === 0 || selectedTypes.includes(product.type);
 
       return priceOk && sizeOk && colorOk && typeOk;
     });
@@ -217,16 +219,15 @@ export default function SearchResults() {
     <section
       className="cat-page"
       style={{
-        "--cat-hero": `url(${heroImage})`,
         "--cat-sprite": `url(${categorySprite})`,
         "--cat-desktop-sprite": `url(${desktopSprite})`,
       }}
     >
-      <div className="cat-hero">
+      <div className="cat-hero cat-hero--plain">
         <div className="cat-hero-inner">
           <div className="cat-hero-copy">
             <p className="cat-hero-eyebrow">
-              BÚSQUEDA EN LA TIENDA <span aria-hidden="true" />
+              Búsqueda
             </p>
             <h1>
               {query ? (
@@ -293,7 +294,7 @@ export default function SearchResults() {
             )}
           </div>
 
-          <div className="cat-filter-group">
+          {availableSizes.length > 0 && <div className="cat-filter-group">
             <button
               type="button"
               className="cat-filter-toggle"
@@ -305,7 +306,7 @@ export default function SearchResults() {
             </button>
             {openGroups.size && (
               <div className="cat-filter-list">
-                {SIZES.map((size) => (
+                {availableSizes.map((size) => (
                   <label className="cat-checkbox" key={size}>
                     <input
                       type="checkbox"
@@ -317,9 +318,9 @@ export default function SearchResults() {
                 ))}
               </div>
             )}
-          </div>
+          </div>}
 
-          <div className="cat-filter-group">
+          {availableColors.length > 0 && <div className="cat-filter-group">
             <button
               type="button"
               className="cat-filter-toggle"
@@ -331,7 +332,7 @@ export default function SearchResults() {
             </button>
             {openGroups.color && (
               <div className="cat-swatches">
-                {COLOR_SWATCHES.map((swatch) => {
+                {availableColors.map((swatch) => {
                   const active = selectedColors.includes(swatch.id);
                   return (
                     <button
@@ -348,7 +349,7 @@ export default function SearchResults() {
                 })}
               </div>
             )}
-          </div>
+          </div>}
 
           {availableTypes.length > 0 && (
             <div className="cat-filter-group">
@@ -411,7 +412,7 @@ export default function SearchResults() {
                 <option value="relevance">Relevancia</option>
                 <option value="low">Menor precio</option>
                 <option value="high">Mayor precio</option>
-                <option value="rating">Mejor valorados</option>
+                {hasReviews && <option value="rating">Mejor valorados</option>}
               </select>
               <ChevronDown size={15} />
             </label>

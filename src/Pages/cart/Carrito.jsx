@@ -19,8 +19,8 @@ import { useShop } from "../../context/ShopContext";
 import { allCatalogProducts } from "../../data/catalogProducts";
 import { isSupabaseConfigured } from "../../utils/supabase";
 import yapeLogo from "../../assets/yape-logo.png";
-import categorySprite from "../../assets/home-product-sprite.png";
-import desktopSprite from "../../assets/home-desktop-products.png";
+import categorySprite from "../../assets/home-product-sprite.webp";
+import desktopSprite from "../../assets/home-desktop-products.webp";
 import "./Carrito.css";
 
 function CartProductImage({ product }) {
@@ -314,7 +314,7 @@ function Carrito() {
                     <article className="cart-recommendation-card" key={product.id}>
                       <Link to={destination} state={state} className="cart-recommendation-image" aria-label={`Ver ${product.name}`}>
                         <div className="cart-recommendation-art"><CartProductImage product={product} /></div>
-                        {product.tag && <span>{product.tag}</span>}
+                        {Number(product.old_price) > Number(product.price) && <span>-{Math.round((1 - product.price / product.old_price) * 100)}%</span>}
                       </Link>
                       <button type="button" className={`cart-recommendation-favorite${saved ? " is-active" : ""}`}
                         onClick={() => toggleFavorite(product)} aria-label={`Guardar ${product.name} en favoritos`} aria-pressed={saved}>

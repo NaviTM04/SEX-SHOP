@@ -2,9 +2,9 @@ import { ArrowRight, Heart, PackageCheck, ShieldCheck, ShoppingCart, Star, Trash
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import ProductPhotoCarousel from "../../components/ProductPhotoCarousel";
-import heroImage from "../../assets/home-lingerie-hero.png";
-import productSprite from "../../assets/home-product-sprite.png";
-import desktopSprite from "../../assets/home-desktop-products.png";
+import heroImage from "../../assets/home-lingerie-hero.webp";
+import productSprite from "../../assets/home-product-sprite.webp";
+import desktopSprite from "../../assets/home-desktop-products.webp";
 import "./Favoritos.css";
 
 function FavoriteImage({ product }) {
@@ -46,7 +46,7 @@ function FavoriteCard({ product, onRemove, onAdd }) {
       </button>
       <div className="saved-product-details">
         <h3><Link to={destination} state={productState}>{product.name}</Link></h3>
-        {rating > 0 && <p className="saved-rating"><Star size={16} fill="currentColor" aria-hidden="true" /><span>{rating.toFixed(1)}{Number(product.reviews) > 0 && ` (${product.reviews} reseñas)`}</span></p>}
+        {rating > 0 && Number(product.reviews) > 0 && <p className="saved-rating"><Star size={16} fill="currentColor" aria-hidden="true" /><span>{rating.toFixed(1)}{` (${product.reviews} reseñas)`}</span></p>}
         <div className="saved-price"><strong>S/ {price.toFixed(2)}</strong>{oldPrice > price && <del>S/ {oldPrice.toFixed(2)}</del>}</div>
         {needsOptions ? <Link className="saved-primary" to={destination} state={productState}>Ver producto <ArrowRight size={16} /></Link> : (
           <button type="button" className="saved-primary" onClick={() => onAdd(product)}><ShoppingCart size={17} /> Agregar al carrito</button>

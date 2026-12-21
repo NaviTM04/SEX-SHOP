@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import yapeLogo from "../assets/yape-logo.png";
-import cartIllustration from "../assets/Logotipodecarrito.png";
-import categorySprite from "../assets/home-product-sprite.png";
-import desktopSprite from "../assets/home-desktop-products.png";
+import cartIllustration from "../assets/Logotipodecarrito.webp";
+import categorySprite from "../assets/home-product-sprite.webp";
+import desktopSprite from "../assets/home-desktop-products.webp";
 import "../CartDrawerStorefront.css";
 
 function DrawerThumb({ item }) {

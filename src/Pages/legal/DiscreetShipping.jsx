@@ -16,7 +16,7 @@ const serviceDetails = [
 
 export default function DiscreetShipping() {
   return (
-    <main className="shipping-page">
+    <div className="shipping-page">
       <div className="shipping-content">
         <section className="shipping-hero" aria-labelledby="shipping-title">
           <div className="shipping-hero-title" data-reveal>
@@ -63,6 +63,6 @@ export default function DiscreetShipping() {
           </div>
         </details>
       </div>
-    </main>
+    </div>
   );
 }

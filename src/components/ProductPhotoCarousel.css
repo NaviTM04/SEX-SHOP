@@ -45,6 +45,31 @@
   pointer-events: auto;
 }
 
+.product-photo-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 4;
+  display: none;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 80%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.product-photo-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(150 120 128);
+}
+
+.product-photo-dots i.is-active {
+  background: var(--osadia-carmine);
+}
+
 .product-photo-arrow:hover {
   background: #ffffff;
   transform: translateY(-50%) scale(1.06);
@@ -56,9 +81,16 @@
 }
 
 @media (hover: none) {
-  .product-photo-arrow {
-    opacity: 1;
-    pointer-events: auto;
+  .product-photo-carousel .product-photo-arrow {
+    display: none;
+  }
+
+  .product-photo-carousel {
+    touch-action: pan-y;
+  }
+
+  .product-photo-dots {
+    display: flex;
   }
 }
 

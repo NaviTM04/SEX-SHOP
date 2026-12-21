@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, Gem, Heart, LayoutGrid, Link2, Shirt, Sparkles, Users, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Flower2, Gem, Heart, LayoutGrid, Link2, Shirt, Sparkles, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { catalogIndex } from "../data/catalogProducts";
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
-import campaign from "../assets/home-lingerie-hero.png";
-import productsSprite from "../assets/home-product-sprite.png";
-import desktopSprite from "../assets/home-desktop-products.png";
+import campaign from "../assets/home-lingerie-hero.webp";
+import productsSprite from "../assets/home-product-sprite.webp";
+import desktopSprite from "../assets/home-desktop-products.webp";
 import "./CategoriesMenu.css";
 
 const categories = [
@@ -14,7 +13,8 @@ const categories = [
   { slug: "juguetes", cell: 2, label: "Juguetes", Icon: Heart },
   { slug: "cosmetica", cell: 8, path: "/cosmetica-erotica", label: "Cosmética Erótica", Icon: Sparkles },
   { slug: "bdsm", cell: 3, label: "BDSM", Icon: Link2 },
-  { slug: "para-el", cell: 4, label: "Para parejas", Icon: Users },
+  { slug: "para-el", cell: 4, label: "Para Él", Icon: Users },
+  { slug: "para-ella", cell: 1, label: "Para Ella", Icon: Flower2 },
   { slug: "ofertas", cell: 5, label: "Ofertas", Icon: Gem },
 ];
 
@@ -32,14 +32,16 @@ function ProductImage({ product }) {
 export default function CategoriesMenu() {
   const { customProducts } = useShop();
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  const [selected, setActive] = useState(null);
   const root = useRef(null);
   const trigger = useRef(null);
+  const stocked = (slug) =>
+    mergeCustomProducts([], customProducts.filter((item) => item.is_active !== false), slug);
+  // Al abrir el menú se muestra la primera categoría que tenga productos.
+  const active = selected ?? Math.max(0, categories.findIndex((item) => stocked(item.slug).length > 0));
   const category = categories[active];
   const url = category.path ?? `/${category.slug}`;
-  const inventory = mergeCustomProducts([], customProducts.filter((item) => item.is_active !== false), category.slug);
-  const examples = catalogIndex.filter((item) => String(item.id).startsWith(`${category.slug}-`));
-  const products = (inventory.length ? inventory : examples).slice(0, 8);
+  const products = stocked(category.slug).slice(0, 8);
 
   useEffect(() => {
     if (!open) return;
@@ -86,6 +88,7 @@ export default function CategoriesMenu() {
                 <span>{product.name}</span>
               </Link>
             ))}
+            {!products.length && <p className="mega-empty">Estamos preparando esta colección.</p>}
           </div>
           <Link className="mega-all" to="/categorias" onClick={() => setOpen(false)}>Todas las categorías <ArrowRight size={15} /></Link>
         </div>

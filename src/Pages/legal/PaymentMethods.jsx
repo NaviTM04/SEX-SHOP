@@ -1,4 +1,4 @@
-import { Building2, CreditCard, Lock, ShieldCheck, Smartphone, Zap } from "lucide-react";
+import { CreditCard, Lock, ShieldCheck, Smartphone, Zap } from "lucide-react";
 import yapeLogo from "../../assets/yape-logo.png";
 
 function YapeBrandLogo() {
@@ -40,29 +40,10 @@ function CardBrandLogos() {
   );
 }
 
-function BankBrandLogos() {
-  return (
-    <div className="payments-brand-strip payments-brand-strip--banks" aria-label="Bancos compatibles">
-      <span className="payments-brand-item payments-bank-bcp">
-        <i>&gt;</i>BCP<i>&gt;</i>
-      </span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-bank-bbva">BBVA</span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-bank-interbank">
-        <b aria-hidden="true" />
-        <span>Interbank</span>
-      </span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-bank-scotiabank">Scotiabank</span>
-    </div>
-  );
-}
-
 const methods = [
   {
     icon: CreditCard,
-    name: "Mercado Pago",
+    name: "Tarjetas con Mercado Pago",
     description: "Tarjetas de crédito y débito procesadas por la pasarela segura de Mercado Pago.",
     tag: "Pago seguro",
     renderBrands: () => <CardBrandLogos />,
@@ -77,13 +58,6 @@ const methods = [
         <YapeBrandLogo />
       </div>
     ),
-  },
-  {
-    icon: Building2,
-    name: "Transferencia",
-    description: "Una alternativa prevista para quienes prefieren pagar desde su entidad bancaria.",
-    tag: "Banca",
-    renderBrands: () => <BankBrandLogos />,
   },
 ];
 

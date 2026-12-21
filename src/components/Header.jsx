@@ -13,7 +13,6 @@ import {
   Headphones,
   Menu,
   X,
-  ShoppingCart,
   LayoutGrid,
   House,
   ArrowRight
@@ -21,11 +20,11 @@ import {
 
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
-import headerLogoLight from "../assets/logo-osadia-header-light.png";
-import headerLogoDark from "../assets/logo-osadia-header-dark.png";
+import headerLogoLight from "../assets/logo-osadia-header-light.webp";
+import headerLogoDark from "../assets/logo-osadia-header-dark.webp";
 import { allCatalogProducts } from "../data/catalogProducts";
-import categorySprite from "../assets/home-product-sprite.png";
-import desktopSprite from "../assets/home-desktop-products.png";
+import categorySprite from "../assets/home-product-sprite.webp";
+import desktopSprite from "../assets/home-desktop-products.webp";
 
 function normalizeSearchText(value) {
   return String(value || "")
@@ -82,7 +81,7 @@ function SuggestionThumb({ product }) {
 const topBarMessages = [
   { Icon: Truck, label: "Envío gratis desde S/ 150*", featured: true },
   { Icon: ShieldCheck, label: "Compra segura y discreta" },
-  { Icon: CreditCard, label: "Hasta 12 cuotas sin interés" },
+  { Icon: CreditCard, label: "Paga con tarjeta o Yape" },
   { Icon: Headphones, label: "Atención personalizada" },
 ];
 
@@ -110,11 +109,9 @@ function Header() {
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const isCategoryDirectory = pathname === "/categorias";
-  const isLingerie = pathname === "/lenceria";
   const isCartPage = pathname === "/carrito";
-  const isFavoritesPage = pathname === "/favoritos";
   const isCheckout = pathname === "/checkout";
-  const isProductPage = pathname.startsWith("/producto/");
+  const isAdmin = pathname.startsWith("/admin");
   const isCatalogPage = [
     "/para-ella",
     "/para-el",
@@ -200,7 +197,7 @@ function Header() {
     <button className="theme-toggle" type="button" aria-label="Modo oscuro" title={dark ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={dark} onClick={toggleTheme}>{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span className="theme-toggle-label">Modo oscuro</span></button>
   );
   return (
-    <header data-compact={scrollingDown} className={`header${isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage || isCheckout ? " header--storefront" : ""}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
+    <header data-compact={scrollingDown} className={`header${isAdmin ? "" : " header--storefront"}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>
       <div className="top-bar" role="region" aria-label="Información de la tienda">
         <div className="top-bar__track">
           {[0, 1].map((copy) => (
@@ -232,7 +229,7 @@ function Header() {
         >
           <input
             type="text"
-            placeholder={isHome || isCatalogPage || isProductPage || isSearchPage || isCategoryDirectory || isFavoritesPage || isCartPage ? "Buscar productos..." : "¿Qué deseas explorar hoy?"}
+            placeholder="Buscar productos..."
             aria-label="Buscar productos"
             role="combobox"
             aria-expanded={isSearchOpen && Boolean(normalizedSearchTerm)}
@@ -325,7 +322,7 @@ function Header() {
           </button>
 
           <button className="header-cart-trigger" aria-label="Abrir carrito" type="button" onClick={openCartDrawer}>
-            {isHome ? <ShoppingCart /> : <ShoppingBag />}
+            <ShoppingBag />
             <span className="header-action-label">Mi carrito</span>
             <i className="header-count" key={cartCount}>
               {cartCount}
@@ -360,22 +357,22 @@ function Header() {
         <div className="desktop-theme-control">{themeButton}</div>
       </nav>
 
-      <nav className={`mobile-bottom-nav${isLingerie ? " mobile-bottom-nav--lingerie" : ""}`} aria-label="Accesos rápidos">
+      <nav className="mobile-bottom-nav" aria-label="Accesos rápidos">
         <Link to="/" aria-label="Inicio" aria-current={isHome ? "page" : undefined}>
           <House />
           <span>Inicio</span>
         </Link>
-        {isHome || isLingerie ? <button type="button" aria-current={isLingerie ? "true" : undefined} aria-haspopup="dialog" aria-controls="mobile-category-sheet" aria-expanded={isCategorySheetOpen} onClick={() => setIsCategorySheetOpen(true)}><LayoutGrid /><span>Categorías</span></button> : <Link to="/buscar" aria-label="Buscar productos"><Search /><span>Buscar</span></Link>}
+        <button type="button" aria-current={isCatalogPage || isCategoryDirectory ? "true" : undefined} aria-haspopup="dialog" aria-controls="mobile-category-sheet" aria-expanded={isCategorySheetOpen} onClick={() => setIsCategorySheetOpen(true)}><LayoutGrid /><span>Categorías</span></button>
         <button type="button" onClick={openFavoritesDrawer} aria-label="Abrir favoritos">
           <Heart />
           <span>Favoritos</span>
         </button>
         <button type="button" onClick={isCartPage ? undefined : openCartDrawer} aria-label={isCartPage ? "Carrito actual" : "Abrir carrito"} aria-current={isCartPage ? "page" : undefined}>
-          {isHome ? <ShoppingCart /> : <ShoppingBag />}
+          <ShoppingBag />
           <span>Carrito</span>
           {cartCount > 0 && <i>{cartCount}</i>}
         </button>
-        {(isHome || isLingerie) && <Link to="/mi-cuenta" aria-label="Mi cuenta"><UserRound /><span>Mi cuenta</span></Link>}
+        <Link to="/mi-cuenta" aria-label="Mi cuenta" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}><UserRound /><span>Mi cuenta</span></Link>
       </nav>
       {!isCheckout && <MobileCategoriesSheet open={isCategorySheetOpen} onClose={() => setIsCategorySheetOpen(false)} />}
     </header>

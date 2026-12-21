@@ -11,6 +11,8 @@ import SmoothScroll from "./components/SmoothScroll";
 import LuxuryToast from "./components/LuxuryToast";
 import BackToTop from "./components/BackToTop";
 import IntroSplash from "./components/IntroSplash";
+import AgeGate from "./components/AgeGate";
+import PageTitle from "./components/PageTitle";
 
 // Catálogos
 const Home = lazy(() => import("./Pages/Home"));
@@ -23,6 +25,7 @@ const BDSM = lazy(() => import("./Pages/catalog/BDSM"));
 const Ofertas = lazy(() => import("./Pages/catalog/Ofertas"));
 
 // Nuevas páginas
+const NotFound = lazy(() => import("./components/NotFound"));
 const MiCuenta = lazy(() => import("./Pages/account/MiCuenta"));
 const Favoritos = lazy(() => import("./Pages/favorites/Favoritos"));
 const Carrito = lazy(() => import("./Pages/cart/Carrito"));
@@ -40,6 +43,7 @@ const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 import "./App.css";
 import "./HomeReference.css";
 import "./Storefront.css";
+import "./StorefrontRefinements.css";
 
 function App() {
   const { pathname } = useLocation();
@@ -47,7 +51,9 @@ function App() {
   const isCategoryDirectory = pathname === "/categorias";
   return (
     <div className={isHome ? "app-shell app-shell--home" : isCategoryDirectory ? "app-shell app-shell--directory" : "app-shell"}>
+      <PageTitle />
       <IntroSplash />
+      <AgeGate />
       <SmoothScroll />
       <Header />
       <ScrollRevealController />
@@ -83,6 +89,8 @@ function App() {
 
           {/* Panel Administrador */}
           <Route path="/admin" element={<AdminDashboard />} />
+
+          <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>

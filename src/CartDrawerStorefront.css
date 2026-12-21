@@ -315,7 +315,7 @@
 
 .cd-price-row del {
   font-size: 13.5px;
-  color: #9e9699;
+  color: #6b6266;
 }
 
 .cd-qty {
@@ -741,3 +741,7 @@
 /* Mercado Pago reemplaza a Plin/Transferencia: tres métodos visibles. */
 .cd-payments-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+
+:root[data-theme="dark"] .cd-thumb {
+  color-scheme: light;
+}

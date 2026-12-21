@@ -1,26 +1,25 @@
-import { catalogIndex } from "../data/catalogProducts";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pause, Play, CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import ProductPhotoCarousel from "../components/ProductPhotoCarousel";
 import { openWhatsApp } from "../utils/whatsapp";
-import campaignImage from "../assets/home-lingerie-hero.png";
-import categorySprite from "../assets/home-product-sprite.png";
-import desktopSprite from "../assets/home-desktop-products.png";
+import campaignImage from "../assets/home-lingerie-hero.webp";
+import categorySprite from "../assets/home-product-sprite.webp";
+import desktopSprite from "../assets/home-desktop-products.webp";
 
 const slides = [
-  { title: "Lencería", accent: "A tu manera", description: "Descubre nuestra colección de lencería y más.", to: "/lenceria" },
+  { title: "A tu", accent: "manera", description: "Juguetes, lencería y mucho más, con total discreción.", to: "/categorias" },
   { title: "Tu momento", accent: "Sin límites", description: "Descubre nuevas formas de consentirte.", to: "/juguetes" },
-  { title: "Para compartir", accent: "A tu ritmo", description: "Detalles especiales para disfrutar en pareja.", to: "/para-ella" },
+  { title: "Para compartir", accent: "A tu ritmo", description: "Detalles especiales para disfrutar en pareja.", to: "/bdsm" },
 ];
 const categories = [
   { name: "Lencería", to: "/lenceria", cell: 0 },
   { name: "Juguetes", to: "/juguetes", cell: 2 },
-  { name: "Ropa íntima", to: "/lenceria", cell: 1 },
+  { name: "Para Ella", to: "/para-ella", cell: 1 },
   { name: "Cosmética Erótica", to: "/cosmetica-erotica", cell: 8, desktopOnly: true },
   { name: "BDSM", to: "/bdsm", cell: 3 },
-  { name: "Para parejas", to: "/para-ella", cell: 4 },
+  { name: "Para Él", to: "/para-el", cell: 4 },
   { name: "Ofertas", to: "/ofertas", cell: 5, desktopOnly: true },
 ];
 const benefits = [
@@ -29,9 +28,6 @@ const benefits = [
   { Icon: LockKeyhole, line1: "Empaques", line2: "discretos" },
   { Icon: Headphones, line1: "Atención", line2: "personalizada" },
 ];
-const featuredIds = ["lenceria-ref-1", "lenceria-ref-2", "juguetes-ref-2", "bdsm-ref-3", "para-ella-ref-4"];
-const promoIds = ["ofertas-ref-1", "ofertas-ref-2", "ofertas-ref-3", "ofertas-ref-4"];
-const findCatalogProducts = (ids) => ids.map((id) => catalogIndex.find((product) => product.id === id)).filter(Boolean);
 const isDiscounted = (product) => Number(product.old_price) > Number(product.price);
 
 const trustBannerItems = [
@@ -61,28 +57,27 @@ export default function Home() {
     if (paused || hovered || focused) return;
     const timer = window.setTimeout(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
-    }, 3000);
+    }, 6000);
     return () => window.clearTimeout(timer);
   }, [activeSlide, paused, hovered, focused]);
   const slide = slides[activeSlide];
   const inventory = customProducts.filter((product) => product.is_active !== false);
-  const products = inventory.length ? inventory.slice(0, 5) : findCatalogProducts(featuredIds);
-  const promoProducts = inventory.length ? inventory.filter(isDiscounted).slice(0, 4) : findCatalogProducts(promoIds);
+  const products = inventory.slice(0, 5);
+  const promoProducts = inventory.filter(isDiscounted).filter((product) => !products.includes(product)).slice(0, 4);
   return (
     <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
+      <h1 className="store-sr-only">Osadía, tienda de bienestar íntimo</h1>
       <section onPointerEnter={e => setHovered(e.pointerType === "mouse")} onPointerLeave={() => setHovered(false)} onFocusCapture={e => setFocused(e.target.matches(":focus-visible"))} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }} className="store-hero" aria-label="Colecciones destacadas">
         {slides.map((item, index) => (
           <div key={item.title} className="store-hero-copy store-hero-copy--mobile" inert={index !== activeSlide} style={{ visibility: index === activeSlide ? "visible" : "hidden" }}>
-          <p className="store-eyebrow">TU PLACER, SIN LÍMITES <span /></p>
-          <h1>{item.title}<em>{item.accent}</em></h1>
+          <h2 className="store-hero-title">{item.title} <em>{item.accent}</em></h2>
           <p className="store-hero-description">{item.description}</p>
           <Link className="store-hero-button" to={item.to}>Ver colección <ArrowRight size={17} /></Link>
         </div>
         ))}
         <div key={slide.to} className="store-hero-copy store-hero-copy--desktop">
-          <p className="store-eyebrow">DESCUBRE EL PLACER</p>
-          <h1><b>{activeSlide === 0 ? "A TU" : slide.title}</b> <em>{activeSlide === 0 ? "MANERA" : slide.accent}</em></h1>
-          <p className="store-hero-description">{activeSlide === 0 ? <>Lencería, juguetes y mucho más, con la mejor calidad<br /> y total discreción.</> : slide.description}</p>
+          <h2 className="store-hero-title"><b>{slide.title}</b> <em>{slide.accent}</em></h2>
+          <p className="store-hero-description">{slide.description}</p>
           <Link className="store-hero-button" to={slide.to}>Comprar ahora <ArrowRight size={17} /></Link>
         </div>
         <div className="store-slide-controls" aria-label="Seleccionar colección">
@@ -94,8 +89,8 @@ export default function Home() {
         {benefits.map(({ Icon, line1, line2 }, index) => <div key={line1}><Icon className="store-benefit-mobile-icon" strokeWidth={1.7} />{index === 2 && <CreditCard className="store-benefit-desktop-icon" strokeWidth={1.7} />}<p className="store-benefit-mobile">{line1}<br />{line2}</p><p className="store-benefit-desktop">{[<>Envío gratis<br />a partir de S/ 150</>, <>Compra 100% segura<br />y discreta</>, <>Aceptamos múltiples<br />medios de pago</>, <>Atención personalizada<br />siempre</>][index]}</p></div>)}
       </section>
       <CategorySection />
-      <section className="store-featured">
-        <div className="store-section-heading"><h2>Productos destacados</h2><span className="store-gold-line" /></div>
+      {products.length > 0 && <section className="store-featured">
+        <div className="store-section-heading"><h2>Productos destacados</h2></div>
         <div className="store-product-grid">
           {products.map((product) => {
             const discount = product.old_price > product.price ? Math.floor((1 - product.price / product.old_price) * 100) : 0;
@@ -116,15 +111,14 @@ export default function Home() {
               </ProductPhotoCarousel>
               <div className="store-product-body">
                 <h3><Link to={destination} state={{ product }}>{product.name}</Link></h3>
-                <div className="store-rating">{product.rating ? <><Star size={15} fill="currentColor" /><strong>{Number(product.rating).toFixed(1)}</strong>{product.reviews > 0 && <span>({product.reviews} reseñas)</span>}</> : <span>{product.preview ? "Colección de inspiración" : "Nuestra selección"}</span>}</div>
+                {Number(product.rating) > 0 && Number(product.reviews) > 0 && <div className="store-rating"><Star size={15} fill="currentColor" /><strong>{Number(product.rating).toFixed(1)}</strong><span>({product.reviews} reseñas)</span></div>}
                 <div className="store-price"><strong>S/ {Number(product.price).toFixed(2)}</strong>{product.old_price > product.price && <del>S/ {Number(product.old_price).toFixed(2)}</del>}</div>
                 {(product.preview || product.sizes?.length) ? <Link className="store-add" to={destination}>Ver producto <ArrowRight size={16} /></Link> : <button className="store-add" type="button" onClick={() => addToCart(product)}><ShoppingCart size={18} />Agregar al carrito</button>}
               </div>
             </article>;
           })}
         </div>
-        {!inventory.length && <p className="store-preview-note">Imágenes y precios de referencia. Consulta la disponibilidad en el catálogo.</p>}
-      </section>
+      </section>}
       {promoProducts.length > 0 && <section className="store-promos" aria-labelledby="store-promos-title">
         <div className="store-promos-intro">
           <p className="store-promos-eyebrow">PROMOCIONES <span aria-hidden="true" /></p>
@@ -178,7 +172,6 @@ export default function Home() {
             <span className="store-trust-lock" aria-hidden="true"><LockKeyhole size={30} strokeWidth={1.6} /></span>
             <h2 id="store-trust-banner-title">Compra con <strong>total confianza</strong></h2>
             <p>Tu privacidad es nuestra prioridad</p>
-            <span className="store-trust-gold" aria-hidden="true" />
           </div>
           <div className="store-trust-items">
             {trustBannerItems.map(({ Icon, label, to, action }) => (
@@ -219,7 +212,7 @@ function CategorySection({ expanded = false }) {
       <div className="store-section-heading">
         {expanded ? <div><h1>Todas las categorías</h1><p>Elige una colección para explorar sus productos.</p></div> : <>
           <h2>Categorías</h2>
-          <Link className="store-categories-mobile-link" to="/lenceria">Ver todas <ArrowRight size={17} /></Link>
+          <Link className="store-categories-mobile-link" to="/categorias">Ver todas <ArrowRight size={17} /></Link>
         </>}
       </div>
       <div ref={grid} className="store-category-grid">

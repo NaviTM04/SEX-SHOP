@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -18,9 +18,9 @@ import { useShop } from "../../context/ShopContext";
 import { getProductDescription, getProductFeatures, getProductFromSession } from "../../utils/productDetails";
 import { getProductImages } from "../../utils/productImages";
 import { catalogIndex } from "../../data/catalogProducts";
-import heroImage from "../../assets/home-lingerie-hero.png";
-import categorySprite from "../../assets/home-product-sprite.png";
-import desktopSprite from "../../assets/home-desktop-products.png";
+import heroImage from "../../assets/home-lingerie-hero.webp";
+import categorySprite from "../../assets/home-product-sprite.webp";
+import desktopSprite from "../../assets/home-desktop-products.webp";
 import "../../ProductStorefront.css";
 
 const catalogLinks = {
@@ -40,12 +40,6 @@ const COLOR_MAP = {
   beige: { label: "Crema", hex: "#f3e5d0" },
   blanco: { label: "Blanco", hex: "#ffffff" },
 };
-
-const relatedFallback = [
-  { id: "lenceria-ref-3", name: "Babydoll Encaje Rojo", price: 59.9, old_price: 74.9, rating: 4.8, reviews: 178, cell: 7, color: "rojo", type: "Babydoll", sizes: ["S", "M", "L"], discountPct: 20, preview: true },
-  { id: "lenceria-ref-2", name: "Body Sensual Negro", price: 74.9, old_price: 93.9, rating: 4.7, reviews: 215, cell: 1, color: "negro", type: "Body", sizes: ["S", "M", "L", "XL"], discountPct: 15, preview: true },
-  { id: "lenceria-ref-4", name: "Bata Satinada Roja", price: 69.9, old_price: 92.9, rating: 4.9, reviews: 142, cell: 6, color: "rojo", type: "Sexy", sizes: ["S", "M", "L"], discountPct: 25, preview: true },
-];
 
 function ProductThumb({ product, cellOverride }) {
   if (product.image) {
@@ -68,24 +62,33 @@ export default function ProductDetail() {
   const { productId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { customProducts } = useShop();
+  const { customProducts, isProductsLoading } = useShop();
 
+  const isReal = (item) => (item && !item.preview ? item : null);
   const product =
-    location.state?.product ||
-    getProductFromSession(productId) ||
+    isReal(location.state?.product) ||
+    isReal(getProductFromSession(productId)) ||
     customProducts?.find((p) => String(p.id) === String(productId)) ||
     catalogIndex.find((p) => String(p.id) === String(productId));
 
+  useEffect(() => {
+    document.title = product ? `${product.name} | Osadía` : "Producto no encontrado | Osadía";
+  }, [product]);
+
+  if (!product && isProductsLoading) {
+    return <div className="route-loading" role="status">Cargando producto…</div>;
+  }
+
   if (!product) {
     return (
-      <main className="product-page product-page-empty">
+      <div className="product-page product-page-empty">
         <Package size={38} />
         <h1>No encontramos este producto</h1>
         <p>Vuelve al catálogo para elegir un producto y consultar sus detalles.</p>
         <button className="product-back-button" onClick={() => navigate(-1)}>
           <ArrowLeft size={16} /> Volver al catálogo
         </button>
-      </main>
+      </div>
     );
   }
 
@@ -94,15 +97,19 @@ export default function ProductDetail() {
 
 function ProductShowcase({ product }) {
   const navigate = useNavigate();
-  const { addToCart, toggleFavorite, isFavorite } = useShop();
+  const { addToCart, toggleFavorite, isFavorite, customProducts } = useShop();
+  const addButtonRef = useRef(null);
+  const [showBuyBar, setShowBuyBar] = useState(false);
   const [activeThumb, setActiveThumb] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
-  const catalogKey = product.catalogSlug || String(product.id).split("-ref-")[0];
-  const catalog = catalogLinks[catalogKey] || { label: "Lencería", path: "/lenceria" };
-  const features = getProductFeatures(product);
+  // El inventario manda: `category` del registro original es la categoría real.
+  const record = customProducts.find((item) => String(item.id) === String(product.id));
+  const category = record?.category || product.category || product.catalogSlug;
+  const catalog = catalogLinks[category] || catalogLinks[product.catalogSlug] || { label: "Categorías", path: "/categorias" };
+  const features = getProductFeatures({ ...product, category });
   const price = Number(product.price || 0);
   const oldPrice = Number(product.old_price || product.oldPrice || 0);
   const discount =
@@ -133,7 +140,23 @@ function ProductShowcase({ product }) {
     addToCart(item, { quantity });
   };
 
-  const relatedItems = relatedFallback.filter((item) => item.id !== product.id).slice(0, 3);
+  const others = customProducts.filter(
+    (item) => item.is_active !== false && String(item.id) !== String(product.id)
+  );
+  const relatedItems = [
+    ...others.filter((item) => item.category === category),
+    ...others.filter((item) => item.category !== category),
+  ].slice(0, 4);
+
+  // En el celular, el botón de compra se queda a mano mientras el original no se ve.
+  useEffect(() => {
+    if (!window.IntersectionObserver || !addButtonRef.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setShowBuyBar(!entry.isIntersecting), {
+      rootMargin: "0px 0px -80px 0px",
+    });
+    observer.observe(addButtonRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const openRelated = (item) => {
     sessionStorage.setItem(`sexshop-product-${item.id}`, JSON.stringify(item));
@@ -141,7 +164,7 @@ function ProductShowcase({ product }) {
   };
 
   return (
-    <main
+    <div
       className="pd-page"
       style={{
         "--pd-hero": `url(${heroImage})`,
@@ -277,7 +300,7 @@ function ProductShowcase({ product }) {
                 </button>
               </div>
 
-              <button type="button" className="pd-add-btn" onClick={handleAddToCart}>
+              <button ref={addButtonRef} type="button" className="pd-add-btn" onClick={handleAddToCart}>
                 <ShoppingCart size={18} />
                 Agregar al carrito
               </button>
@@ -357,7 +380,7 @@ function ProductShowcase({ product }) {
             </div>
           </div>
 
-          <div className="pd-related-area">
+          {relatedItems.length > 0 && <div className="pd-related-area">
             <div className="pd-related-header">
               <h2>También te puede interesar</h2>
               <Link to={catalog.path}>
@@ -371,13 +394,13 @@ function ProductShowcase({ product }) {
                   key={item.id}
                   className="pd-related-card"
                   onClick={(e) => {
-                    if (e.target.closest("button")) return;
+                    if (e.target.closest("button, a")) return;
                     openRelated(item);
                   }}
                 >
                   <div className="pd-related-photo">
                     <ProductThumb product={item} />
-                    {item.discountPct > 0 && <span className="pd-related-badge">-{item.discountPct}%</span>}
+                    {Number(item.old_price) > Number(item.price) && <span className="pd-related-badge">-{Math.round((1 - item.price / item.old_price) * 100)}%</span>}
                     <button
                       type="button"
                       className={`pd-related-fav ${isFavorite(item.id) ? "is-active" : ""}`}
@@ -388,30 +411,34 @@ function ProductShowcase({ product }) {
                     </button>
                   </div>
                   <div className="pd-related-body">
-                    <h3>{item.name}</h3>
+                    <h3><Link to={`/producto/${encodeURIComponent(item.id)}`} state={{ product: item }}>{item.name}</Link></h3>
                     <div className="pd-related-price">
-                      <strong>S/ {item.price.toFixed(2)}</strong>
-                      {item.old_price > item.price && <del>S/ {item.old_price.toFixed(2)}</del>}
+                      <strong>S/ {Number(item.price).toFixed(2)}</strong>
+                      {Number(item.old_price) > Number(item.price) && <del>S/ {Number(item.old_price).toFixed(2)}</del>}
                     </div>
                   </div>
                 </article>
               ))}
             </div>
-          </div>
+          </div>}
         </section>
       </div>
+
+      {showBuyBar && <div className="pd-buy-bar">
+        <span><small>{product.name}</small><strong>S/ {price.toFixed(2)}</strong></span>
+        <button type="button" onClick={handleAddToCart}><ShoppingCart size={18} /> Agregar al carrito</button>
+      </div>}
 
       <section className="pd-bottom-banner" aria-label="Colección destacada">
         <div className="pd-bottom-banner-inner">
           <h2>
-            Sensualidad
-            <em>en cada detalle</em>
+            Sigue <em>descubriendo</em>
           </h2>
           <Link to={catalog.path}>
-            Descubre más <ArrowRight size={16} />
+            Ver {catalog.label} <ArrowRight size={16} />
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

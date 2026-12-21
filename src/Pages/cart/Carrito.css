@@ -4,7 +4,7 @@
   .header.header--cart-page .logo { grid-column: 1; }
   .header.header--cart-page .header-actions { grid-column: 2; }
   .header.header--cart-page :is(.search-box,.header-menu-toggle,.navigation) { display: none; }
-  .header.header--cart-page .mobile-bottom-nav { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .header.header--cart-page .mobile-bottom-nav { grid-template-columns: repeat(5, minmax(0,1fr)); }
   .app-shell:has(.cart-page) .whatsapp-button { display: none; }
   .cart-page .cart-checkout-button { position: static; }
   .cart-page { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }

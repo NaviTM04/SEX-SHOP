@@ -1,3 +1,12 @@
+const COLLECTION_LABELS = {
+  bdsm: "BDSM",
+  cosmetica: "Cosmética Erótica",
+  juguetes: "Juguetes",
+  lenceria: "Lencería",
+  "para-el": "Para Él",
+  "para-ella": "Para Ella",
+};
+
 export function getProductDescription(product) {
   const suppliedDescription = String(product.description || "").trim();
   if (suppliedDescription) return suppliedDescription;
@@ -27,16 +36,12 @@ export function getProductDescription(product) {
 export function getProductFeatures(product) {
   const features = [];
 
-  if (product.category) features.push({ label: "Colección", value: product.category });
+  if (product.category) features.push({ label: "Colección", value: COLLECTION_LABELS[product.category] || product.category });
   if (product.material) features.push({ label: "Material", value: product.material });
   if (product.type) features.push({ label: "Tipo", value: product.type });
 
   if (/^(set|kit|conjunto|juego)\b/i.test(product.name)) {
     features.push({ label: "Presentación", value: "Set o kit" });
-  }
-
-  if (product.tag && features.length < 4) {
-    features.push({ label: "Selección", value: product.tag });
   }
 
   return features.slice(0, 4);
