@@ -13,14 +13,14 @@ export default function Cosmetica() {
   return (
     <CatalogTemplate
       slug="cosmetica-erotica"
+      category="cosmetica"
       eyebrow="COSMÉTICA ERÓTICA"
       title="Despierta cada"
       accentTitle="sentido"
       subtitle="Aceites, lubricantes y aromas pensados para masajes inolvidables."
       sizes={[]}
       types={["Aceites", "Lubricantes", "Aromas", "Sets"]}
-      baseProducts={catalogProducts}
-      fallbackProducts={fallbackProducts}
+      baseProducts={fallbackProducts}
     />
   );
 }

@@ -66,6 +66,7 @@ function SpriteThumb({ cell = 0 }) {
 
 export default function CatalogTemplate({
   slug,
+  category = slug,
   eyebrow,
   title,
   accentTitle,
@@ -95,9 +96,9 @@ export default function CatalogTemplate({
 
   // Sin inventario propio, la categoría muestra sus productos de referencia.
   const combinedProducts = useMemo(() => {
-    const merged = mergeCustomProducts(baseProducts, customProducts.filter((item) => item.is_active !== false), slug);
+    const merged = mergeCustomProducts(baseProducts, customProducts.filter((item) => item.is_active !== false), category);
     return merged.length > 0 || isProductsLoading ? merged : fallbackProducts;
-  }, [baseProducts, customProducts, slug, fallbackProducts, isProductsLoading]);
+  }, [baseProducts, customProducts, category, fallbackProducts, isProductsLoading]);
 
   // Solo se ofrecen filtros que algún producto de la categoría puede cumplir.
   const sizes = sizeOptions.filter((size) => combinedProducts.some((product) => product.sizes?.includes(size)));
