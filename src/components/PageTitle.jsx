@@ -20,6 +20,7 @@ const TITLES = {
   "/preguntas-frecuentes": "Preguntas frecuentes",
   "/sobre-nosotros": "Sobre nosotros",
   "/privacidad-y-seguridad": "Privacidad y seguridad",
+  "/cookies": "Política de cookies",
   "/metodos-de-pago": "Métodos de pago",
   "/envios-discretos": "Envíos discretos",
   "/admin": "Administración",

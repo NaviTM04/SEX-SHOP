@@ -12,6 +12,7 @@ import LuxuryToast from "./components/LuxuryToast";
 import BackToTop from "./components/BackToTop";
 import IntroSplash from "./components/IntroSplash";
 import AgeGate from "./components/AgeGate";
+import CookieNotice from "./components/CookieNotice";
 import PageTitle from "./components/PageTitle";
 
 // Catálogos
@@ -25,6 +26,7 @@ const BDSM = lazy(() => import("./Pages/catalog/BDSM"));
 const Ofertas = lazy(() => import("./Pages/catalog/Ofertas"));
 
 // Nuevas páginas
+const CookiesPage = lazy(() => import("./components/CookiesPage"));
 const NotFound = lazy(() => import("./components/NotFound"));
 const MiCuenta = lazy(() => import("./Pages/account/MiCuenta"));
 const Favoritos = lazy(() => import("./Pages/favorites/Favoritos"));
@@ -48,6 +50,8 @@ import "./StorefrontRefinements.css";
 function App() {
   const { pathname } = useLocation();
   const [introFinished, setIntroFinished] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const confirmAge = useCallback(() => setAgeConfirmed(true), []);
   const finishIntro = useCallback(() => setIntroFinished(true), []);
   const isHome = pathname === "/";
   const isCategoryDirectory = pathname === "/categorias";
@@ -55,7 +59,7 @@ function App() {
     <div className={isHome ? "app-shell app-shell--home" : isCategoryDirectory ? "app-shell app-shell--directory" : "app-shell"}>
       <PageTitle />
       <IntroSplash onFinish={finishIntro} />
-      <AgeGate ready={introFinished} />
+      <AgeGate ready={introFinished} onConfirm={confirmAge} />
       <SmoothScroll />
       <Header />
       <ScrollRevealController />
@@ -86,6 +90,7 @@ function App() {
           <Route path="/buscar" element={<SearchResults />} />
           <Route path="/sobre-nosotros" element={<AboutStore />} />
           <Route path="/privacidad-y-seguridad" element={<PrivacySecurity />} />
+          <Route path="/cookies" element={<CookiesPage />} />
           <Route path="/metodos-de-pago" element={<PaymentMethods />} />
           <Route path="/envios-discretos" element={<DiscreetShipping />} />
 
@@ -98,6 +103,7 @@ function App() {
       </main>
 
       <Footer />
+      {ageConfirmed && !pathname.startsWith("/admin") && <CookieNotice />}
       <WhatsAppButton />
       <BackToTop />
       <CartDrawer />

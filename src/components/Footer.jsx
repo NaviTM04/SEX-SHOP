@@ -91,6 +91,7 @@ function Footer() {
           <h2>Información</h2>
           <Link to="/preguntas-frecuentes">Preguntas Frecuentes</Link>
           <Link to="/privacidad-y-seguridad">Políticas de Privacidad</Link>
+          <Link to="/cookies">Política de cookies</Link>
           {terms && <a href={terms}>Términos y Condiciones</a>}
           {returns && <a href={returns}>Cambios y Devoluciones</a>}
           <Link to="/envios-discretos">Envíos discretos</Link>

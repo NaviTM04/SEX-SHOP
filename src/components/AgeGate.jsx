@@ -12,7 +12,7 @@ function hasConfirmed() {
 
 // Aviso de mayoría de edad: se muestra una sola vez por navegador, cuando
 // termina la introducción (`ready`) y con la página borrosa detrás.
-export default function AgeGate({ ready }) {
+export default function AgeGate({ ready, onConfirm }) {
   const [confirmed, setConfirmed] = useState(hasConfirmed);
   const dialogRef = useRef(null);
 
@@ -20,6 +20,10 @@ export default function AgeGate({ ready }) {
     const dialog = dialogRef.current;
     if (ready && !confirmed && dialog && !dialog.open) dialog.showModal();
   }, [ready, confirmed]);
+
+  useEffect(() => {
+    if (ready && confirmed) onConfirm?.();
+  }, [ready, confirmed, onConfirm]);
 
   if (!ready || confirmed) return null;
 

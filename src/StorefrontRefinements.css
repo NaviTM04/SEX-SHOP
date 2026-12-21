@@ -159,3 +159,95 @@ html:has(.age-gate[open]) {
     padding-bottom: 72px;
   }
 }
+
+/* Aviso de cookies: no bloquea la compra y deja libre WhatsApp a la derecha. */
+.cookie-notice {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 95;
+  width: min(400px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border: 1px solid #efdfe3;
+  border-radius: 18px;
+  background: #fff;
+  color: #1b1215;
+  box-shadow: 0 12px 36px rgb(38 3 11 / 22%);
+}
+
+.cookie-notice h2 {
+  color: inherit;
+  font: 800 17px/1.3 var(--font-body);
+}
+
+.cookie-notice p {
+  margin-top: 6px;
+  color: #5c5356;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cookie-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.cookie-notice button {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(208 0 38);
+  color: #fff;
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+}
+
+.cookie-notice button:hover {
+  background: rgb(168 0 32);
+}
+
+.cookie-notice a {
+  padding: 12px 0;
+  color: #a5001c;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cookie-notice :is(a, button):focus-visible {
+  outline: 3px solid rgb(232 93 117);
+  outline-offset: 3px;
+}
+
+.cookies-page .privacy-hero {
+  padding-bottom: 40px;
+}
+
+.cookies-page-text {
+  color: #71636b;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+@media (max-width: 1000px) {
+  .cookie-notice {
+    right: 16px;
+    bottom: calc(77px + env(safe-area-inset-bottom));
+    left: 16px;
+    width: auto;
+    max-width: 460px;
+    padding: 16px 18px;
+  }
+
+  .app-shell:has(.checkout-page) .cookie-notice {
+    bottom: 16px;
+  }
+
+  .app-shell:has(.cookie-notice) :is(.whatsapp-button, .back-to-top) {
+    display: none;
+  }
+}
