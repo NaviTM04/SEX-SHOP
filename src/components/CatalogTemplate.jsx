@@ -39,7 +39,6 @@ const COLOR_SWATCHES = [
 ];
 
 const PAGE_SIZE = 12;
-const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL"];
 
 // Producto que protagoniza el banner de cada categoría (celda del sprite).
 // Lencería conserva la fotografía de campaña.
@@ -47,7 +46,7 @@ const HERO_CELLS = {
   "para-ella": 7,
   "para-el": 4,
   juguetes: 2,
-  cosmetica: 8,
+  "cosmetica-erotica": 8,
   bdsm: 3,
   ofertas: 5,
 };
@@ -71,7 +70,10 @@ export default function CatalogTemplate({
   title,
   accentTitle,
   subtitle,
+  sizes: sizeOptions = ["S", "M", "L", "XL"],
+  types: typeOptions = ["Conjunto", "Body", "Babydoll", "Sexy"],
   baseProducts = [],
+  fallbackProducts = [],
 }) {
   const { toggleFavorite, isFavorite, addToCart, customProducts, isProductsLoading } = useShop();
   const navigate = useNavigate();
@@ -91,25 +93,19 @@ export default function CatalogTemplate({
     type: true,
   });
 
-  const combinedProducts = useMemo(
-    () => mergeCustomProducts(baseProducts, customProducts.filter((item) => item.is_active !== false), slug),
-    [baseProducts, customProducts, slug]
-  );
+  // Sin inventario propio, la categoría muestra sus productos de referencia.
+  const combinedProducts = useMemo(() => {
+    const merged = mergeCustomProducts(baseProducts, customProducts.filter((item) => item.is_active !== false), slug);
+    return merged.length > 0 || isProductsLoading ? merged : fallbackProducts;
+  }, [baseProducts, customProducts, slug, fallbackProducts, isProductsLoading]);
 
   // Solo se ofrecen filtros que algún producto de la categoría puede cumplir.
-  const sizes = useMemo(
-    () => [...new Set(combinedProducts.flatMap((product) => product.sizes || []))]
-      .sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b)),
-    [combinedProducts]
-  );
-  const types = useMemo(
-    () => [...new Set(combinedProducts.map((product) => product.type).filter(Boolean))],
-    [combinedProducts]
-  );
+  const sizes = sizeOptions.filter((size) => combinedProducts.some((product) => product.sizes?.includes(size)));
+  const types = typeOptions.filter((type) => combinedProducts.some((product) => product.type === type));
   const swatches = COLOR_SWATCHES.filter((swatch) =>
     combinedProducts.some((product) => product.color === swatch.id)
   );
-  const hasReviews = combinedProducts.some((product) => Number(product.reviews) > 0);
+  const hasReviews = combinedProducts.some((product) => !product.preview && Number(product.reviews) > 0);
   const heroCell = HERO_CELLS[slug];
 
   const toggleItem = (setter, value) => {

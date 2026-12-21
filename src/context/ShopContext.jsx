@@ -11,13 +11,6 @@ import { normalizeProductImages } from "../utils/productImages";
 
 const ShopContext = createContext(null);
 
-// Descarta productos de muestra guardados por versiones anteriores: no existen
-// en el inventario y el pago los rechazaría.
-const withoutSamples = (items) =>
-  Array.isArray(items)
-    ? items.filter((item) => item && !item.preview && !String(item.id).includes("-ref-"))
-    : [];
-
 // Asegura que `images` siempre sea un arreglo de URLs, tanto si viene de
 // Supabase (JSONB) como del respaldo antiguo en localStorage (string JSON).
 function normalizeProductRecord(product) {
@@ -28,7 +21,7 @@ function normalizeProductRecord(product) {
 export function ShopProvider({ children }) {
   const [favorites, setFavorites] = useState(() => {
     try {
-      return withoutSamples(JSON.parse(localStorage.getItem("sexshop-favorites")));
+      return JSON.parse(localStorage.getItem("sexshop-favorites")) || [];
     } catch {
       return [];
     }
@@ -36,7 +29,7 @@ export function ShopProvider({ children }) {
 
   const [cart, setCart] = useState(() => {
     try {
-      return withoutSamples(JSON.parse(localStorage.getItem("sexshop-cart")));
+      return JSON.parse(localStorage.getItem("sexshop-cart")) || [];
     } catch {
       return [];
     }

@@ -64,10 +64,9 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { customProducts, isProductsLoading } = useShop();
 
-  const isReal = (item) => (item && !item.preview ? item : null);
   const product =
-    isReal(location.state?.product) ||
-    isReal(getProductFromSession(productId)) ||
+    location.state?.product ||
+    getProductFromSession(productId) ||
     customProducts?.find((p) => String(p.id) === String(productId)) ||
     catalogIndex.find((p) => String(p.id) === String(productId));
 
@@ -107,9 +106,9 @@ function ProductShowcase({ product }) {
   const [activeTab, setActiveTab] = useState("description");
   // El inventario manda: `category` del registro original es la categoría real.
   const record = customProducts.find((item) => String(item.id) === String(product.id));
-  const category = record?.category || product.category || product.catalogSlug;
+  const category = record?.category || product.category || product.catalogSlug || String(product.id).split("-ref-")[0];
   const catalog = catalogLinks[category] || catalogLinks[product.catalogSlug] || { label: "Categorías", path: "/categorias" };
-  const features = getProductFeatures({ ...product, category });
+  const features = getProductFeatures({ ...product, category: record?.category || product.category });
   const price = Number(product.price || 0);
   const oldPrice = Number(product.old_price || product.oldPrice || 0);
   const discount =

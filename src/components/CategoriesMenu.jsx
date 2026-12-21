@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, Flower2, Gem, Heart, LayoutGrid, Link2, Shirt, Sparkles, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { catalogIndex } from "../data/catalogProducts";
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
 import campaign from "../assets/home-lingerie-hero.webp";
@@ -32,16 +33,14 @@ function ProductImage({ product }) {
 export default function CategoriesMenu() {
   const { customProducts } = useShop();
   const [open, setOpen] = useState(false);
-  const [selected, setActive] = useState(null);
+  const [active, setActive] = useState(0);
   const root = useRef(null);
   const trigger = useRef(null);
-  const stocked = (slug) =>
-    mergeCustomProducts([], customProducts.filter((item) => item.is_active !== false), slug);
-  // Al abrir el menú se muestra la primera categoría que tenga productos.
-  const active = selected ?? Math.max(0, categories.findIndex((item) => stocked(item.slug).length > 0));
   const category = categories[active];
   const url = category.path ?? `/${category.slug}`;
-  const products = stocked(category.slug).slice(0, 8);
+  const inventory = mergeCustomProducts([], customProducts.filter((item) => item.is_active !== false), category.slug);
+  const examples = catalogIndex.filter((item) => String(item.id).startsWith(`${category.slug}-`));
+  const products = (inventory.length ? inventory : examples).slice(0, 8);
 
   useEffect(() => {
     if (!open) return;
