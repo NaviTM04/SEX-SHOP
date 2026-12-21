@@ -10,17 +10,18 @@ function hasConfirmed() {
   }
 }
 
-// Aviso de mayoría de edad: se muestra una sola vez por navegador.
-export default function AgeGate() {
+// Aviso de mayoría de edad: se muestra una sola vez por navegador, cuando
+// termina la introducción (`ready`) y con la página borrosa detrás.
+export default function AgeGate({ ready }) {
   const [confirmed, setConfirmed] = useState(hasConfirmed);
   const dialogRef = useRef(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!confirmed && dialog && !dialog.open) dialog.showModal();
-  }, [confirmed]);
+    if (ready && !confirmed && dialog && !dialog.open) dialog.showModal();
+  }, [ready, confirmed]);
 
-  if (confirmed) return null;
+  if (!ready || confirmed) return null;
 
   const confirm = () => {
     try {
@@ -36,6 +37,7 @@ export default function AgeGate() {
     <dialog
       ref={dialogRef}
       className="age-gate"
+      data-lenis-prevent
       aria-labelledby="age-gate-title"
       aria-describedby="age-gate-text"
       onCancel={(event) => event.preventDefault()}

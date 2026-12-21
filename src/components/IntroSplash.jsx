@@ -6,7 +6,7 @@ import heartLogo from "../assets/CorazonDiabolico.webp";
 const SPLASH_DURATION = 2000;
 const SPLASH_FADE = 320;
 
-export default function IntroSplash() {
+export default function IntroSplash({ onFinish }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -14,14 +14,17 @@ export default function IntroSplash() {
     if (!isVisible) return undefined;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = prefersReducedMotion ? 500 : SPLASH_DURATION;
-    const exitTimer = window.setTimeout(() => setIsExiting(true), duration);
+    const exitTimer = window.setTimeout(() => {
+      setIsExiting(true);
+      onFinish?.();
+    }, duration);
     const hideTimer = window.setTimeout(() => setIsVisible(false), duration + SPLASH_FADE);
 
     return () => {
       window.clearTimeout(exitTimer);
       window.clearTimeout(hideTimer);
     };
-  }, [isVisible]);
+  }, [isVisible, onFinish]);
 
   if (!isVisible) return null;
 

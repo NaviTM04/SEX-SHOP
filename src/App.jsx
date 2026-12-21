@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Header from "./components/Header";
@@ -47,13 +47,15 @@ import "./StorefrontRefinements.css";
 
 function App() {
   const { pathname } = useLocation();
+  const [introFinished, setIntroFinished] = useState(false);
+  const finishIntro = useCallback(() => setIntroFinished(true), []);
   const isHome = pathname === "/";
   const isCategoryDirectory = pathname === "/categorias";
   return (
     <div className={isHome ? "app-shell app-shell--home" : isCategoryDirectory ? "app-shell app-shell--directory" : "app-shell"}>
       <PageTitle />
-      <IntroSplash />
-      <AgeGate />
+      <IntroSplash onFinish={finishIntro} />
+      <AgeGate ready={introFinished} />
       <SmoothScroll />
       <Header />
       <ScrollRevealController />
