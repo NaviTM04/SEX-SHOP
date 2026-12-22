@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { footerLogoUrl } from "../utils/supabase";
 import defaultLogo from "../assets/osadia-footer-logo.webp";
-import { BookOpen, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
+import complaintsNotice from "../assets/libro-de-reclamaciones.png";
 
 const collections = [
   { label: "Lencería", to: "/lenceria" },
@@ -105,7 +106,9 @@ function Footer() {
           >
             Contáctanos
           </a>
-          <span className="footer-complaints-book"><BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />Libro de Reclamaciones</span>
+          <Link className="footer-complaints-book" to="/libro-de-reclamaciones">
+            <img src={complaintsNotice} width="793" height="624" alt="Libro de Reclamaciones" loading="lazy" />
+          </Link>
         </section>
 
         {hasSocials && <section className="footer-member" data-reveal>

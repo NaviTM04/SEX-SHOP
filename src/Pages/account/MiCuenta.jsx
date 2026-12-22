@@ -9,6 +9,7 @@ import {
   ArrowRight,
   LogOut,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import accountPoster from "../../assets/cuenta-video.webp";
@@ -172,6 +173,7 @@ function MiCuenta() {
           options: {
             data: {
               full_name: fullName.trim(),
+              privacy_accepted_at: new Date().toISOString(),
             },
             emailRedirectTo: `${window.location.origin}/mi-cuenta`,
           },
@@ -425,6 +427,9 @@ function MiCuenta() {
                 <span className="account-google-mark">G</span>
                 {isGoogleLoading ? "Conectando con Google..." : "Continuar con Google"}
               </button>
+              <p className="account-privacy-note">
+                Al continuar con Google aceptas nuestra <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>.
+              </p>
 
               <div className="account-divider"><span>o continúa con tu correo</span></div>
 
@@ -503,6 +508,11 @@ function MiCuenta() {
                         required
                       />
                     </div>
+
+                    <label className="account-consent">
+                      <input type="checkbox" required />
+                      <span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>.</span>
+                    </label>
                   </>
                 ) : (
                   <div className="account-options">

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import satenVideo from "../assets/hero-saten.mp4";
 import satenPoster from "../assets/hero-saten.webp";
-import vinoVideo from "../assets/hero-vino.mp4";
-import vinoPoster from "../assets/hero-vino.webp";
+import encajeVideo from "../assets/hero-encaje.mp4";
+import encajePoster from "../assets/hero-encaje.webp";
 import rosaVideo from "../assets/hero-rosa.mp4";
 import rosaPoster from "../assets/hero-rosa.webp";
 
 // Mismo orden que las portadas de Home.jsx.
 const media = [
   { name: "saten", video: satenVideo, poster: satenPoster },
-  { name: "vino", video: vinoVideo, poster: vinoPoster },
+  { name: "encaje", video: encajeVideo, poster: encajePoster },
   { name: "rosa", video: rosaVideo, poster: rosaPoster },
 ];
 

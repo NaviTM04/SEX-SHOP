@@ -21,6 +21,7 @@ import { CATALOG_CATEGORIES, isSupabaseConfigured, saveFooterLogo, supabase } fr
 import "./AdminOverview.css";
 import ProductFormModal from "./ProductFormModal";
 import AdminLogin from "./AdminLogin";
+import ClaimsPanel from "./ClaimsPanel";
 import { useShop } from "../../context/ShopContext";
 
 export default function AdminDashboard() {
@@ -297,6 +298,8 @@ export default function AdminDashboard() {
           </div>
         )}
       </section>
+
+      <ClaimsPanel />
 
       {/* Filtros y Buscador */}
       <h2 id="catalogo" className="admin-catalog-title">Catálogo de productos</h2>

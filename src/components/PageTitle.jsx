@@ -19,10 +19,11 @@ const TITLES = {
   "/checkout": "Finaliza tu compra",
   "/preguntas-frecuentes": "Preguntas frecuentes",
   "/sobre-nosotros": "Sobre nosotros",
-  "/privacidad-y-seguridad": "Privacidad y seguridad",
+  "/privacidad-y-seguridad": "Política de privacidad",
   "/cookies": "Política de cookies",
   "/metodos-de-pago": "Métodos de pago",
   "/envios-discretos": "Envíos discretos",
+  "/libro-de-reclamaciones": "Libro de Reclamaciones",
   "/admin": "Administración",
 };
 

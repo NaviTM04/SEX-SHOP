@@ -1,20 +1,25 @@
-import {
-  ChevronDown,
-  Info,
-  LockKeyhole,
-  MapPin,
-  PackageCheck,
-  PackageOpen,
-  ShieldCheck,
-} from "lucide-react";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import DiscreetPackage from "../../components/DiscreetPackage";
+import { openWhatsApp } from "../../utils/whatsapp";
 
-const serviceDetails = [
-  "El costo del envío se informa antes de finalizar la compra.",
-  "La cobertura y el plazo se confirman según el destino.",
-  "Los datos de entrega se solicitan para coordinar tu pedido.",
+const steps = [
+  { title: "Nos dices dónde", text: "Al pagar te pedimos tu nombre, tu teléfono y la dirección de entrega." },
+  { title: "Preparamos tu pedido", text: "Guardamos tus productos en un empaque que no identifica el contenido." },
+  { title: "Coordinamos la entrega", text: "Usamos tus datos de contacto solo para acordar cómo y cuándo llega." },
+  { title: "Lo recibes", text: "Te llega una caja cerrada, lista para que la abras en privado." },
 ];
 
 export default function DiscreetShipping() {
+  const { hash } = useLocation();
+
+  // Las preguntas frecuentes enlazan directo a la atención personalizada.
+  useEffect(() => {
+    if (!hash) return undefined;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+
   return (
     <div className="shipping-page">
       <div className="shipping-content">
@@ -28,40 +33,32 @@ export default function DiscreetShipping() {
           </div>
         </section>
 
-        <section className="shipping-details" id="shipping-details" aria-label="Detalles de la experiencia de envío">
-          <article className="shipping-detail-card shipping-detail-card--package" data-reveal>
-            <span className="shipping-detail-icon"><PackageOpen size={32} strokeWidth={1.7} /></span>
-            <h2>Empaque reservado</h2>
-            <span className="shipping-card-divider" aria-hidden="true" />
-            <p>La tienda busca cuidar tu privacidad desde la preparación del pedido y mantener discreto el contenido.</p>
-          </article>
+        <DiscreetPackage />
 
-          <article className="shipping-detail-card shipping-detail-card--coordination" data-reveal>
-            <span className="shipping-detail-icon"><MapPin size={32} strokeWidth={1.7} /></span>
-            <h2>Entrega coordinada</h2>
-            <span className="shipping-card-divider" aria-hidden="true" />
-            <p>La dirección y los datos de contacto se solicitan al confirmar la compra para coordinar la entrega.</p>
-          </article>
-
-          <article className="shipping-detail-card shipping-detail-card--information" data-reveal>
-            <span className="shipping-detail-icon"><PackageCheck size={32} strokeWidth={1.7} /></span>
-            <h2>Información clara</h2>
-            <span className="shipping-card-divider" aria-hidden="true" />
-            <p>El costo y el plazo estimado se mostrarán antes de finalizar el pedido, según la dirección de entrega.</p>
-          </article>
+        <section className="shipping-route" aria-labelledby="shipping-route-title">
+          <h2 id="shipping-route-title" data-reveal>Del pago a tu puerta</h2>
+          <ol>
+            {steps.map(({ title, text }) => <li key={title} data-reveal><h3>{title}</h3><p>{text}</p></li>)}
+          </ol>
         </section>
 
-        <details className="shipping-status" id="shipping-service" data-reveal>
-          <summary>
-            <span className="shipping-status-title"><Info size={16} /><span><strong>Detalles del servicio</strong><small>Políticas de envío, empaque y privacidad</small></span></span>
-            <span className="shipping-status-badges"><span><LockKeyhole size={12} /> Datos reservados</span><span><PackageCheck size={12} /> Envío discreto</span><span><ShieldCheck size={12} /> Soporte directo</span></span>
-            <ChevronDown className="shipping-status-chevron" size={17} />
-          </summary>
-          <div className="shipping-status-content">
-            <p>Antes de confirmar tu compra, revisa la información específica del envío disponible para tu dirección.</p>
-            <ul>{serviceDetails.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+        <section className="shipping-facts" aria-labelledby="shipping-facts-title">
+          <h2 id="shipping-facts-title" data-reveal>Lo que conviene saber</h2>
+          <dl>
+            <div data-reveal><dt>Costo</dt><dd><strong>Envío gratis desde S/ 150</strong>, según la cobertura disponible. En compras menores, el costo depende de tu ubicación.</dd></div>
+            <div data-reveal><dt>Destinos</dt><dd>Enviamos a todo el Perú. El plazo se confirma según tu dirección.</dd></div>
+            <div data-reveal><dt>Tu tarjeta</dt><dd>El cobro puede aparecer como “OSADIA” en tu estado de cuenta, sin el detalle de los productos.</dd></div>
+            <div data-reveal><dt>Tus datos</dt><dd>Quien entrega recibe tu nombre, tu teléfono y tu dirección. El resto está en la <Link to="/privacidad-y-seguridad">Política de privacidad</Link>.</dd></div>
+          </dl>
+        </section>
+
+        <section className="shipping-help" id="atencion-personalizada" data-reveal aria-labelledby="shipping-help-title">
+          <div>
+            <h2 id="shipping-help-title">¿Necesitas coordinar algo especial?</h2>
+            <p>Cuéntanos cómo prefieres recibir tu pedido y te orientamos antes de comprar.</p>
           </div>
-        </details>
+          <button type="button" onClick={openWhatsApp}>Escribir por WhatsApp</button>
+        </section>
       </div>
     </div>
   );

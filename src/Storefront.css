@@ -90,8 +90,6 @@
 .store-home .store-trust-item:hover,
 .store-home .store-trust-item:focus-visible { transform: scale(1.045); }
 .store-home .store-trust-item svg { color: #1b1113; }
-.site-footer .footer-column > .footer-complaints-book { display: inline-flex; align-items: center; gap: 7px; margin-top: 3px; color: #fff; font-size: 12px; line-height: 1.4; }
-.footer-complaints-book svg { flex: 0 0 auto; }
 .store-complaints-link { display: none; }
 
 .store-newsletter { display: grid; grid-template-columns: auto 1fr minmax(280px, 440px) auto; align-items: center; gap: 22px; position: relative; overflow: hidden; border-radius: 16px; background: linear-gradient(95deg, #fdf0ee, #fbe8e6); margin: 0 auto 36px; max-width: 1440px; padding: 20px 36px; }

@@ -1,59 +1,87 @@
-const stored = [
-  { title: "Carrito y favoritos", text: "Los productos que eliges, para que sigan ahí cuando vuelvas. Se conservan hasta que los quites o borres los datos del navegador." },
-  { title: "Tus preferencias", text: "El modo claro u oscuro, tu confirmación de mayoría de edad y si ya viste el aviso de cookies. Se conservan hasta que borres los datos del navegador." },
-  { title: "Sesión", text: "Una clave que te identifica al iniciar sesión o hacer un pedido. Se elimina al cerrar sesión o borrar los datos del navegador." },
-  { title: "Datos de la visita", text: "Los productos que abriste y el pedido que estás pagando, junto con una copia del catálogo para cargar más rápido. Los de la visita se borran al cerrar la pestaña." },
+import { Link } from "react-router-dom";
+import PolicyPage, { PolicySection } from "./PolicyPage";
+
+const sections = [
+  { id: "que-son", title: "Qué son" },
+  { id: "que-guardamos", title: "Qué guardamos" },
+  { id: "otras-empresas", title: "Servicios de otras empresas" },
+  { id: "equipo-compartido", title: "Si compartes tu equipo" },
+  { id: "como-borrarlo", title: "Cómo borrarlo" },
+  { id: "cambios", title: "Cambios y consultas" },
 ];
 
-const thirdParties = [
-  { title: "Mercado Pago", text: "Al pagar te llevamos a su página, que usa sus propias cookies según su política." },
-  { title: "Google Fonts", text: "Nos entrega el tipo de letra de la tienda. Para hacerlo recibe tu dirección IP." },
-  { title: "WhatsApp", text: "Solo se abre si tocas el botón para escribirnos. Allí se aplica su propia política." },
+const stored = [
+  { name: "Carrito y favoritos", purpose: "Que los productos que eliges sigan ahí cuando vuelvas.", duration: "Hasta que los quites o borres los datos del sitio." },
+  { name: "Mayoría de edad", purpose: "Recordar que confirmaste tener 18 años o más.", duration: "Hasta que borres los datos del sitio." },
+  { name: "Preferencias", purpose: "Mantener el modo claro u oscuro y no repetir el aviso de cookies.", duration: "Hasta que borres los datos del sitio." },
+  { name: "Sesión", purpose: "Reconocerte al entrar a tu cuenta o al hacer un pedido.", duration: "Hasta que cierres sesión o borres los datos del sitio." },
+  { name: "Copia del catálogo", purpose: "Mostrar los productos más rápido.", duration: "Se actualiza en cada visita, hasta que borres los datos del sitio." },
+  { name: "Productos vistos y pago en curso", purpose: "Abrir la ficha de cada producto y mostrarte el resultado de tu pago.", duration: "Hasta que cierres la pestaña." },
 ];
 
 export default function CookiesPage() {
   return (
-    <div className="privacy-page cookies-page">
-      <section className="privacy-hero">
-        <h1>Política de <em>cookies</em></h1>
-        <p>
-          Qué guarda la tienda en tu navegador, para qué lo usa y cómo borrarlo.
-          No usamos cookies de publicidad ni de seguimiento.
-        </p>
+    <PolicyPage title="Política de cookies" sections={sections}>
+      <section className="policy-summary" aria-labelledby="resumen-titulo">
+        <h2 id="resumen-titulo">Lo esencial</h2>
+        <ul>
+          <li>Guardamos solo lo necesario para que la tienda funcione.</li>
+          <li>No usamos cookies de publicidad ni de seguimiento, ni medimos tus visitas.</li>
+          <li>Tu carrito y tus favoritos quedan en tu navegador.</li>
+          <li>Puedes borrarlo todo cuando quieras.</li>
+        </ul>
       </section>
 
-      <section className="privacy-rights">
-        <div className="privacy-rights-intro">
-          <h2>Lo que guardamos</h2>
-          <p>
-            Son datos necesarios para comprar. La mayoría se guarda en el almacenamiento
-            del navegador, que cumple una función parecida a la de las cookies.
-          </p>
-        </div>
-        <div className="privacy-rights-list">
-          {stored.map((item) => <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}
-        </div>
-      </section>
+      <PolicySection id="que-son" title="Qué son">
+        <p>Una cookie es un archivo pequeño que un sitio deja en tu navegador para recordar algo. El almacenamiento del navegador cumple una función parecida, pero su contenido no se envía solo en cada visita.</p>
+        <p>Osadía usa ese almacenamiento y no crea cookies propias. Aquí explicamos ambas cosas porque para ti el efecto es el mismo: queda información guardada en tu equipo.</p>
+      </PolicySection>
 
-      <section className="privacy-rights">
-        <div className="privacy-rights-intro">
-          <h2>Servicios de otras empresas</h2>
-          <p>Algunas partes de la tienda dependen de servicios externos.</p>
-        </div>
-        <div className="privacy-rights-list">
-          {thirdParties.map((item) => <article key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}
-        </div>
-      </section>
+      <PolicySection id="que-guardamos" title="Qué guardamos">
+        <table className="policy-table">
+          <thead><tr><th scope="col">Qué</th><th scope="col">Para qué</th><th scope="col">Cuánto dura</th></tr></thead>
+          <tbody>
+            {stored.map(({ name, purpose, duration }) => (
+              <tr key={name}><th scope="row">{name}</th><td data-label="Para qué">{purpose}</td><td data-label="Cuánto dura">{duration}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p>Como todo es necesario para comprar, no te pedimos elegir qué aceptar. Si algún día sumamos cookies de medición o publicidad, te pediremos permiso antes de activarlas.</p>
+      </PolicySection>
 
-      <section className="privacy-rights">
-        <div className="privacy-rights-intro">
-          <h2>Cómo borrarlo</h2>
-        </div>
-        <p className="cookies-page-text">
-          Abre la configuración de tu navegador, busca “Cookies y datos de sitios” y
-          elimina los de esta tienda. Se vaciarán tu carrito y tus favoritos, y se cerrará tu sesión.
-        </p>
-      </section>
-    </div>
+      <PolicySection id="otras-empresas" title="Servicios de otras empresas">
+        <dl className="policy-facts">
+          <div><dt>Supabase</dt><dd>Aloja la base de datos de la tienda. Puede dejar una cookie técnica, llamada __cf_bm, que distingue a las personas de los programas automáticos y dura unos 30 minutos.</dd></div>
+          <div><dt>Mercado Pago</dt><dd>Al pagar te llevamos a su página, que usa sus propias cookies.</dd></div>
+          <div><dt>Google</dt><dd>Entrega el tipo de letra de la tienda y recibe tu dirección IP. Si entras con tu cuenta de Google, su página usa sus propias cookies.</dd></div>
+          <div><dt>WhatsApp</dt><dd>Se abre solo si tocas el botón para escribirnos, y allí aplica su propia política.</dd></div>
+        </dl>
+      </PolicySection>
+
+      <PolicySection id="equipo-compartido" title="Si compartes tu equipo">
+        <p>Quien use el mismo navegador podría ver tu carrito, tus favoritos y las páginas que visitaste. Para evitarlo:</p>
+        <ul>
+          <li>Navega en una ventana privada o de incógnito. Al cerrarla se borra lo que guardó la tienda.</li>
+          <li>Si usaste una ventana normal, cierra sesión, borra los datos del sitio y elimina la tienda de tu historial.</li>
+        </ul>
+      </PolicySection>
+
+      <PolicySection id="como-borrarlo" title="Cómo borrarlo">
+        <p>Se hace desde la configuración de tu navegador. Los nombres pueden variar un poco según la versión:</p>
+        <dl className="policy-facts">
+          <div><dt>Chrome</dt><dd>Configuración, Privacidad y seguridad, Cookies de terceros, Ver todos los datos y permisos de sitios.</dd></div>
+          <div><dt>Edge</dt><dd>Configuración, Cookies y permisos del sitio, Administrar y eliminar cookies y datos del sitio.</dd></div>
+          <div><dt>Firefox</dt><dd>Ajustes, Privacidad y seguridad, Cookies y datos del sitio, Administrar datos.</dd></div>
+          <div><dt>Safari en iPhone</dt><dd>Ajustes, Safari, Avanzado, Datos de sitios web.</dd></div>
+        </dl>
+        <p>Busca esta tienda en la lista y elimínala. Se vaciarán tu carrito y tus favoritos, se cerrará tu sesión y volverás a ver el aviso de mayoría de edad. Tus pedidos ya hechos no se borran.</p>
+        <p>También puedes bloquear el almacenamiento, pero entonces algunas partes de la tienda, como el carrito o el pago, podrían no funcionar.</p>
+      </PolicySection>
+
+      <PolicySection id="cambios" title="Cambios y consultas">
+        <p>Si cambia lo que guardamos, actualizaremos esta página y su fecha.</p>
+        <p>Para saber qué hacemos con los datos de tus pedidos, cómo contactarnos o cómo ejercer tus derechos, lee la <Link to="/privacidad-y-seguridad">Política de privacidad</Link>.</p>
+      </PolicySection>
+    </PolicyPage>
   );
 }

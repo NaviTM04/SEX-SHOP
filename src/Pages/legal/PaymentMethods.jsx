@@ -1,132 +1,60 @@
-import { CreditCard, Lock, ShieldCheck, Smartphone, Zap } from "lucide-react";
-import yapeLogo from "../../assets/yape-logo.png";
+import { Check, Minus } from "lucide-react";
+import { Link } from "react-router-dom";
+import PaymentPicker from "../../components/PaymentPicker";
 
-function YapeBrandLogo() {
-  return (
-    <span className="payments-logo-yape">
-      <img src={yapeLogo} alt="Yape" />
-    </span>
-  );
-}
-
-function CardBrandLogos() {
-  return (
-    <div className="payments-brand-strip payments-brand-strip--cards" aria-label="Tarjetas compatibles">
-      <span className="payments-brand-item payments-brand-visa">VISA</span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-brand-mc" aria-label="Mastercard">
-        <svg viewBox="0 0 44 28" role="img" aria-hidden="true">
-          <circle cx="15" cy="14" r="10.5" fill="#EB001B" />
-          <circle cx="29" cy="14" r="10.5" fill="#F79E1B" fillOpacity="0.92" />
-        </svg>
-      </span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-brand-amex">
-        <span>AMERICAN</span>
-        <span>EXPRESS</span>
-      </span>
-      <span className="payments-brand-divider" aria-hidden="true" />
-      <span className="payments-brand-item payments-brand-diners">
-        <svg viewBox="0 0 28 28" role="img" aria-hidden="true">
-          <circle cx="14" cy="14" r="11.5" fill="none" stroke="#00579F" strokeWidth="2.4" />
-          <path d="M12.2 8.2v11.6a5.8 5.8 0 0 1 0-11.6Zm3.6 0a5.8 5.8 0 0 1 0 11.6V8.2Z" fill="#00579F" />
-        </svg>
-        <span>
-          <strong>Diners Club</strong>
-          <small>INTERNATIONAL</small>
-        </span>
-      </span>
-    </div>
-  );
-}
-
-const methods = [
-  {
-    icon: CreditCard,
-    name: "Tarjetas con Mercado Pago",
-    description: "Tarjetas de crédito y débito procesadas por la pasarela segura de Mercado Pago.",
-    tag: "Pago seguro",
-    renderBrands: () => <CardBrandLogos />,
-  },
-  {
-    icon: Smartphone,
-    name: "Yape",
-    description: "Paga con Yape desde el checkout de Mercado Pago, sin compartir datos con la tienda.",
-    tag: "Billetera digital",
-    renderBrands: () => (
-      <div className="payments-brand-strip payments-brand-strip--wallets" aria-label="Yape">
-        <YapeBrandLogo />
-      </div>
-    ),
-  },
+const visibility = [
+  { data: "Número de tarjeta o código de Yape", store: false, gateway: true },
+  { data: "Dirección y teléfono", store: true, gateway: false },
+  { data: "Nombre y correo", store: true, gateway: true },
+  { data: "Productos y total", store: true, gateway: true },
+  { data: "Si el pago fue aprobado", store: true, gateway: true },
 ];
 
-const trustPillars = [
-  {
-    icon: Lock,
-    title: "Pago 100% seguro",
-    description: "Tus datos están protegidos.",
-  },
-  {
-    icon: Zap,
-    title: "Proceso rápido",
-    description: "Finaliza tu compra en pocos pasos.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Compra confiable",
-    description: "Métodos de pago reconocidos y seguros.",
-  },
+const outcomes = [
+  { id: "paid", title: "Pago confirmado", text: "Verás la referencia de tu pedido. Guárdala para cualquier consulta." },
+  { id: "processing", title: "Pago en proceso", text: "Mercado Pago aún lo está revisando. No pagues otra vez: tu pedido ya está registrado." },
+  { id: "failed", title: "El pago no se completó", text: "Tu carrito sigue como lo dejaste. Puedes intentarlo de nuevo o usar otro medio." },
 ];
+
+function Sees({ value }) {
+  return value
+    ? <span className="pay-sees"><Check size={18} aria-hidden="true" />Sí</span>
+    : <span className="pay-sees pay-sees--no"><Minus size={18} aria-hidden="true" />No</span>;
+}
 
 export default function PaymentMethods() {
   return (
-    <div className="payments-page">
-      <section className="payments-hero">
-        <span className="payments-eyebrow">COMPRA CON TRANQUILIDAD</span>
-        <h1>
-          Elige cómo
-          <br />
-          <em>quieres pagar.</em>
-        </h1>
-        <p>
-          Paga de forma segura con Mercado Pago: tarjeta de crédito, débito
-          o Yape. La confirmación llega automáticamente a tu pedido.
-        </p>
+    <div className="pay-page">
+      <PaymentPicker />
+
+      <section className="pay-section pay-visibility" aria-labelledby="pay-visibility-title">
+        <div data-reveal>
+          <h2 id="pay-visibility-title">Quién ve qué</h2>
+          <p>Los datos con los que pagas no pasan por Osadía. Esta es la información que recibe cada parte.</p>
+          <p>El detalle completo está en la <Link to="/privacidad-y-seguridad">Política de privacidad</Link>.</p>
+        </div>
+        <table data-reveal>
+          <thead><tr><th scope="col">Dato</th><th scope="col">Osadía</th><th scope="col">Mercado Pago</th></tr></thead>
+          <tbody>
+            {visibility.map(({ data, store, gateway }) => (
+              <tr key={data}><th scope="row">{data}</th><td><Sees value={store} /></td><td><Sees value={gateway} /></td></tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
-      <section className="payments-methods" aria-label="Métodos de pago disponibles">
-        {methods.map(({ icon: Icon, name, description, tag, renderBrands }) => (
-          <article className="payments-method-card" data-reveal key={name}>
-            <div className="payments-card-head">
-              <span className="payments-method-icon">
-                <Icon size={24} strokeWidth={1.8} />
-              </span>
-              <div className="payments-card-titles">
-                <span className="payments-method-tag">{tag}</span>
-                <h2>{name}</h2>
-              </div>
-            </div>
-
-            <p>{description}</p>
-
-            {renderBrands()}
-          </article>
-        ))}
+      <section className="pay-section" aria-labelledby="pay-outcomes-title">
+        <h2 id="pay-outcomes-title" data-reveal>Qué pasa después de pagar</h2>
+        <ul className="pay-outcomes">
+          {outcomes.map(({ id, title, text }) => (
+            <li key={id} className={`pay-outcome--${id}`} data-reveal><h3>{title}</h3><p>{text}</p></li>
+          ))}
+        </ul>
       </section>
 
-      <aside className="payments-trust-bar" data-reveal aria-label="Garantías de pago">
-        {trustPillars.map(({ icon: Icon, title, description }) => (
-          <div className="payments-trust-item" key={title}>
-            <span className="payments-trust-icon">
-              <Icon size={24} strokeWidth={1.8} />
-            </span>
-            <div>
-              <strong>{title}</strong>
-              <p>{description}</p>
-            </div>
-          </div>
-        ))}
+      <aside className="pay-section pay-safety" data-reveal aria-labelledby="pay-safety-title">
+        <h2 id="pay-safety-title">Antes de pagar, revisa la dirección</h2>
+        <p>La página de pago debe empezar por <strong>www.mercadopago.com.pe</strong>. Osadía nunca te pedirá el número de tu tarjeta, tu clave ni un código de Yape por WhatsApp, correo o llamada.</p>
       </aside>
     </div>
   );

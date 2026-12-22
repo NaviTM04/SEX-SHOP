@@ -38,6 +38,7 @@ const AboutStore = lazy(() => import("./Pages/about/AboutStore"));
 const PrivacySecurity = lazy(() => import("./Pages/legal/PrivacySecurity"));
 const PaymentMethods = lazy(() => import("./Pages/legal/PaymentMethods"));
 const DiscreetShipping = lazy(() => import("./Pages/legal/DiscreetShipping"));
+const ComplaintsBook = lazy(() => import("./Pages/legal/ComplaintsBook"));
 const CategoriesPage = lazy(() => import("./Pages/Home").then((module) => ({ default: module.CategoriesPage })));
 const HelpFaq = lazy(() => import("./Pages/legal/HelpFaq"));
 const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
@@ -93,6 +94,7 @@ function App() {
           <Route path="/cookies" element={<CookiesPage />} />
           <Route path="/metodos-de-pago" element={<PaymentMethods />} />
           <Route path="/envios-discretos" element={<DiscreetShipping />} />
+          <Route path="/libro-de-reclamaciones" element={<ComplaintsBook />} />
 
           {/* Panel Administrador */}
           <Route path="/admin" element={<AdminDashboard />} />
