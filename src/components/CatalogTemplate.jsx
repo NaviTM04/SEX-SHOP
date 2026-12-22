@@ -17,6 +17,8 @@ import {
 
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
+import { catalogVideos } from "../data/catalogVideos";
+import LoopVideo from "./LoopVideo";
 import ProductPhotoCarousel from "./ProductPhotoCarousel";
 import heroImage from "../assets/home-lingerie-hero.webp";
 import categorySprite from "../assets/home-product-sprite.webp";
@@ -108,6 +110,13 @@ export default function CatalogTemplate({
   );
   const hasReviews = combinedProducts.some((product) => !product.preview && Number(product.reviews) > 0);
   const heroCell = HERO_CELLS[slug];
+  const heroVideo = catalogVideos[slug];
+  const heroClass = ["cat-hero"];
+  if (heroVideo) heroClass.push("cat-hero--video");
+  if (heroVideo?.tone === "pink") heroClass.push("cat-hero--video-pink");
+  if (heroVideo?.fit) heroClass.push("cat-hero--video-fit");
+  if (heroVideo?.tone === "dark") heroClass.push("cat-hero--video-dark");
+  else if (heroCell !== undefined) heroClass.push("cat-hero--product");
 
   const toggleItem = (setter, value) => {
     setPage(1);
@@ -197,8 +206,9 @@ export default function CatalogTemplate({
         <Link to="/categorias">Categorías</Link><ChevronRight size={14} aria-hidden="true" />
         <span aria-current="page">Lencería</span>
       </nav>}
-      <div className={heroCell === undefined ? "cat-hero" : "cat-hero cat-hero--product"}>
-        {heroCell !== undefined && <span className="cat-hero-product" aria-hidden="true"><SpriteThumb cell={heroCell} /></span>}
+      <div className={heroClass.join(" ")} style={heroVideo?.background && { "--hero-bg": heroVideo.background }}>
+        {heroVideo && <LoopVideo key={slug} video={heroVideo.video} poster={heroVideo.poster} position={heroVideo.position} />}
+        {!heroVideo && heroCell !== undefined && <span className="cat-hero-product" aria-hidden="true"><SpriteThumb cell={heroCell} /></span>}
         <div className="cat-hero-inner">
           <div className="cat-hero-copy">
             <p className="cat-hero-eyebrow">

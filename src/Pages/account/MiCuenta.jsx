@@ -11,7 +11,9 @@ import {
 } from "lucide-react";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
-import accountImage from "../../assets/account-login.jpg";
+import accountPoster from "../../assets/cuenta-video.webp";
+import accountVideo from "../../assets/cuenta-video.mp4";
+import LoopVideo from "../../components/LoopVideo";
 
 function MiCuenta() {
   const [mostrarPassword, setMostrarPassword] = useState(false);
@@ -315,8 +317,8 @@ function MiCuenta() {
     <section className="account-page">
       <div className="account-container">
         <div className="account-decoration">
-          <img className="account-decoration-image" src={accountImage} alt="Detalle editorial de bienestar íntimo" />
           <div className="account-decoration-overlay" />
+          <LoopVideo className="account-decoration-image" video={accountVideo} poster={accountPoster} position="center bottom" />
           <div className="account-decoration-content">
             <h2>Tu placer, <span>sin límites.</span></h2>
           </div>

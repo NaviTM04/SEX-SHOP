@@ -251,3 +251,265 @@ html:has(.age-gate[open]) {
     display: none;
   }
 }
+
+/* Portada con video: cada diapositiva lleva su fondo en movimiento. */
+.store-hero {
+  background: #3a000c;
+}
+
+.hero-media,
+.hero-media-slide,
+.hero-media-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-media {
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-media-slide {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 0s 600ms;
+}
+
+.hero-media-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 600ms ease;
+}
+
+.hero-media-slide::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(38 0 8 / 86%), rgb(50 0 12 / 48%) 42%, transparent 74%);
+  content: "";
+}
+
+.hero-media-fill {
+  object-fit: cover;
+}
+
+/* Video claro: se funde con el fondo vino para que el texto blanco se lea. */
+.hero-media-slide--saten .hero-media-fill {
+  left: auto;
+  right: 0;
+  width: 68%;
+  object-position: center 45%;
+  mask-image: linear-gradient(90deg, transparent 8%, #000 38%);
+}
+
+.hero-media-slide--saten::after {
+  display: none;
+}
+
+.hero-media-slide--vino {
+  background: #000;
+}
+
+.hero-media-slide--vino .hero-media-fill {
+  object-position: center 62%;
+  transform: translateX(22%);
+}
+
+.hero-media-slide--rosa .hero-media-fill {
+  object-position: 70% 22%;
+}
+
+@media (min-width: 1001px) {
+  .store-hero {
+    height: clamp(340px, 28vw, 540px);
+  }
+
+  .store-hero-copy--desktop {
+    position: absolute;
+    top: 50%;
+    padding-block: 0;
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .store-hero {
+    min-height: 490px;
+  }
+
+  .store-hero-copy {
+    width: 100%;
+    padding: 24px 22px 56px;
+  }
+
+  .store-hero-copy--mobile {
+    justify-content: flex-end;
+  }
+
+  .store-home .store-hero-copy--mobile .store-hero-button {
+    margin-top: 6px;
+  }
+
+  .hero-media-slide::after {
+    background: linear-gradient(0deg, rgb(34 0 8 / 92%), rgb(44 0 10 / 55%) 45%, transparent 74%);
+  }
+
+  .hero-media-slide--saten .hero-media-fill {
+    bottom: auto;
+    width: 100%;
+    height: 320px;
+    object-position: 42% center;
+    mask-image: linear-gradient(0deg, transparent, #000 38%);
+  }
+
+  .hero-media-slide--vino .hero-media-fill {
+    object-position: center 50%;
+    transform: none;
+  }
+
+  .hero-media-slide--rosa .hero-media-fill {
+    object-position: 38% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-media-slide,
+  .hero-media-slide.is-active {
+    transition: none;
+  }
+}
+
+/* La portada siempre es oscura: las rayitas van claras en ambos modos. */
+.store-home .store-slide-controls button::after {
+  background: rgb(255 255 255 / 40%);
+}
+
+.store-home .store-slide-controls button.is-active::after {
+  background: rgb(255 255 255);
+}
+
+/* Banner de catálogo con video: ocupa la derecha y se funde con el color del texto. */
+.cat-page .cat-hero--video {
+  min-height: clamp(280px, 24vw, 400px);
+}
+
+.cat-page .cat-hero--video::after {
+  display: none;
+}
+
+.cat-hero-video {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+
+.cat-page .cat-hero--video-dark {
+  background: rgb(var(--hero-bg, 42 0 9));
+}
+
+.cat-page .cat-hero--video-pink {
+  background: rgb(var(--hero-bg));
+}
+
+.cat-page .cat-hero--video-pink :is(h1, .cat-hero-subtitle) {
+  color: rgb(43 6 20);
+}
+
+.cat-page .cat-hero--video-pink :is(h1 .cat-hero-title-text span, .cat-hero-eyebrow) {
+  color: rgb(110 0 28);
+}
+
+.cat-page .cat-hero--video-pink .cat-hero-eyebrow span {
+  background: rgb(110 0 28);
+}
+
+.cat-page .cat-hero--video-fit .cat-hero-video {
+  width: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.cat-page .cat-hero--video-dark :is(h1, h1 span, .cat-hero-title-text, .cat-hero-subtitle, .cat-hero-eyebrow) {
+  color: rgb(255 255 255);
+}
+
+.cat-hero-pause {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(65 0 25 / 72%);
+  color: rgb(255 255 255);
+  cursor: pointer;
+}
+
+.cat-hero-pause::after {
+  position: absolute;
+  inset: -4px;
+  content: "";
+}
+
+.cat-hero-pause:focus-visible {
+  outline: 3px solid rgb(255 255 255);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .cat-page .cat-hero--video {
+    min-height: clamp(190px, 36vw, 320px);
+  }
+
+  .cat-page .cat-hero--video .cat-hero-copy {
+    max-width: 58%;
+  }
+
+  .cat-hero-video {
+    width: 78%;
+  }
+
+  .cat-page--lingerie .cat-hero--video {
+    background: rgb(42 0 9);
+  }
+}
+
+@media (min-width: 1001px) {
+  .cat-page--lingerie .cat-hero-copy h1 .cat-lingerie-mobile-title {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  /* Velo detrás del texto para que se lea sobre cualquier parte del video. */
+  .cat-page .cat-hero--video::after {
+    display: block;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(var(--hero-bg, 246 227 229)) 34%, rgb(var(--hero-bg, 246 227 229) / 78%) 52%, transparent 74%);
+    mask-image: none;
+    opacity: 1;
+  }
+
+  .cat-page .cat-hero--video-dark::after {
+    background: linear-gradient(90deg, rgb(var(--hero-bg, 42 0 9) / 70%) 30%, transparent 74%);
+  }
+
+  .cat-page--lingerie .cat-hero--video .cat-hero-copy {
+    max-width: none;
+  }
+}
+
+.account-decoration .cat-hero-pause {
+  position: absolute;
+  top: 14px;
+  bottom: auto;
+  z-index: 3;
+}

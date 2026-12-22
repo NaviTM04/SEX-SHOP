@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronRight, Flower2, Gem, Heart, LayoutGrid, Link2, Shirt, Sparkles, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { catalogIndex } from "../data/catalogProducts";
+import { catalogVideos } from "../data/catalogVideos";
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
-import campaign from "../assets/home-lingerie-hero.webp";
 import productsSprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 import "./CategoriesMenu.css";
@@ -38,6 +38,7 @@ export default function CategoriesMenu() {
   const trigger = useRef(null);
   const category = categories[active];
   const url = category.path ?? `/${category.slug}`;
+  const { poster, menuImage = poster, position } = catalogVideos[url.slice(1)];
   const inventory = mergeCustomProducts([], customProducts.filter((item) => item.is_active !== false), category.slug);
   const examples = catalogIndex.filter((item) => String(item.id).startsWith(`${category.slug}-`));
   const products = (inventory.length ? inventory : examples).slice(0, 8);
@@ -91,7 +92,7 @@ export default function CategoriesMenu() {
           </div>
           <Link className="mega-all" to="/categorias" onClick={() => setOpen(false)}>Todas las categorías <ArrowRight size={15} /></Link>
         </div>
-        <div className="mega-banner" style={category.slug === "lenceria" ? { backgroundImage: `linear-gradient(90deg, #460009e8, #46000922), url(${campaign})` } : undefined}>
+        <div className="mega-banner" style={{ backgroundImage: `linear-gradient(0deg, rgb(60 0 9 / 98%), rgb(60 0 9 / 88%) 125px, rgb(60 0 9 / 0%) 225px), url(${menuImage})`, backgroundPosition: menuImage === poster ? position : "center top" }}>
           <span>Descubre nuestra colección</span>
           <strong>{category.label}</strong>
           <Link to={url} onClick={() => setOpen(false)}>Ver colección <ArrowRight size={16} /></Link>

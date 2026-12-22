@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { Heart } from "lucide-react";
+import SilkWaves from "./SilkWaves";
 import silkMobile from "../assets/loading-silk-mobile.jpg";
 import silkDesktop from "../assets/loading-silk.jpg";
 import heartLogo from "../assets/CorazonDiabolico.webp";
 
 const SPLASH_DURATION = 2000;
 const SPLASH_FADE = 320;
+const LOADING_HEARTS = [0, 1, 2, 3, 4];
 
 export default function IntroSplash({ onFinish }) {
   const [isVisible, setIsVisible] = useState(true);
@@ -38,6 +41,7 @@ export default function IntroSplash({ onFinish }) {
         "--intro-splash-desktop": `url(${silkDesktop})`,
       }}
     >
+      <SilkWaves mobile={silkMobile} desktop={silkDesktop} />
       <div className="intro-splash__stage">
         <img
           className="intro-splash__logo"
@@ -49,9 +53,13 @@ export default function IntroSplash({ onFinish }) {
         <p className="intro-splash__wordmark">Osadía</p>
         <p className="intro-splash__slogan">Explora tu lado más audaz</p>
 
-        <div className="intro-splash__loader">
-          <span className="intro-splash__spinner" aria-hidden="true" />
-          <p className="intro-splash__status">Cargando...</p>
+        <div className="intro-splash__loader" aria-hidden="true">
+          {LOADING_HEARTS.map((heart) => (
+            <span key={heart} className="intro-splash__heart" style={{ "--heart": heart }}>
+              <Heart />
+              <Heart className="intro-splash__heart-fill" />
+            </span>
+          ))}
         </div>
       </div>
     </div>

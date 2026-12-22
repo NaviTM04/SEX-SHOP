@@ -20,7 +20,7 @@
   .mega-product-photo img, .mega-product-sprite { display: block; width: 100%; height: 100%; object-fit: cover; }
   .mega-empty { grid-column: 1 / -1; padding: 36px 0; color: #5c5356; font-size: 14px; }
   .mega-panel .mega-all { margin-top: 14px; }
-  .mega-banner { min-height: 260px; padding: 22px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; color: #fff; border-radius: 12px; background: linear-gradient(125deg,#4c0311,#a50025) 68% center / cover; }
+  .mega-banner { min-height: 260px; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 10px; color: #fff; border-radius: 12px; background: linear-gradient(125deg,#4c0311,#a50025) 68% center / cover; }
   .mega-banner > strong { font: 800 clamp(25px, 2.6vw, 42px)/1.1 var(--font-body); }
   .mega-panel .mega-banner a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 38px; border-radius: 22px; background: #ffe6ea; color: #890019; font-size: 13px; text-transform: none; letter-spacing: normal; }
   .mega-panel :is(a,button):focus-visible, .mega-trigger:focus-visible { outline: 2px solid #b00024; outline-offset: 2px; }

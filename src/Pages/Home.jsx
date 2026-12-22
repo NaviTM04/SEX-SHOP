@@ -4,7 +4,7 @@ import { Pause, Play, CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, H
 import { useShop } from "../context/ShopContext";
 import ProductPhotoCarousel from "../components/ProductPhotoCarousel";
 import { openWhatsApp } from "../utils/whatsapp";
-import campaignImage from "../assets/home-lingerie-hero.webp";
+import HeroMedia from "../components/HeroMedia";
 import categorySprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 
@@ -57,7 +57,7 @@ export default function Home() {
     if (paused || hovered || focused) return;
     const timer = window.setTimeout(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
-    }, 6000);
+    }, 8000);
     return () => window.clearTimeout(timer);
   }, [activeSlide, paused, hovered, focused]);
   const slide = slides[activeSlide];
@@ -65,9 +65,10 @@ export default function Home() {
   const products = inventory.slice(0, 5);
   const promoProducts = inventory.filter(isDiscounted).filter((product) => !products.includes(product)).slice(0, 4);
   return (
-    <div className="store-home" style={{ "--store-hero": `url(${campaignImage})`, "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
+    <div className="store-home" style={{ "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}>
       <h1 className="store-sr-only">Osadía, tienda de bienestar íntimo</h1>
       <section onPointerEnter={e => setHovered(e.pointerType === "mouse")} onPointerLeave={() => setHovered(false)} onFocusCapture={e => setFocused(e.target.matches(":focus-visible"))} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }} className="store-hero" aria-label="Colecciones destacadas">
+        <HeroMedia activeSlide={activeSlide} playing={!paused} />
         {slides.map((item, index) => (
           <div key={item.title} className="store-hero-copy store-hero-copy--mobile" inert={index !== activeSlide} style={{ visibility: index === activeSlide ? "visible" : "hidden" }}>
           <h2 className="store-hero-title">{item.title} <em>{item.accent}</em></h2>
