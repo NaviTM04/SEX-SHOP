@@ -14,8 +14,8 @@
   }
 
   .app-shell .back-to-top {
-    right: 18px;
-    bottom: calc(142px + env(safe-area-inset-bottom));
+    right: 21px;
+    bottom: calc(150px + env(safe-area-inset-bottom));
   }
 }
 
@@ -141,7 +141,7 @@ html:has(.age-gate[open]) {
   }
 
   .app-shell:has(.checkout-page) .back-to-top {
-    bottom: 76px;
+    bottom: 84px;
   }
 }
 

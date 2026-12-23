@@ -528,52 +528,6 @@
    5. BOTÃ“N WHATSAPP
 ========================================= */
 
-.whatsapp-button {
-  position: fixed;
-  z-index: 100;
-  right: 25px;
-  bottom: 24px;
-  width: 62px;
-  height: 62px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: #25d366;
-  color: white;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 5px 18px rgb(18 61 39 / 26%), 0 0 0 1px rgb(37 211 102 / 20%);
-  transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
-}
-
-.whatsapp-button:hover {
-  transform: translateY(-3px) scale(1.04);
-  background: #1fbd5b;
-  box-shadow: 0 8px 22px rgb(18 61 39 / 32%), 0 0 0 5px rgb(37 211 102 / 13%);
-}
-
-.whatsapp-button:focus-visible {
-  outline: 3px solid #171317;
-  outline-offset: 4px;
-}
-
-.whatsapp-button .whatsapp-mark {
-  width: 36px;
-  height: 36px;
-  overflow: visible;
-}
-
-.whatsapp-mark path:first-child {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.whatsapp-mark path:last-child {
-  fill: currentColor;
-}
-
 /* =========================================
    6. CATÃLOGOS - ESTRUCTURA GENERAL
 ========================================= */
@@ -1372,7 +1326,6 @@ html.motion-ready .motion-reveal.is-revealed:is(.category-card, .home-collection
 .header-count { animation: header-count-pop 300ms cubic-bezier(.2, .7, .25, 1); }
 .add-cart-button svg { transition: transform 180ms ease; }
 .add-cart-button:hover svg { transform: translateY(-1px) scale(1.08); }
-.whatsapp-button:active { transform: scale(.96); }
 
 @media (prefers-reduced-motion: reduce) {
   html.motion-ready .motion-reveal,
@@ -1385,8 +1338,7 @@ html.motion-ready .motion-reveal.is-revealed:is(.category-card, .home-collection
 
   .favorite-button.is-favorite svg,
   .header-count { animation: none; }
-  .add-cart-button svg,
-  .whatsapp-button { transition: none; }
+  .add-cart-button svg { transition: none; }
 }
 
 .header-actions .header-cart-trigger { position: relative; display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; color:inherit; font:inherit; font-size:12px; white-space:nowrap; }
@@ -2486,18 +2438,6 @@ html.motion-ready .trust-section .trust-card.motion-reveal.is-revealed:hover { t
 
   .catalog-empty {
     min-height: 230px;
-  }
-
-  .whatsapp-button {
-    width: 49px;
-    height: 49px;
-    right: 14px;
-    bottom: 15px;
-  }
-
-  .whatsapp-button svg {
-    width: 27px;
-    height: 27px;
   }
 }
 
@@ -4859,40 +4799,6 @@ html.motion-ready .motion-reveal.is-revealed[data-reveal="right"] {
 .catalog-page .product-card:hover .product-tag { transform: translateY(-2px); }
 .catalog-page .product-tag { transition: transform 220ms ease; }
 
-@keyframes whatsapp-soft-pulse {
-  0%, 88%, 100% { box-shadow: 0 5px 18px rgb(18 61 39 / 26%), 0 0 0 1px rgb(37 211 102 / 20%); }
-  94% { box-shadow: 0 5px 18px rgb(18 61 39 / 24%), 0 0 0 7px rgb(37 211 102 / 12%); }
-}
-.whatsapp-button { animation: whatsapp-soft-pulse 7s ease-out infinite; }
-.whatsapp-hint {
-  position: absolute;
-  right: calc(100% + 12px);
-  top: 50%;
-  width: max-content;
-  padding: 9px 12px;
-  border: 1px solid #eadde3;
-  border-radius: 8px;
-  background: #fff;
-  color: #39242e;
-  box-shadow: 0 8px 24px rgb(31 14 22 / 14%);
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(5px, -50%);
-  transition: opacity 180ms ease, transform 180ms ease;
-}
-.whatsapp-hint::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  border: 6px solid transparent;
-  border-left-color: #fff;
-  transform: translateY(-50%);
-}
-.whatsapp-button:hover .whatsapp-hint,
-.whatsapp-button:focus-visible .whatsapp-hint { opacity: 1; transform: translate(0, -50%); }
 
 /* El encabezado aprovecha mejor el ancho disponible en pantallas grandes. */
 @media (min-width: 768px) {
@@ -4910,9 +4816,7 @@ html.motion-ready .motion-reveal.is-revealed[data-reveal="right"] {
   .category-image,
   .catalog-page .product-placeholder,
   .catalog-page .add-cart-button,
-  .catalog-page .product-tag,
-  .whatsapp-button,
-  .whatsapp-hint {
+  .catalog-page .product-tag {
     animation: none;
     transition: none;
   }
@@ -10164,10 +10068,6 @@ html.motion-ready .motion-reveal {
     font-size: 9px;
     font-style: normal;
     text-align: center;
-  }
-
-  .whatsapp-button {
-    bottom: 78px;
   }
 
   .intro-splash-skip {
