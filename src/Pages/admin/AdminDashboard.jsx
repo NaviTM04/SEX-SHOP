@@ -7,6 +7,7 @@ import {
   Trash2, 
   Eye, 
   LogOut, 
+  Lock,
   Layers, 
   AlertCircle,
   PackageCheck,
@@ -22,6 +23,7 @@ import "./AdminOverview.css";
 import ProductFormModal from "./ProductFormModal";
 import AdminLogin from "./AdminLogin";
 import ClaimsPanel from "./ClaimsPanel";
+import PasswordPanel from "./PasswordPanel";
 import { useShop } from "../../context/ShopContext";
 
 export default function AdminDashboard() {
@@ -146,6 +148,7 @@ export default function AdminDashboard() {
         <a href="#catalogo"><PackageCheck /> Productos</a>
         <a href="#pedidos"><ClipboardList /> Pedidos</a>
         <a href="#configuracion"><Edit3 /> Configuración</a>
+        <a href="#seguridad"><Lock /> Contraseña</a>
       </nav>
       <div className="admin-page" id="resumen">
       {/* Barra Superior de Control */}
@@ -441,6 +444,8 @@ export default function AdminDashboard() {
         <label className="admin-field-label" htmlFor="footer-logo-file">Actualizar logo del pie de página (PNG, hasta 5 MB)</label>
         <input id="footer-logo-file" type="file" accept="image/png" disabled={savingLogo} onChange={updateFooterLogo} />
       </section>
+
+      <PasswordPanel showToast={showToast} />
 
       </div>
       {/* Modal de Crear / Editar */}
