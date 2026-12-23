@@ -1,3 +1,5 @@
+import { parseProductSpecs } from "./productSpecs";
+
 const COLLECTION_LABELS = {
   bdsm: "BDSM",
   cosmetica: "Cosmética Erótica",
@@ -33,18 +35,15 @@ export function getProductDescription(product) {
   return `Descubre nuevas sensaciones con ${name} y disfruta a tu manera.`;
 }
 
-export function getProductFeatures(product) {
-  const features = [];
-
-  if (product.category) features.push({ label: "Colección", value: COLLECTION_LABELS[product.category] || product.category });
-  if (product.material) features.push({ label: "Material", value: product.material });
-  if (product.type) features.push({ label: "Tipo", value: product.type });
-
-  if (/^(set|kit|conjunto|juego)\b/i.test(product.name)) {
-    features.push({ label: "Presentación", value: "Set o kit" });
+export function getProductSpecs(product) {
+  const specs = parseProductSpecs(product.material);
+  if (product.type && !specs.some((spec) => spec.label === "Tipo")) {
+    specs.push({ kind: "type", label: "Tipo", values: [product.type] });
   }
-
-  return features.slice(0, 4);
+  if (product.category) {
+    specs.push({ kind: "collection", label: "Colección", values: [COLLECTION_LABELS[product.category] || product.category] });
+  }
+  return specs;
 }
 
 export function getProductFromSession(productId) {

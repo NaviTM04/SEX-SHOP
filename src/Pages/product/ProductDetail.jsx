@@ -14,8 +14,9 @@ import {
   ShoppingCart,
   Truck,
 } from "lucide-react";
+import ProductSpecs from "../../components/ProductSpecs";
 import { useShop } from "../../context/ShopContext";
-import { getProductDescription, getProductFeatures, getProductFromSession } from "../../utils/productDetails";
+import { getProductDescription, getProductSpecs, getProductFromSession } from "../../utils/productDetails";
 import { getProductImages } from "../../utils/productImages";
 import { catalogIndex } from "../../data/catalogProducts";
 import heroImage from "../../assets/home-lingerie-hero.webp";
@@ -103,12 +104,11 @@ function ProductShowcase({ product }) {
   const [selectedSize, setSelectedSize] = useState("");
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("description");
   // El inventario manda: `category` del registro original es la categoría real.
   const record = customProducts.find((item) => String(item.id) === String(product.id));
   const category = record?.category || product.category || product.catalogSlug || String(product.id).split("-ref-")[0];
   const catalog = catalogLinks[category] || catalogLinks[product.catalogSlug] || { label: "Categorías", path: "/categorias" };
-  const features = getProductFeatures({ ...product, category: record?.category || product.category });
+  const specs = getProductSpecs({ ...product, category: record?.category || product.category });
   const price = Number(product.price || 0);
   const oldPrice = Number(product.old_price || product.oldPrice || 0);
   const discount =
@@ -336,47 +336,13 @@ function ProductShowcase({ product }) {
         </section>
 
         <section className="pd-lower-grid">
-          <div className="pd-tabs-area">
-            <div className="pd-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "description"}
-                className={activeTab === "description" ? "is-active" : ""}
-                onClick={() => setActiveTab("description")}
-              >
-                Descripción
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "specs"}
-                className={activeTab === "specs" ? "is-active" : ""}
-                onClick={() => setActiveTab("specs")}
-              >
-                Especificaciones
-              </button>
-            </div>
-
-            <div className="pd-tab-panel">
-              {activeTab === "description" && (
-                <>
-                  <p>{getProductDescription(product)}</p>
-                </>
-              )}
-
-              {activeTab === "specs" && (
-                <ul className="pd-specs-list">
-                  {features.map((feat) => (
-                    <li key={feat.label}>
-                      <span>{feat.label}</span>
-                      <strong>{feat.value}</strong>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-            </div>
+          <div className="pd-details">
+            <h2>Descripción</h2>
+            <p className="pd-description">{getProductDescription(product)}</p>
+            {specs.length > 0 && <>
+              <h2>Especificaciones</h2>
+              <ProductSpecs specs={specs} />
+            </>}
           </div>
 
           {relatedItems.length > 0 && <div className="pd-related-area">
