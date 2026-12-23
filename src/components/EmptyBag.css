@@ -1,0 +1,15 @@
+.empty-bag { --soft: light-dark(rgb(100 70 78), rgb(205 184 191)); display: grid; min-height: 0; flex: 1; align-content: safe center; padding: 28px 34px; overflow-y: auto; color: light-dark(rgb(31 16 20), rgb(255 244 246)); font-family: var(--font-body); text-align: center; }
+.empty-bag-art { position: relative; width: min(230px, 32vh); margin: 0 auto 26px; transform-origin: 50% 0; animation: empty-bag-swing 1500ms ease-out both; }
+.empty-bag-art > svg:first-child { display: block; width: 100%; }
+.empty-bag-shadow { fill: light-dark(rgb(60 0 14 / 14%), rgb(0 0 0 / 50%)); }
+.empty-bag-snake { position: absolute; top: 45%; left: 50%; width: 47%; color: rgb(255 255 255); translate: -50%; }
+.empty-bag h3 { margin: 0; color: inherit; font: 700 30px/1.1 var(--font-body); letter-spacing: -.04em; text-wrap: balance; }
+.empty-bag p { margin: 8px 0 26px; color: var(--soft); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+.empty-bag-cta { display: flex; min-height: 54px; align-items: center; justify-content: center; border-radius: 12px; background: rgb(184 0 32); color: rgb(255 255 255); font-size: 16.5px; font-weight: 700; text-decoration: none; }
+.empty-bag-cta:hover { background: rgb(145 0 27); }
+.empty-bag-cta:focus-visible { outline: 3px solid light-dark(rgb(31 16 20), rgb(255 255 255)); outline-offset: 3px; }
+.empty-bag ul { display: grid; gap: 10px; justify-self: center; margin: 24px 0 0; padding: 0; color: var(--soft); font-size: 14.5px; list-style: none; }
+.empty-bag li { display: flex; align-items: center; gap: 10px; }
+.empty-bag li svg { color: light-dark(rgb(184 0 32), rgb(255 133 158)); }
+@keyframes empty-bag-swing { 0% { rotate: -7deg; } 30% { rotate: 5deg; } 55% { rotate: -3deg; } 78% { rotate: 1.4deg; } 100% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .empty-bag-art { animation: none; } }

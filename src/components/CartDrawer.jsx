@@ -1,26 +1,14 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CreditCard,
-  Info,
-  LockKeyhole,
-  Minus,
-  Package,
-  Plus,
-  ShieldCheck,
-  ShoppingBag,
-  Trash2,
-  Truck,
-  X,
-} from "lucide-react";
+import { Check, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useShop } from "../context/ShopContext";
-import yapeLogo from "../assets/yape-logo.png";
-import cartIllustration from "../assets/Logotipodecarrito.webp";
+import EmptyBag from "./EmptyBag";
 import categorySprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 import "../CartDrawerStorefront.css";
+
+const FREE_SHIPPING_FROM = 150;
+const money = (amount) => `S/ ${amount.toFixed(2)}`;
 
 function DrawerThumb({ item }) {
   if (item.image) {
@@ -40,14 +28,13 @@ function DrawerThumb({ item }) {
 }
 
 export default function CartDrawer() {
-  // Separamos el precio de lista del ahorro para mostrar el resumen sin cupones.
   const { cart, cartTotal, cartCount, cartDrawerOpen, closeCartDrawer, updateQuantity, removeFromCart } = useShop();
-  const cartSubtotal = cart.reduce((total, item) => {
+  const saved = cart.reduce((total, item) => {
     const price = Number(item.price) || 0;
     const oldPrice = Number(item.old_price || item.oldPrice) || 0;
-    return total + Math.max(price, oldPrice) * item.quantity;
+    return total + Math.max(0, oldPrice - price) * item.quantity;
   }, 0);
-  const cartDiscount = Math.max(0, cartSubtotal - cartTotal);
+  const missing = Math.max(0, FREE_SHIPPING_FROM - cartTotal);
 
   useEffect(() => {
     if (!cartDrawerOpen) return undefined;
@@ -97,83 +84,58 @@ export default function CartDrawer() {
 
         {cart.length ? (
           <>
+            <div className={`cd-shipping ${missing ? "" : "is-free"}`}>
+              <p aria-live="polite">
+                {missing
+                  ? <><Truck size={19} aria-hidden="true" /><span>Te faltan <b>{money(missing)}</b> para el envío gratis</span></>
+                  : <><Check size={19} aria-hidden="true" /><b>Tu envío es gratis</b></>}
+              </p>
+              <div aria-hidden="true"><i style={{ width: `${Math.min(100, (cartTotal / FREE_SHIPPING_FROM) * 100)}%` }} /></div>
+            </div>
+
             <div className="cd-items" data-lenis-prevent>
               {cart.map((item) => {
-                const oldPrice = Number(item.old_price || item.oldPrice || 0);
+                const key = item.cartKey ?? item.id;
                 const price = Number(item.price) || 0;
-                const itemTotal = price * item.quantity;
-                const itemOldTotal = oldPrice > price ? oldPrice * item.quantity : 0;
-                const discount =
-                  item.discountPct ||
-                  (oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0);
-                const variantText = [
-                  item.selectedColor ? `Color: ${item.selectedColor}` : null,
-                  item.selectedSize ? `Talla: ${item.selectedSize}` : null,
-                ]
-                  .filter(Boolean)
-                  .join("  |  ");
+                const oldPrice = Number(item.old_price || item.oldPrice) || 0;
+                const variant = [
+                  item.selectedColor && `Color: ${item.selectedColor}`,
+                  item.selectedSize && `Talla: ${item.selectedSize}`,
+                ].filter(Boolean).join(", ");
+                const link = {
+                  to: `/producto/${encodeURIComponent(item.id)}`,
+                  state: { product: item },
+                  onClick: closeCartDrawer,
+                };
 
                 return (
-                  <article className="cd-item" key={item.cartKey ?? item.id}>
-                    <Link
-                      className="cd-thumb"
-                      to={`/producto/${encodeURIComponent(item.id)}`}
-                      state={{ product: item }}
-                      onClick={closeCartDrawer}
-                      aria-label={`Ver ${item.name}`}
-                    >
+                  <article className="cd-item" key={key}>
+                    <Link className="cd-thumb" {...link} tabIndex={-1} aria-hidden="true">
                       <DrawerThumb item={item} />
-                      {discount > 0 && <span className="cd-discount-badge">-{discount}%</span>}
                     </Link>
-
                     <div className="cd-info">
-                      <div className="cd-info-top">
-                        <strong>
-                          <Link
-                            to={`/producto/${encodeURIComponent(item.id)}`}
-                            state={{ product: item }}
-                            onClick={closeCartDrawer}
+                      <div>
+                        <Link className="cd-name" {...link}>{item.name}</Link>
+                        {variant && <span className="cd-variant">{variant}</span>}
+                      </div>
+                      <div className="cd-row">
+                        <div className="cd-qty">
+                          <button
+                            type="button"
+                            aria-label={`${item.quantity > 1 ? "Reducir cantidad de" : "Eliminar"} ${item.name}`}
+                            onClick={() => (item.quantity > 1 ? updateQuantity(key, item.quantity - 1) : removeFromCart(key))}
                           >
-                            {item.name}
-                          </Link>
-                        </strong>
-                        <button
-                          type="button"
-                          className="cd-trash"
-                          aria-label="Eliminar producto"
-                          onClick={() => removeFromCart(item.cartKey ?? item.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-
-                      {variantText && <span className="cd-variant">{variantText}</span>}
-
-                      <div className="cd-price-row">
-                        <b>S/ {itemTotal.toFixed(2)}</b>
-                        {itemOldTotal > 0 && <del>S/ {itemOldTotal.toFixed(2)}</del>}
-                      </div>
-
-                      <div className="cd-qty">
-                        <button
-                          type="button"
-                          aria-label="Reducir cantidad"
-                          onClick={() =>
-                            item.quantity > 1
-                              ? updateQuantity(item.cartKey ?? item.id, item.quantity - 1)
-                              : removeFromCart(item.cartKey ?? item.id)
-                          }
-                        >
-                          <Minus size={14} />
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button
-                          type="button"
-                          aria-label="Aumentar cantidad"
-                          onClick={() => updateQuantity(item.cartKey ?? item.id, item.quantity + 1)}
-                        >
-                          <Plus size={14} />
-                        </button>
+                            {item.quantity > 1 ? <Minus size={16} /> : <Trash2 size={16} />}
+                          </button>
+                          <span aria-live="polite">{item.quantity}</span>
+                          <button type="button" aria-label={`Aumentar cantidad de ${item.name}`} onClick={() => updateQuantity(key, item.quantity + 1)}>
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                        <p className="cd-price">
+                          {oldPrice > price && <del>{money(oldPrice * item.quantity)}</del>}
+                          <b>{money(price * item.quantity)}</b>
+                        </p>
                       </div>
                     </div>
                   </article>
@@ -182,104 +144,17 @@ export default function CartDrawer() {
             </div>
 
             <footer className="cd-footer">
-              <div className="cd-summary-card">
-                <div className="cd-summary-row">
-                  <span>
-                    Subtotal <small>({cartCount} {cartCount === 1 ? "producto" : "productos"})</small>
-                  </span>
-                  <strong>S/ {cartSubtotal.toFixed(2)}</strong>
-                </div>
-                {cartDiscount > 0 && (
-                  <div className="cd-summary-row cd-discount-row">
-                    <span>Descuento</span>
-                    <strong>- S/ {cartDiscount.toFixed(2)}</strong>
-                  </div>
-                )}
-                <div className="cd-summary-row cd-shipping-row">
-                  <span>
-                    Envío <Info size={13} />
-                  </span>
-                  <small>{cartTotal >= 150 ? "Gratis" : "Por confirmar"}</small>
-                </div>
-
-                <div className="cd-total-row">
-                  <span>{cartTotal >= 150 ? "Total" : "Subtotal de productos"}</span>
-                  <strong>S/ {cartTotal.toFixed(2)}</strong>
-                </div>
+              {saved > 0 && <p className="cd-saved">Estás ahorrando <b>{money(saved)}</b></p>}
+              <div className="cd-total">
+                <span>Total{missing > 0 && <small>Sin contar el envío</small>}</span>
+                <strong>{money(cartTotal)}</strong>
               </div>
-
-              <div className="cd-payments" aria-label="Métodos de pago">
-                <span className="cd-payments-label">Métodos de pago</span>
-                <div className="cd-payments-grid">
-                  <div className="cd-pay-box">
-                    <CreditCard size={18} />
-                    <span>Tarjetas</span>
-                  </div>
-                  <div className="cd-pay-box cd-pay-yape">
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={yapeLogo}
-                      alt="Yape"
-                    />
-                    <span>Yape</span>
-                  </div>
-                  <div className="cd-pay-box">
-                    <ShieldCheck size={18} />
-                    <span>Mercado Pago</span>
-                  </div>
-                </div>
-              </div>
-
-              <Link className="cd-btn-primary" to="/carrito" onClick={closeCartDrawer}>
-                <LockKeyhole size={16} />
-                Ver carrito y continuar
-                <ArrowRight size={16} />
-              </Link>
-
-              <button type="button" className="cd-btn-secondary" onClick={closeCartDrawer}>
-                <ArrowLeft size={16} />
-                Seguir comprando
-              </button>
-
-              <div className="cd-trust-bar">
-                <div>
-                  <ShieldCheck size={19} />
-                  <span>
-                    <strong>Compra 100% segura</strong>
-                    Tus datos están protegidos
-                  </span>
-                </div>
-                <div>
-                  <Truck size={19} />
-                  <span>
-                    <strong>Envíos a todo el Perú</strong>
-                    Rápido y discreto
-                  </span>
-                </div>
-                <div>
-                  <Package size={19} />
-                  <span>
-                    <strong>Empaque discreto</strong>
-                    Sin etiquetas
-                  </span>
-                </div>
-              </div>
+              <Link className="cd-pay" to="/carrito" onClick={closeCartDrawer}>Continuar con la compra</Link>
+              <p className="cd-note">Paga con tarjeta o Yape a través de Mercado Pago</p>
             </footer>
           </>
         ) : (
-          <div className="cart-drawer-empty cd-empty">
-            <div className="cd-empty-art">
-              <img className="cd-empty-illustration" src={cartIllustration} alt="" aria-hidden="true" />
-            </div>
-            <h3>Tu carrito está vacío</h3>
-            <p>Explora la tienda y encuentra algo especial.</p>
-            <Link className="cd-empty-cta" to="/categorias" onClick={closeCartDrawer}>
-              <ShoppingBag size={23} />
-              Explorar productos
-              <ArrowRight size={23} />
-            </Link>
-          </div>
+          <EmptyBag open={cartDrawerOpen} onNavigate={closeCartDrawer} />
         )}
       </aside>
     </div>

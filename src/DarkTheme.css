@@ -54,5 +54,4 @@
 
 /* Campos con borde visible y precios legibles. */
 :root[data-theme="dark"] .checkout-reference :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { border-color: rgb(112 86 96); }
-:root[data-theme="dark"] .saved-price strong { color: rgb(255 133 158); }
 :root[data-theme="dark"] .category-sheet-tile { filter: brightness(.86); }

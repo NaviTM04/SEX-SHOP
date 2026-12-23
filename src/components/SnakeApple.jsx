@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { APPLE, LEAF, SNAKE_BAND, SNAKE_TOP, TONGUE } from "../data/snakeLogo";
 
 // Recorrido de la cabeza: primero por delante de la manzana y luego desde atrás hacia arriba.
@@ -15,6 +15,8 @@ const progress = (time, [from, to]) => Math.min(1, Math.max(0, (time - from) / (
 
 export default function SnakeApple({ className }) {
   const rootRef = useRef(null);
+  // Puede haber dos serpientes a la vez: cada una necesita sus propias máscaras.
+  const id = useId().replace(/\W/g, "");
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -69,28 +71,28 @@ export default function SnakeApple({ className }) {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  const head = <path d={SNAKE_TOP} clipPath="url(#snake-head)" />;
+  const head = <path d={SNAKE_TOP} clipPath={`url(#snake-head-${id})`} />;
 
   return (
     <svg ref={rootRef} className={className} viewBox="34 34 512 464" fill="currentColor" fillRule="evenodd" aria-hidden="true">
       <defs>
-        <clipPath id="snake-head"><path d="M388 30L354 112V210H560V30Z" /></clipPath>
-        <clipPath id="snake-front"><path d={FRONT_VISIBLE} clipRule="evenodd" /></clipPath>
-        <clipPath id="snake-back"><path d={BACK_VISIBLE} clipRule="evenodd" /></clipPath>
-        <mask id="snake-band-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="560">
+        <clipPath id={`snake-head-${id}`}><path d="M388 30L354 112V210H560V30Z" /></clipPath>
+        <clipPath id={`snake-front-${id}`}><path d={FRONT_VISIBLE} clipRule="evenodd" /></clipPath>
+        <clipPath id={`snake-back-${id}`}><path d={BACK_VISIBLE} clipRule="evenodd" /></clipPath>
+        <mask id={`snake-band-mask-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="560">
           <path data-part="front-path" d={FRONT} fill="none" stroke="#fff" strokeWidth="64" />
         </mask>
-        <mask id="snake-top-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="560">
+        <mask id={`snake-top-mask-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="560">
           <path data-part="back-path" d={BACK} fill="none" stroke="#fff" strokeWidth="96" />
         </mask>
       </defs>
       <g data-part="apple">
         <g className="intro-splash__apple"><path d={APPLE} /><path d={LEAF} /></g>
       </g>
-      <path d={SNAKE_BAND} mask="url(#snake-band-mask)" />
-      <path d={SNAKE_TOP} mask="url(#snake-top-mask)" />
-      <g clipPath="url(#snake-front)"><g data-part="front-head" visibility="hidden">{head}</g></g>
-      <g clipPath="url(#snake-back)"><g data-part="back-head">{head}<path data-part="tongue" d={TONGUE} /></g></g>
+      <path d={SNAKE_BAND} mask={`url(#snake-band-mask-${id})`} />
+      <path d={SNAKE_TOP} mask={`url(#snake-top-mask-${id})`} />
+      <g clipPath={`url(#snake-front-${id})`}><g data-part="front-head" visibility="hidden">{head}</g></g>
+      <g clipPath={`url(#snake-back-${id})`}><g data-part="back-head">{head}<path data-part="tongue" d={TONGUE} /></g></g>
     </svg>
   );
 }

@@ -1,0 +1,80 @@
+/* Mis favoritos: panel lateral y página completa. */
+.fav { --ink: light-dark(rgb(31 16 20), rgb(255 244 246)); --soft: light-dark(rgb(100 70 78), rgb(205 184 191)); --line: light-dark(rgb(238 224 228), rgb(66 48 56)); --accent: light-dark(rgb(184 0 32), rgb(255 133 158)); background: light-dark(rgb(255 255 255), rgb(20 13 16)); color: var(--ink); font-family: var(--font-body); }
+.fav :is(h1, h2, h3, p) { margin: 0; color: inherit; font-family: var(--font-body); }
+.fav :is(a, button) { font-family: inherit; text-decoration: none; cursor: pointer; }
+.fav :is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Producto */
+.fav-item { position: relative; }
+.fav-photo { overflow: hidden; border-radius: 12px; background: rgb(253 240 242); color: rgb(184 0 32); }
+.fav-photo img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; object-fit: contain; }
+.fav-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; mix-blend-mode: multiply; }
+.fav-info { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.fav-info h3 { font-size: 15.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.fav-info h3 a { color: inherit; }
+.fav-info h3 a:hover { color: var(--accent); }
+.fav-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.fav-price b { font-size: 17px; }
+.fav-price del { color: var(--soft); font-size: 13.5px; }
+.fav-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; margin-top: auto; padding: 0 14px; border: 1.5px solid var(--accent); border-radius: 10px; background: none; color: var(--accent); font-size: 14.5px; font-weight: 700; }
+.fav-action:hover, .fav-action.is-in { border-color: rgb(184 0 32); background: rgb(184 0 32); color: rgb(255 255 255); }
+.fav-remove { position: absolute; z-index: 6; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255); color: rgb(200 0 36); box-shadow: 0 3px 10px rgb(60 0 14 / 16%); }
+.fav-remove:hover { color: rgb(110 80 88); }
+.fav-cta { display: flex; min-height: 54px; align-items: center; justify-content: center; border-radius: 12px; background: rgb(184 0 32); color: rgb(255 255 255); font-size: 16.5px; font-weight: 700; }
+.fav-cta:hover { background: rgb(145 0 27); }
+
+/* Panel */
+.favorites-drawer.fav { width: min(460px, 100%); background: light-dark(rgb(255 255 255), rgb(20 13 16)); }
+.fav-header { display: flex; min-height: 68px; flex: none; align-items: center; gap: 12px; padding: 0 14px 0 24px; border-bottom: 1px solid var(--line); font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.fav-header > svg { color: var(--accent); }
+.fav-header small { color: var(--soft); font-size: 15px; font-weight: 500; }
+.fav-header button { display: grid; width: 44px; height: 44px; margin-left: auto; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; }
+.fav-header button:hover { background: light-dark(rgb(250 239 242), rgb(45 25 32)); }
+.fav-rows { min-height: 0; flex: 1; padding: 0 24px; overflow-y: auto; }
+.fav-rows .fav-item { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.fav-rows .fav-item:last-child { border-bottom: 0; }
+.fav-rows .fav-photo { width: 104px; height: 118px; }
+.fav-rows .fav-photo :is(.product-photo-arrow, .product-photo-dots) { display: none; }
+.fav-rows .fav-info { align-items: flex-start; }
+.fav-rows .fav-info h3 { padding-right: 44px; }
+.fav-rows .fav-remove { top: 10px; right: -8px; background: none; box-shadow: none; color: var(--accent); }
+.fav-footer { flex: none; padding: 16px 24px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+
+/* Página */
+.fav-page { min-height: 70vh; padding: 48px max(24px, calc((100vw - 1280px) / 2)) 80px; }
+.fav-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; margin-bottom: 30px; }
+.fav-head h1 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 700; letter-spacing: -.045em; line-height: 1.05; }
+.fav-head p { margin-top: 8px; color: var(--soft); font-size: 17px; }
+.fav-clear { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 600; }
+.fav-clear:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fav-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 20px; }
+.fav-grid .fav-item { display: flex; flex-direction: column; }
+.fav-grid .fav-photo { width: 100%; aspect-ratio: 1 / 1.12; border-radius: 16px; }
+.fav-grid .fav-remove { top: 12px; right: 12px; }
+.fav-grid .fav-info { flex: 1; gap: 6px; padding-top: 14px; }
+.fav-grid .fav-price { margin-bottom: 8px; }
+
+/* Vacío */
+.empty-heart { display: grid; width: 100%; max-width: 460px; min-height: 0; flex: 1; align-content: safe center; margin: auto; padding: 28px 34px; overflow-y: auto; text-align: center; }
+.empty-heart-art { position: relative; width: min(250px, 34vh); margin: 8px auto 22px; animation: empty-heart-beat 1500ms ease-out both; }
+.empty-heart-art > svg:first-child { display: block; width: 100%; }
+.empty-heart-shadow { fill: light-dark(rgb(60 0 14 / 16%), rgb(0 0 0 / 50%)); }
+.empty-heart-snake { position: absolute; top: 23%; left: 50%; width: 42%; color: rgb(255 255 255); translate: -50%; }
+.empty-heart h2 { font-size: 30px; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; text-wrap: balance; }
+.empty-heart p { margin: 8px 0 26px; color: var(--soft); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+@keyframes empty-heart-beat { 0% { scale: .92; } 18% { scale: 1.06; } 34% { scale: .98; } 50% { scale: 1.04; } 70%, 100% { scale: 1; } }
+
+@media (max-width: 1000px) {
+  .fav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Los avisos taparían el panel; el propio botón ya confirma "En el carrito". */
+  body.favorites-drawer-open .toast-viewport { display: none; }
+}
+@media (max-width: 760px) { .app-shell:has(.fav-page) .whatsapp-button { display: none; } }
+@media (max-width: 700px) {
+  .fav-header, .fav-rows, .fav-footer { padding-left: 20px; }
+  .fav-rows, .fav-footer { padding-right: 20px; }
+  .fav-page { padding: 34px 16px 60px; }
+  .fav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .fav-grid .fav-action { gap: 6px; padding: 0 4px; font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .empty-heart-art { animation: none; } }
