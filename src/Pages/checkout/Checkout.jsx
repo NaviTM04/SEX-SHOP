@@ -108,7 +108,7 @@ export default function Checkout() {
       clearMercadoPagoReturn();
       showToast({
         title: "Pago en proceso",
-        message: "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite.",
+        message: "Mercado Pago está confirmando el pago. Guarda la referencia de tu pedido.",
         type: "info",
       });
     } else if (status) {
@@ -273,7 +273,7 @@ export default function Checkout() {
     const processing = completedPaymentStatus === "processing";
     const [title, message] = {
       paid: ["Pago confirmado", "Tu pago fue confirmado correctamente."],
-      processing: ["Pago en proceso", "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite."],
+      processing: ["Pago en proceso", "Mercado Pago está confirmando el pago. Guarda la referencia de tu pedido."],
       simulated: ["Pedido preparado", "La simulación se completó correctamente. No se realizó ningún cobro."],
     }[completedPaymentStatus] ?? ["Pedido preparado", "Hemos preparado tu pedido."];
 
@@ -302,7 +302,7 @@ export default function Checkout() {
             <div className="checkout-fields">
               <Field label="Nombre completo" autoComplete="name" {...field("name")} />
               <Field label="Celular" hint="Para coordinar la entrega" type="tel" inputMode="tel" autoComplete="tel" {...field("phone")} />
-              <Field label="Correo electrónico" hint="Aquí te confirmamos el pedido" wide type="email" autoComplete="email" {...field("email")} />
+              <Field label="Correo electrónico" hint="Para contactarte sobre tu pedido" wide type="email" autoComplete="email" {...field("email")} />
             </div>
           </section>
 

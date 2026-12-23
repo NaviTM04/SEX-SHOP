@@ -409,6 +409,11 @@ export function ShopProvider({ children }) {
 
   // Agregar productos al carrito
   const addToCart = (product, options = {}) => {
+    const listed = customProducts.find((item) => String(item.id) === String(product.id));
+    if (listed?.stock != null && Number(listed.stock) <= 0) {
+      showToast({ title: "Producto agotado", message: `${product.name} no está disponible por ahora.`, type: "error" });
+      return;
+    }
     animateCartArrival();
     setLastAddedId(product.id);
     window.setTimeout(() => setLastAddedId(null), 700);

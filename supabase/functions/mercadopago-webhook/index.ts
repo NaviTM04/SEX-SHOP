@@ -139,10 +139,10 @@ serve(async (request) => {
       },
     );
 
-    // El pago puede tardar unos segundos en estar disponible; se ignora el 404
-    // para que Mercado Pago reintente más tarde.
+    // El pago puede tardar unos segundos en estar disponible. Mercado Pago solo
+    // reintenta si la respuesta no es 2xx, por eso aquí no se responde 200.
     if (paymentResponse.status === 404) {
-      return json({ received: true }, 200);
+      return json({ error: "El pago aún no está disponible." }, 503);
     }
 
     if (!paymentResponse.ok) {
@@ -159,7 +159,7 @@ serve(async (request) => {
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
     const { data: order, error: orderError } = await adminClient
       .from("orders")
-      .select("id,total,payment_status")
+      .select("id,total")
       .eq("id", String(orderId))
       .maybeSingle();
 
@@ -184,21 +184,14 @@ serve(async (request) => {
     const paymentStatus =
       paymentStatusMap[payment.status as string] || "processing";
 
-    // Un reembolso o contracargo es terminal: un evento antiguo que llegue
-    // después no debe volver a marcar el pedido como pagado.
-    if (order.payment_status === "refunded" && paymentStatus !== "refunded") {
-      return json({ received: true }, 200);
-    }
+    // La base de datos decide si el cambio procede y descuenta el stock una sola vez.
+    const { error: applyError } = await adminClient.rpc("apply_payment", {
+      p_order_id: order.id,
+      p_status: paymentStatus,
+      p_reference: String(payment.id),
+    });
 
-    const { error: updateError } = await adminClient
-      .from("orders")
-      .update({
-        payment_status: paymentStatus,
-        payment_reference: String(payment.id),
-      })
-      .eq("id", order.id);
-
-    if (updateError) throw updateError;
+    if (applyError) throw applyError;
 
     return json({ received: true }, 200);
   } catch (error) {

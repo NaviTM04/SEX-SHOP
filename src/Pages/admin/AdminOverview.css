@@ -41,3 +41,4 @@
   .admin-overview .admin-table td:nth-child(3),.admin-overview .admin-table td:nth-child(6) { display:none; }
   .admin-overview .admin-table td:last-child { justify-self:end; }
 }
+.admin-overview .admin-order-stock-issue { margin:10px 0 0; padding:10px 12px; border-radius:8px; background:rgb(255 241 214); color:rgb(92 56 0); font-size:14px; line-height:1.45; }

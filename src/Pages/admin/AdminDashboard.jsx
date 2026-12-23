@@ -276,6 +276,9 @@ export default function AdminDashboard() {
                   <div className="admin-order-items">
                     {order.items.map((item) => `${item.quantity} × ${item.name}`).join(" · ")}
                   </div>
+                  {order.stock_issue && (
+                    <p className="admin-order-stock-issue"><strong>Revisa el stock antes de enviar.</strong> {order.stock_issue}</p>
+                  )}
                 </div>
                 <div className="admin-order-side">
                   <strong className="admin-order-total">S/ {Number(order.total).toFixed(2)}</strong>

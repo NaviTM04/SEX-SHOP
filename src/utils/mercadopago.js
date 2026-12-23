@@ -53,8 +53,10 @@ export async function createMercadoPagoPreference({ supabase, order }) {
   });
 
   if (error) {
+    // Con un error, la explicación del servidor viene en la respuesta y no en data.
+    const detail = await error.context?.json?.().catch(() => null);
     throw new Error(
-      data?.error || "No se pudo iniciar el pago con Mercado Pago. Inténtalo nuevamente."
+      detail?.error || "No se pudo iniciar el pago con Mercado Pago. Inténtalo nuevamente."
     );
   }
 

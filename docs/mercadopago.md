@@ -45,7 +45,7 @@ En **Mercado Pago Developers → Tus integraciones → tu aplicación → Creden
 
 ```bash
 supabase secrets set \
-  MERCADOPAGO_ACCESS_TOKEN="TEST-tu-access-token" \
+  MERCADOPAGO_ACCESS_TOKEN="tu-access-token" \
   MERCADOPAGO_WEBHOOK_SECRET="tu-clave-secreta" \
   APP_URL="https://sex-shop-beta.vercel.app" \
   APP_ORIGINS="https://sex-shop-beta.vercel.app"
@@ -56,6 +56,9 @@ supabase secrets set \
   producción.**
 
 ## 4. Desplegar las funciones
+
+Antes de desplegar el webhook, ejecuta `supabase/stock-por-venta.sql`: crea `apply_payment`, que cambia el
+estado del pago y descuenta el stock una sola vez por pedido. Un reembolso no repone el stock automáticamente.
 
 ```bash
 supabase functions deploy create-mercadopago-preference
@@ -100,7 +103,7 @@ webhook.
 
 ## 7. Probar en sandbox
 
-1. Usa un Access Token `TEST-...`; la función devuelve `sandbox_init_point`.
+1. Usa el Access Token de la sección de prueba del panel (puede empezar por `APP_USR-` o `TEST-`).
 2. Crea **usuarios de prueba** en Mercado Pago Developers → *Test users* (comprador y vendedor) e
    inicia sesión con el comprador.
 3. Tarjetas de prueba habituales:
@@ -125,7 +128,7 @@ Desde el panel de Mercado Pago también puedes enviar una **notificación de pru
 
 ## 8. Pasar a producción
 
-- [ ] Reemplazar el Access Token `TEST-` por el de producción (`APP_USR-`).
+- [ ] Reemplazar el Access Token de prueba por el de producción. El de prueba también puede empezar por `APP_USR-`: distínguelos por la sección del panel (Prueba / Producción), no por el prefijo.
 - [ ] Configurar la clave secreta del webhook de producción.
 - [ ] Actualizar `APP_URL` y `APP_ORIGINS` con el dominio final.
 - [ ] Verificar una compra real de bajo importe.
