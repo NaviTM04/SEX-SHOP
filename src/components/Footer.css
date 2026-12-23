@@ -41,7 +41,7 @@
 .foot-amex { padding: 4px 7px; border-radius: 4px; background: rgb(24 98 166); font-size: 11px; }
 
 /* Los botones flotantes ocupan la esquina derecha. */
-@media (min-width: 1001px) { .foot-legal { padding-right: max(0px, calc(110px - (100vw - 1320px) / 2)); } }
+@media (min-width: 641px) { .foot-legal { padding-right: max(0px, calc(110px - max(clamp(24px, 5vw, 80px), (100vw - 1320px) / 2))); } }
 
 @media (max-width: 1180px) {
   .foot-main { grid-template-columns: repeat(3, 1fr); }
