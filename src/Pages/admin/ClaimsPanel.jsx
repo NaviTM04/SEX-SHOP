@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { BookOpen, RefreshCw } from "lucide-react";
 import { supabase } from "../../utils/supabase";
 import { formatClaimDate, responseDeadline } from "../../utils/claims";
 
@@ -43,14 +43,14 @@ function ClaimCard({ claim, onSaved }) {
           <textarea required rows={4} maxLength={4000} value={response} onChange={(event) => setResponse(event.target.value)} />
         </label>
         <p>Guardar no envía el correo. Escribe primero al cliente y luego registra aquí tu respuesta.</p>
-        <button className="admin-btn admin-btn--primary" disabled={status === "saving"}>{status === "saving" ? "Guardando…" : "Guardar respuesta"}</button>
+        <button className="panel-btn" disabled={status === "saving"}>{status === "saving" ? "Guardando…" : "Guardar respuesta"}</button>
         {status === "error" && <p role="alert">No se guardó la respuesta. Inténtalo de nuevo.</p>}
       </form>
     </details>
   );
 }
 
-export default function ClaimsPanel() {
+export default function ClaimsPanel({ onPending }) {
   const [claims, setClaims] = useState([]);
   const [status, setStatus] = useState("loading");
 
@@ -63,28 +63,28 @@ export default function ClaimsPanel() {
   }, []);
 
   useEffect(() => { fetchClaims(); }, [fetchClaims]);
-
-  const pending = claims.filter((claim) => !claim.responded_at).length;
+  useEffect(() => { if (status === "ready") onPending(claims.filter((claim) => !claim.responded_at).length); }, [claims, status, onPending]);
 
   return (
-    <section id="reclamaciones" className="admin-orders-panel">
-      <div className="admin-section-title">
+    <>
+      <div className="panel-head">
         <div>
-          <h2>Libro de Reclamaciones</h2>
+          <h1>Libro de Reclamaciones</h1>
           <p>Tienes 15 días hábiles para responder cada hoja.</p>
         </div>
-        <div className="admin-orders-actions">
-          <span className="admin-orders-count">{pending} por responder</span>
-          <button className="admin-btn admin-btn--ghost admin-btn--icon-only" onClick={() => { setStatus("loading"); fetchClaims(); }} disabled={status === "loading"} title="Recargar reclamaciones">
-            <RefreshCw size={16} className={status === "loading" ? "spin" : ""} />
-          </button>
-        </div>
+        <button type="button" className="panel-btn is-quiet" onClick={() => { setStatus("loading"); fetchClaims(); }} disabled={status === "loading"}>
+          <RefreshCw size={17} className={status === "loading" ? "spin" : ""} /> Actualizar
+        </button>
       </div>
-      {status === "error" && <div className="admin-orders-empty"><span>No se pudieron cargar las hojas. Si es la primera vez, ejecuta supabase/libro-reclamaciones.sql en Supabase.</span></div>}
-      {status === "ready" && !claims.length && <div className="admin-orders-empty"><span>Aún no hay hojas registradas.</span></div>}
-      {claims.map((claim) => (
-        <ClaimCard key={claim.id} claim={claim} onSaved={(id, changes) => setClaims((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)))} />
-      ))}
-    </section>
+      {status === "error" && <div className="panel-empty"><strong>No se pudieron cargar las hojas</strong><p>Revisa tu conexión y pulsa «Actualizar».</p></div>}
+      {status === "ready" && !claims.length && <div className="panel-empty"><BookOpen size={32} /><strong>No tienes reclamos</strong><p>Cuando un cliente registre uno, verás aquí la fecha límite para responder.</p></div>}
+      {claims.length > 0 && (
+        <div className="panel-claims">
+          {claims.map((claim) => (
+            <ClaimCard key={claim.id} claim={claim} onSaved={(id, changes) => setClaims((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)))} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

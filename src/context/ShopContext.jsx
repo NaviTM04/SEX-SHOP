@@ -487,11 +487,12 @@ export function ShopProvider({ children }) {
 
   const updateOrderStatus = async (orderId, status) => {
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("orders")
         .update({ status })
-        .eq("id", orderId);
-      if (error) console.warn("Supabase update order warning:", error.message);
+        .eq("id", orderId)
+        .select("id");
+      if (error || !data?.length) return false;
     }
 
     setOrders((current) =>
@@ -499,6 +500,7 @@ export function ShopProvider({ children }) {
         order.id === orderId ? { ...order, status } : order
       ))
     );
+    return true;
   };
 
   const cartCount = cart.reduce(

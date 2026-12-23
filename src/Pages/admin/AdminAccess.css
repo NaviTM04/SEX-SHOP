@@ -1,6 +1,6 @@
 .admin-login-screen.admin-access {
   color-scheme: light; display:grid; grid-template-columns:1.15fr 1fr; gap:5vw; align-items:center;
-  min-height:80vh; padding:clamp(24px,5vw,88px);
+  min-height:100vh; padding:clamp(24px,5vw,88px);
   background:linear-gradient(96deg,transparent 52%,#fce4ec 52.2%,#fff7fa 75%,#f7c9db),linear-gradient(90deg,#34001588,#64062633),url('../../assets/loading-silk.jpg') center/cover;
 }
 .access-welcome { color:white; }
@@ -28,3 +28,4 @@
   .access-welcome ul { display:none; }
   .access-welcome h1 { margin:12px 0 4px; }
 }
+.access-store { display:block; width:fit-content; margin:18px auto 0; color:#8f0038; font-weight:700; text-decoration:underline; text-underline-offset:4px; }

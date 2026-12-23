@@ -69,7 +69,7 @@ export default function PasswordPanel({ showToast }) {
   };
 
   return (
-    <section id="seguridad" className="admin-password">
+    <section className="panel-box admin-password">
       <div>
         <h2>Cambiar contraseña</h2>
         <p>Usa al menos {MIN_LENGTH} caracteres y no la repitas en otros sitios. Al guardarla se cierra la sesión en tus otros dispositivos.</p>
@@ -83,7 +83,7 @@ export default function PasswordPanel({ showToast }) {
           Mostrar contraseñas
         </label>
         {error && <p id="admin-password-error" className="admin-password-error" role="alert">{error[1]}</p>}
-        <button type="submit" disabled={saving}>{saving ? "Guardando…" : "Cambiar contraseña"}</button>
+        <button type="submit" className="panel-btn" disabled={saving}>{saving ? "Guardando…" : "Cambiar contraseña"}</button>
       </form>
     </section>
   );

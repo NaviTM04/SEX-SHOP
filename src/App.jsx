@@ -56,15 +56,21 @@ function App() {
   const confirmAge = useCallback(() => setAgeConfirmed(true), []);
   const finishIntro = useCallback(() => setIntroFinished(true), []);
   const isHome = pathname === "/";
+  // El panel es una herramienta de trabajo: va sin intro, menú ni pie de la tienda.
+  const isStore = !pathname.startsWith("/admin");
   const isCategoryDirectory = pathname === "/categorias";
   return (
     <div className={isHome ? "app-shell app-shell--home" : isCategoryDirectory ? "app-shell app-shell--directory" : "app-shell"}>
       <PageTitle />
-      <IntroSplash onFinish={finishIntro} />
-      <AgeGate ready={introFinished} onConfirm={confirmAge} />
-      <SmoothScroll />
-      <Header />
-      <ScrollRevealController />
+      {isStore && (
+        <>
+          <IntroSplash onFinish={finishIntro} />
+          <AgeGate ready={introFinished} onConfirm={confirmAge} />
+          <SmoothScroll />
+          <Header />
+          <ScrollRevealController />
+        </>
+      )}
 
       <main>
         <Suspense fallback={<div className="route-loading" role="status">Cargando experiencia…</div>}>
@@ -105,12 +111,16 @@ function App() {
         </Suspense>
       </main>
 
-      <Footer />
-      {ageConfirmed && !pathname.startsWith("/admin") && <CookieNotice />}
-      <WhatsAppButton />
-      <BackToTop />
-      <CartDrawer />
-      <FavoritesDrawer />
+      {isStore && (
+        <>
+          <Footer />
+          {ageConfirmed && <CookieNotice />}
+          <WhatsAppButton />
+          <BackToTop />
+          <CartDrawer />
+          <FavoritesDrawer />
+        </>
+      )}
       <LuxuryToast />
     </div>
   );

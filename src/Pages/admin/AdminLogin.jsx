@@ -3,6 +3,7 @@ import { Lock, ArrowRight, ShieldCheck, UserRound, Eye, EyeOff, Package, Clipboa
 import menuLogo from "../../assets/logo-menu.png";
 import "./AdminAccess.css";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { isSupabaseConfigured, isAdminUser, supabase } from "../../utils/supabase";
 
 export default function AdminLogin({ onLogin }) {
@@ -125,6 +126,7 @@ export default function AdminLogin({ onLogin }) {
            <ShieldCheck size={18} />
            <span>Acceso exclusivo para administradores</span>
         </div>
+        <Link className="access-store" to="/">Volver a la tienda</Link>
       </motion.div>
     </div>
   );
