@@ -144,6 +144,8 @@
   .store-section-heading > a svg { width: 15px; }
   .store-product-grid { gap: 12px; }
   .store-product-card { border-radius: 15px; }
+  .store-product-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .store-product-card:last-child:nth-child(odd) .store-product-photo { aspect-ratio: 2.4; }
   .store-discount { top: 8px; left: 8px; padding: 4px 8px; font-size: 11px; }
   .store-favorite { width: 40px; height: 40px; top: 3px; right: 3px; }
   .store-favorite svg { width: 20px; height: 20px; }
@@ -341,7 +343,7 @@
   .store-hero-copy--mobile .store-hero-description { padding-bottom:10px; }
 }
 @media (max-width:650px) {
-  .store-promos-grid { display:grid; grid-auto-flow:column; grid-auto-columns:78%; grid-template-columns:none; overflow-x:auto; scroll-snap-type:x proximity; }
+  .store-promos-grid { display:grid; grid-auto-flow:column; grid-auto-columns:78%; grid-template-columns:none; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
   .store-promos-grid > * { scroll-snap-align:start; }
   .promo-scroll-line { display:block; margin:10px auto; width:72px; height:3px; background:#e2bec9; }
   .promo-scroll-line i { display:block; height:100%; background:#b60037; }
@@ -374,4 +376,17 @@
 }
 :root[data-theme="dark"] .store-home :is(.store-price, .store-promo-price) strong {
   color: rgb(255 133 158);
+}
+
+/* Celulares: la frase de la portada baja de línea y los botones no se aprietan. */
+@media (max-width: 480px) {
+  .store-home .store-hero-copy--mobile .store-hero-description { max-width: 30ch; white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 350px) {
+  .store-home .store-add svg { display: none; }
+  .header--storefront .mobile-bottom-nav { gap: 2px; padding-inline: 6px; }
+  .header--storefront .mobile-bottom-nav > :is(a,button) { white-space: nowrap; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .store-product-card:last-child:nth-child(odd) .store-product-photo { aspect-ratio: 3.6; }
 }

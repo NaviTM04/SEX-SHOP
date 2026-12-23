@@ -53,4 +53,3 @@
 }
 
 /* Campos con borde visible y precios legibles. */
-:root[data-theme="dark"] .category-sheet-tile { filter: brightness(.86); }

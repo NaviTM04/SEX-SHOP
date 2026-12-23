@@ -438,6 +438,7 @@
 
 .pd-related-header {
   display: flex;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 16px;
@@ -453,6 +454,8 @@
 
 .pd-related-header a {
   display: inline-flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   color: #b8001c;
@@ -546,8 +549,10 @@
 
 .pd-related-price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
+  white-space: nowrap;
   margin-top: 6px;
 }
 
@@ -776,4 +781,17 @@
 
 :root[data-theme="dark"] :is(.pd-price-row, .pd-related-price) strong {
   color: rgb(255 133 158);
+}
+
+@media (max-width: 350px) {
+  .pd-actions-row { grid-template-columns: 104px minmax(0, 1fr); gap: 8px; }
+  .pd-add-btn { gap: 6px; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+}
+
+/* En tablet los cuatro productos relacionados entran en una fila. */
+@media (min-width: 641px) and (max-width: 1000px) {
+  .pd-related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .pd-related-header h2 { font-size: 17px; }
 }

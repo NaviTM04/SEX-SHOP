@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, ChevronRight, Flower2, Gem, Heart, LayoutGrid,
 import { Link } from "react-router-dom";
 import { catalogIndex } from "../data/catalogProducts";
 import { catalogVideos } from "../data/catalogVideos";
+import { categoryScenes } from "../data/categoryScenes";
 import { useShop } from "../context/ShopContext";
 import { mergeCustomProducts } from "../utils/catalogHelpers";
 import productsSprite from "../assets/home-product-sprite.webp";
@@ -125,18 +126,19 @@ export function MobileCategoriesSheet({ open, onClose }) {
       <div className="category-sheet-content">
         <div className="category-sheet-handle" aria-hidden="true" />
         <div className="category-sheet-heading">
-          <LayoutGrid size={26} aria-hidden="true" />
           <h2 id="category-sheet-title">Categorías</h2>
           <button type="button" className="category-sheet-close" aria-label="Cerrar categorías" onClick={onClose}><X size={25} /></button>
         </div>
-        <div className="category-sheet-grid">
-          {categories.map((category) => (
-            <Link key={category.slug} className="category-sheet-tile" to={category.path ?? `/${category.slug}`} onClick={onClose}>
-              <ProductImage product={category} />
-              <span className="category-sheet-label"><strong>{category.slug === "juguetes" ? "Juguetes sexuales" : category.label}</strong><ChevronRight size={18} aria-hidden="true" /></span>
-            </Link>
+        <ul className="category-sheet-grid">
+          {categoryScenes.map(({ name, slug, image, position, sheetPosition = position }) => (
+            <li key={slug}>
+              <Link className="category-sheet-tile" to={`/${slug}`} onClick={onClose}>
+                <img src={image} alt="" loading="lazy" decoding="async" draggable="false" style={{ objectPosition: sheetPosition }} />
+                <strong>{name}</strong>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
         <Link className="category-sheet-all" to="/categorias" onClick={onClose}>Ver todas las categorías <ArrowRight size={20} /></Link>
       </div>
     </dialog>

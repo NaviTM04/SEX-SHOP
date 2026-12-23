@@ -61,3 +61,8 @@
 
 /* Los avisos de "agregado" taparían el total y el botón de compra. */
 body.cart-drawer-open .toast-viewport { display: none; }
+
+@media (max-width: 350px) {
+  .cd-item { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; }
+  .cd-item .cd-thumb { width: 64px; height: 64px; }
+}
