@@ -55,3 +55,22 @@
 @media (max-width: 760px) {
   .cart-page .cart-recommendations-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 }
+
+/* Lectura: tamaños mínimos y contraste suficiente en modo claro y oscuro. */
+.cart-page { --cart-soft: light-dark(rgb(104 74 84), rgb(205 184 191)); --cart-red: light-dark(rgb(184 0 32), rgb(255 133 158)); }
+.cart-page .cart-breadcrumb :is(a, span) { color: var(--cart-soft); }
+.cart-page .cart-breadcrumb strong { color: var(--cart-red); }
+.cart-page .cart-product-category,
+.cart-page .cart-shipping-note,
+.cart-page .cart-summary-row small,
+.cart-page .cart-benefits small { color: var(--cart-soft); font-size: 12px; }
+.cart-page .cart-product-category::first-letter { text-transform: uppercase; }
+.cart-page .cart-product-prices del { color: var(--cart-soft); font-size: 12px; }
+.cart-page .cart-benefits strong { font-size: 13px; }
+.cart-page .cart-recommendation-image > span { font-size: 11px; }
+.cart-page .cart-empty p { color: var(--cart-soft); font-size: 15px; }
+.cart-page .cart-empty-button { background: rgb(184 0 32); }
+.cart-page .cart-empty-button:hover { background: rgb(150 0 26); }
+.cart-page .cart-empty-icon { background: light-dark(rgb(251 238 240), rgb(58 36 44)); color: var(--cart-red); }
+.cart-page .cart-mobile-payment-grid span { font-size: 12px; }
+:root[data-theme="dark"] .cart-page :is(.cart-recommendation-info > strong, .cart-total-row strong, .cart-product-prices strong, .cart-product-subtotal) { color: var(--cart-red); }

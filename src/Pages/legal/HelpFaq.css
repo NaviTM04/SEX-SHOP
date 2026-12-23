@@ -1,0 +1,72 @@
+.help {
+  --help-bg: light-dark(rgb(255 255 255), rgb(33 24 28));
+  --help-ink: light-dark(rgb(31 16 20), rgb(247 238 241));
+  --help-soft: light-dark(rgb(100 70 78), rgb(205 184 191));
+  --help-line: light-dark(rgb(236 222 226), rgb(72 52 59));
+  --help-accent: light-dark(rgb(184 0 32), rgb(255 133 158));
+  display: grid;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 60px 48px 90px;
+  grid-template: "head list" auto "contact list" 1fr / 330px minmax(0, 1fr);
+  gap: 34px 80px;
+  /* El fondo llega a los bordes de la pantalla aunque el contenido tenga un ancho máximo. */
+  background: var(--help-bg);
+  box-shadow: 0 0 0 100vmax var(--help-bg);
+  clip-path: inset(0 -100vmax);
+  color: var(--help-ink);
+  font-family: var(--font-body);
+}
+.help button { font-family: inherit; cursor: pointer; }
+.help :is(a, button):focus-visible { outline: 3px solid var(--help-accent); outline-offset: 3px; }
+
+.help-head { grid-area: head; }
+.help-head h1 { margin: 0 0 32px; color: inherit; font: 700 clamp(33px, 4.2vw, 56px)/1.05 var(--font-body); letter-spacing: -.035em; text-wrap: balance; }
+.help-topics { display: grid; }
+.help-topics button { min-height: 44px; padding: 0 0 0 16px; border: 0; border-left: 2px solid var(--help-line); background: none; color: var(--help-soft); font-size: 16px; font-weight: 500; text-align: left; }
+.help-topics button:hover { color: var(--help-ink); }
+.help-topics button[aria-current] { border-color: var(--help-accent); color: var(--help-ink); font-weight: 700; }
+
+.help-contact { grid-area: contact; }
+.help-contact p { margin: 0 0 12px; color: var(--help-soft); font-size: 15px; }
+.help-contact button { min-height: 46px; padding: 0 22px; border: 0; border-radius: 8px; background: rgb(184 0 32); color: rgb(255 255 255); font-size: 15px; font-weight: 600; }
+.help-contact button:hover { background: rgb(150 0 26); }
+
+.help-list { grid-area: list; }
+.help-list section { scroll-margin-top: 186px; }
+.help-list section + section { margin-top: 54px; }
+.help-list h2 { margin: 0; padding-bottom: 14px; color: inherit; font: 700 22px/1.3 var(--font-body); letter-spacing: -.02em; }
+.help-item { border-top: 1px solid var(--help-line); }
+.help-item:last-child { border-bottom: 1px solid var(--help-line); }
+.help-item h3 { margin: 0; font: inherit; }
+.help-item h3 button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; border: 0; background: none; color: inherit; font-size: 17px; font-weight: 600; line-height: 1.4; text-align: left; }
+.help-item h3 button:hover { color: var(--help-accent); }
+
+.help-sign { position: relative; width: 18px; height: 18px; flex: none; color: var(--help-accent); }
+.help-sign::before, .help-sign::after { position: absolute; top: 8px; left: 0; width: 18px; height: 2px; background: currentColor; content: ""; transition: transform .25s; }
+.help-sign::after { transform: rotate(90deg); }
+.is-open .help-sign::after { transform: none; }
+
+.help-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s; }
+.help-answer > div { overflow: hidden; visibility: hidden; transition: visibility .3s; }
+.is-open .help-answer { grid-template-rows: 1fr; }
+.is-open .help-answer > div { visibility: visible; }
+.help-answer p { max-width: 64ch; margin: 0; padding-bottom: 24px; color: var(--help-soft); font-size: 16px; line-height: 1.65; }
+.help-answer a { display: inline-block; margin: -12px 0 24px; color: var(--help-accent); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1000px) {
+  .help { display: block; padding: 32px 16px 48px; }
+  .help-head h1 { margin-bottom: 14px; }
+  .help-topics { display: flex; gap: 22px; margin: 0 -16px 26px; padding: 0 16px; overflow: auto hidden; scrollbar-width: none; }
+  .help-topics::-webkit-scrollbar { display: none; }
+  .help-topics button { flex: none; padding: 0; border: 0; font-size: 15px; }
+  .help-topics button[aria-current] { box-shadow: inset 0 -2px var(--help-accent); }
+  .help-topics button:focus-visible { outline-offset: -3px; }
+  .help-list section { scroll-margin-top: 130px; }
+  .help-list section + section { margin-top: 42px; }
+  .help-item h3 button { padding: 17px 0; font-size: 16px; }
+  .help-contact { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-answer, .help-answer > div, .help-sign::before, .help-sign::after { transition: none; }
+}

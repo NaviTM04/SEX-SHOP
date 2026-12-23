@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Pause, Play, CreditCard, ArrowRight, Truck, ShieldCheck, LockKeyhole, Headphones, Heart, ShoppingCart, Star } from "lucide-react";
 import { useShop } from "../context/ShopContext";
 import ProductPhotoCarousel from "../components/ProductPhotoCarousel";
 import { openWhatsApp } from "../utils/whatsapp";
 import HeroMedia from "../components/HeroMedia";
+import BenefitsStrip from "../components/BenefitsStrip";
+import CategoryCurtains from "../components/CategoryCurtains";
 import categorySprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 
@@ -12,21 +14,6 @@ const slides = [
   { title: "A tu", accent: "manera", description: "Juguetes, lencería y mucho más, con total discreción.", to: "/categorias" },
   { title: "Tu momento", accent: "Sin límites", description: "Descubre nuevas formas de consentirte.", to: "/juguetes" },
   { title: "Para compartir", accent: "A tu ritmo", description: "Detalles especiales para disfrutar en pareja.", to: "/bdsm" },
-];
-const categories = [
-  { name: "Lencería", to: "/lenceria", cell: 0 },
-  { name: "Juguetes", to: "/juguetes", cell: 2 },
-  { name: "Para Ella", to: "/para-ella", cell: 1 },
-  { name: "Cosmética Erótica", to: "/cosmetica-erotica", cell: 8, desktopOnly: true },
-  { name: "BDSM", to: "/bdsm", cell: 3 },
-  { name: "Para Él", to: "/para-el", cell: 4 },
-  { name: "Ofertas", to: "/ofertas", cell: 5, desktopOnly: true },
-];
-const benefits = [
-  { Icon: Truck, line1: "Envío gratis", line2: "a partir de S/ 150" },
-  { Icon: ShieldCheck, line1: "Compra 100%", line2: "segura" },
-  { Icon: LockKeyhole, line1: "Empaques", line2: "discretos" },
-  { Icon: Headphones, line1: "Atención", line2: "personalizada" },
 ];
 const isDiscounted = (product) => Number(product.old_price) > Number(product.price);
 
@@ -86,10 +73,8 @@ export default function Home() {
           {slides.map((item, index) => <button key={item.title} type="button" aria-label={`Ver ${item.title}`} aria-pressed={index === activeSlide} className={index === activeSlide ? "is-active" : ""} onClick={() => setActiveSlide(index)} />)}
         </div>
       </section>
-      <section className="store-benefits" aria-label="Ventajas de comprar con nosotros">
-        {benefits.map(({ Icon, line1, line2 }, index) => <div key={line1}><Icon className="store-benefit-mobile-icon" strokeWidth={1.7} />{index === 2 && <CreditCard className="store-benefit-desktop-icon" strokeWidth={1.7} />}<p className="store-benefit-mobile">{line1}<br />{line2}</p><p className="store-benefit-desktop">{[<>Envío gratis<br />a partir de S/ 150</>, <>Compra 100% segura<br />y discreta</>, <>Aceptamos múltiples<br />medios de pago</>, <>Atención personalizada<br />siempre</>][index]}</p></div>)}
-      </section>
-      <CategorySection />
+      <BenefitsStrip />
+      <CategoryCurtains />
       {products.length > 0 && <section className="store-featured">
         <div className="store-section-heading"><h2>Productos destacados</h2></div>
         <div className="store-product-grid">
@@ -193,42 +178,4 @@ export default function Home() {
       </section>
     </div>
   );
-}
-
-function CategorySection({ expanded = false }) {
-  const grid = useRef(null);
-  useEffect(() => {
-    if (!window.IntersectionObserver) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("categories-visible");
-        observer.disconnect();
-      }
-    });
-    observer.observe(grid.current);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <section className={expanded ? "store-categories store-categories--all" : "store-categories"} id="categorias">
-      <div className="store-section-heading">
-        {expanded ? <div><h1>Todas las categorías</h1><p>Elige una colección para explorar sus productos.</p></div> : <>
-          <h2>Categorías</h2>
-          <Link className="store-categories-mobile-link" to="/categorias">Ver todas <ArrowRight size={17} /></Link>
-        </>}
-      </div>
-      <div ref={grid} className="store-category-grid">
-        {categories.map((category, index) => (
-          <Link style={{ animationDelay: (index * 40) + "ms" }} to={category.to} key={category.name} className={!expanded && category.desktopOnly ? "store-desktop-only" : undefined}>
-            <ProductVisual cell={category.cell} />
-            <h3>{category.name}{expanded && <ArrowRight size={17} aria-hidden="true" />}</h3>
-          </Link>
-        ))}
-        {!expanded && <Link className="store-all-categories" to="/categorias">Ver todas las categorías <ArrowRight size={15} /></Link>}
-      </div>
-    </section>
-  );
-}
-
-export function CategoriesPage() {
-  return <div className="store-home store-category-directory" style={{ "--store-sprite": `url(${categorySprite})`, "--store-desktop-sprite": `url(${desktopSprite})` }}><CategorySection expanded /></div>;
 }

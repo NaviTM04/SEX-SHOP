@@ -19,6 +19,7 @@ export default function ProductPhotoCarousel({
   children,
   loading = "lazy",
   decoding = "async",
+  previewOnHover = false,
   ...rest
 }) {
   const touchStart = useRef(null);
@@ -67,6 +68,11 @@ export default function ProductPhotoCarousel({
     event.stopPropagation();
   };
 
+  // Con ratón, señalar la foto adelanta la segunda imagen.
+  const showOnHover = (next) => (event) => {
+    if (previewOnHover && hasMultiple && event.pointerType === "mouse") setIndex(next);
+  };
+
   const imageNode = currentImage ? (
     <img
       src={currentImage}
@@ -84,6 +90,8 @@ export default function ProductPhotoCarousel({
     <div
       className={`product-photo-carousel ${className}`.trim()}
       {...rest}
+      onPointerEnter={showOnHover(1)}
+      onPointerLeave={showOnHover(0)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onClickCapture={handleClickCapture}

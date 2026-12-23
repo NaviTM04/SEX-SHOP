@@ -1,0 +1,23 @@
+.search-head { max-width: 1440px; margin: 0 auto; padding: 34px 48px 0; font-family: var(--font-body); }
+.search-head h1 { margin: 0; color: light-dark(rgb(31 16 20), rgb(247 238 241)); font: 700 clamp(28px, 3.4vw, 46px)/1.1 var(--font-body); letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.search-head p { margin: 12px 0 0; color: light-dark(rgb(100 70 78), rgb(205 184 191)); font-size: 16px; line-height: 1.5; }
+
+.search-categories { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; max-width: 1440px; margin: 0 auto; padding: 28px 48px 18px; list-style: none; }
+.search-categories a { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 10px; color: rgb(255 255 255); font: 700 16px/1.2 var(--font-body); }
+.search-categories a::after { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(40 2 12 / 85%)); content: ""; }
+.search-categories img { width: 100%; height: 100%; object-fit: cover; }
+.search-categories span { position: absolute; z-index: 1; right: 8px; bottom: 12px; left: 12px; }
+.search-categories a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.search-categories a:focus-visible, .search-help button:focus-visible { outline: 3px solid light-dark(rgb(184 0 32), rgb(255 133 158)); outline-offset: 2px; }
+
+.search-help { max-width: 1440px; margin: 0 auto; padding: 0 48px 56px; color: light-dark(rgb(100 70 78), rgb(205 184 191)); font: 14px/1.5 var(--font-body); }
+.search-help button { min-height: 44px; padding: 0; border: 0; background: none; color: light-dark(rgb(184 0 32), rgb(255 133 158)); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (max-width: 1000px) {
+  .search-head { padding: 22px 16px 0; }
+  .search-categories { grid-template-columns: 1fr 1fr; padding: 20px 16px 12px; }
+  .search-categories a { aspect-ratio: 2.1; }
+  .search-categories li:last-child { grid-column: span 2; }
+  .search-categories li:last-child a { aspect-ratio: 4.2; }
+  .search-help { padding: 0 16px 36px; }
+}

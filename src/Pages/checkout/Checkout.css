@@ -163,3 +163,5 @@
 
 /* Checkout Pro: una sola opción de pago ocupa todo el ancho. */
 .checkout-reference .checkout-payment-options { grid-template-columns: minmax(0, 1fr); }
+
+:root[data-theme="dark"] .checkout-reference { --checkout-red: rgb(255 133 158); }

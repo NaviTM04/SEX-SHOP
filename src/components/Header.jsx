@@ -22,18 +22,12 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-
 import { useShop } from "../context/ShopContext";
 import headerLogoLight from "../assets/logo-osadia-header-light.webp";
 import headerLogoDark from "../assets/logo-osadia-header-dark.webp";
-import { allCatalogProducts } from "../data/catalogProducts";
+import { normalizeText, searchProducts } from "../utils/productSearch";
 import categorySprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 
-function normalizeSearchText(value) {
-  return String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es");
-}
-
-function highlightSearchMatch(value, query) {  const text = String(value || "Producto destacado");
+function highlightSearchMatch(value, query) {
+  const text = String(value || "Producto destacado");
   const lowerText = text.toLocaleLowerCase("es");
   const lowerQuery = query.toLocaleLowerCase("es");
   const matchStart = lowerText.indexOf(lowerQuery);
@@ -140,27 +134,8 @@ function Header() {
     setIsMenuOpen(false);
   }, [pathname]);
 
-  const normalizedSearchTerm = normalizeSearchText(searchTerm.trim());
-  const searchSuggestions = normalizedSearchTerm
-    ? [...(customProducts || []), ...allCatalogProducts]
-        .filter((product, index, products) => {
-          const searchableText = normalizeSearchText([
-            product.name,
-            product.title,
-            product.category,
-            product.material,
-            product.type,
-            product.tag,
-          ].join(" "));
-          const productKey = normalizeSearchText(product.name || product.title);
-
-          return (
-            searchableText.includes(normalizedSearchTerm) &&
-            products.findIndex((candidate) => normalizeSearchText(candidate.name || candidate.title) === productKey) === index
-          );
-        })
-        .slice(0, 6)
-    : [];
+  const normalizedSearchTerm = normalizeText(searchTerm.trim());
+  const searchSuggestions = searchProducts(customProducts, searchTerm).slice(0, 6);
 
   const submitSearch = () => {
     const query = searchTerm.trim();

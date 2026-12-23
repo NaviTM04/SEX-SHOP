@@ -39,7 +39,7 @@ const PrivacySecurity = lazy(() => import("./Pages/legal/PrivacySecurity"));
 const PaymentMethods = lazy(() => import("./Pages/legal/PaymentMethods"));
 const DiscreetShipping = lazy(() => import("./Pages/legal/DiscreetShipping"));
 const ComplaintsBook = lazy(() => import("./Pages/legal/ComplaintsBook"));
-const CategoriesPage = lazy(() => import("./Pages/Home").then((module) => ({ default: module.CategoriesPage })));
+const CategoriesPage = lazy(() => import("./Pages/catalog/AllCategories"));
 const HelpFaq = lazy(() => import("./Pages/legal/HelpFaq"));
 const AdminDashboard = lazy(() => import("./Pages/admin/AdminDashboard"));
 
