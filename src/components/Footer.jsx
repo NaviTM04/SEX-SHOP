@@ -5,13 +5,15 @@ import { LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { openWhatsApp } from "../utils/whatsapp";
 import complaintsNotice from "../assets/libro-de-reclamaciones.png";
+import "./Footer.css";
 
 const collections = [
   { label: "Lencería", to: "/lenceria" },
   { label: "Juguetes", to: "/juguetes" },
   { label: "Cosmética Erótica", to: "/cosmetica-erotica" },
-  { label: "Para Él", to: "/para-el" },
   { label: "Para Ella", to: "/para-ella" },
+  { label: "Para Él", to: "/para-el" },
+  { label: "BDSM", to: "/bdsm" },
   { label: "Ofertas", to: "/ofertas" },
 ];
 
@@ -35,7 +37,7 @@ const hasSocials = Boolean(instagram || tiktok || facebook || youtube);
 function SocialIcons() {
   if (!hasSocials) return null;
   return (
-    <div className="footer-socials" aria-label="Redes sociales">
+    <div className="foot-socials" aria-label="Redes sociales">
       {instagram && <a href={instagram} aria-label="Instagram" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -70,65 +72,53 @@ function Footer() {
     return () => window.removeEventListener("footer-logo-updated", refresh);
   }, []);
   return (
-    <footer className="site-footer">
-      <div className={hasSocials ? "footer-main" : "footer-main footer-main--no-socials"}>
-        <section className="footer-brand" data-reveal>
-          <Link className="footer-logo" to="/">
-            <img src={logo} alt="Osadía" onError={() => setLogo(defaultLogo)} />
+    <footer className="foot">
+      <div className="foot-main">
+        <div className="foot-brand" data-reveal>
+          <Link to="/">
+            <img src={logo} alt="Osadía, ir al inicio" onError={() => setLogo(defaultLogo)} />
           </Link>
-          <p className="footer-tagline">TU PLACER, SIN LÍMITES</p>
-        </section>
+          <p>Tu placer, sin límites.</p>
+          <SocialIcons />
+        </div>
 
-        <nav className="footer-column" data-reveal aria-label="Categorías">
-          <h2>Categorías</h2>
+        <nav className="foot-catalog" data-reveal aria-labelledby="foot-catalog">
+          <h2 id="foot-catalog">Catálogo</h2>
           {collections.map((collection) => (
-            <Link key={collection.to} to={collection.to}>
-              {collection.label}
-            </Link>
+            <Link key={collection.to} to={collection.to}>{collection.label}</Link>
           ))}
         </nav>
 
-        <section className="footer-column" data-reveal>
-          <h2>Información</h2>
-          <Link to="/preguntas-frecuentes">Preguntas Frecuentes</Link>
-          <Link to="/privacidad-y-seguridad">Políticas de Privacidad</Link>
-          <Link to="/cookies">Política de cookies</Link>
-          {terms && <a href={terms}>Términos y Condiciones</a>}
-          {returns && <a href={returns}>Cambios y Devoluciones</a>}
+        <nav data-reveal aria-labelledby="foot-help">
+          <h2 id="foot-help">Ayuda</h2>
+          <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
           <Link to="/envios-discretos">Envíos discretos</Link>
           <Link to="/metodos-de-pago">Métodos de pago</Link>
-          <a
-            href="#atencion-personalizada"
-            onClick={(event) => {
-              event.preventDefault();
-              openWhatsApp();
-            }}
-          >
-            Contáctanos
-          </a>
-          <Link className="footer-complaints-book" to="/libro-de-reclamaciones">
-            <img src={complaintsNotice} width="793" height="624" alt="Libro de Reclamaciones" loading="lazy" />
-          </Link>
-        </section>
+          {returns && <a href={returns}>Cambios y devoluciones</a>}
+          <button type="button" onClick={openWhatsApp}>Contáctanos</button>
+        </nav>
 
-        {hasSocials && <section className="footer-member" data-reveal>
-          <h2>Mantente en contacto</h2>
-          <p>
-            Síguenos en nuestras redes y no te pierdas nuestras novedades.
-          </p>
-          <SocialIcons />
-        </section>}
+        <nav data-reveal aria-labelledby="foot-about">
+          <h2 id="foot-about">Osadía</h2>
+          <Link to="/sobre-nosotros">Nosotros</Link>
+          <Link to="/privacidad-y-seguridad">Política de privacidad</Link>
+          <Link to="/cookies">Política de cookies</Link>
+          {terms && <a href={terms}>Términos y condiciones</a>}
+        </nav>
+
+        <Link className="foot-claims" data-reveal to="/libro-de-reclamaciones">
+          <img src={complaintsNotice} width="793" height="624" alt="Libro de Reclamaciones" loading="lazy" />
+          <span>Registra aquí tu queja o reclamo</span>
+        </Link>
       </div>
 
-      <div className="footer-legal" data-reveal>
+      <div className="foot-legal">
         <span>© {new Date().getFullYear()} Osadía. Todos los derechos reservados.</span>
-        <div className="footer-legal-right">
-          <span className="footer-member-note"><LockKeyhole size={14} /> Compra segura y discreta</span>
-          <div className="footer-pay-badges" aria-label="Medios de pago aceptados">
-            <span className="footer-badge footer-badge--visa">VISA</span>
-            <span className="footer-badge footer-badge--mc" aria-label="Mastercard"><i /><i /></span>
-            <span className="footer-badge footer-badge--amex">AMEX</span>
-          </div>
+        <span className="foot-secure"><LockKeyhole size={15} aria-hidden="true" /> Compra segura y discreta</span>
+        <div className="foot-cards" role="group" aria-label="Medios de pago aceptados">
+          <span className="foot-visa">VISA</span>
+          <span className="foot-mc" role="img" aria-label="Mastercard"><i /><i /></span>
+          <span className="foot-amex">AMEX</span>
         </div>
       </div>
     </footer>

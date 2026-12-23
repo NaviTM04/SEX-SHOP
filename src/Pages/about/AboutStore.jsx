@@ -1,82 +1,128 @@
-import { ArrowRight, Heart, ShieldCheck, Sparkles } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import LoopVideo from "../../components/LoopVideo";
+import SilkWaves from "../../components/SilkWaves";
+import SnakeApple from "../../components/SnakeApple";
+import silkMobile from "../../assets/loading-silk-mobile.jpg";
+import silkDesktop from "../../assets/loading-silk.jpg";
+import laceVideo from "../../assets/hero-encaje.mp4";
+import lacePoster from "../../assets/hero-encaje.webp";
+import "./AboutStore.css";
 
-const values = [
-  {
-    icon: Sparkles,
-    title: "Explora a tu manera",
-    description: "Encuentra distintas colecciones para descubrir qué se siente bien para ti.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Discreción y cuidado",
-    description: "Queremos que tu experiencia de compra se sienta privada, clara y cómoda.",
-  },
-  {
-    icon: Heart,
-    title: "Sin juicios ni presiones",
-    description: "Un espacio para elegir a tu ritmo, con información sencilla y cercana.",
-  },
+const LINES = [
+  "Aquí nadie te pregunta para qué es.",
+  "Ni para quién.",
+  "Mirar, comparar y dudar también es parte del placer.",
+  "Tu única tarea es elegir lo que se siente bien para ti.",
+  "De la discreción nos encargamos nosotros.",
 ];
+
+// Cada frase se pinta de izquierda a derecha según avanza la lectura.
+function Manifesto() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const lines = [...ref.current.children];
+    const paint = () => {
+      const height = window.innerHeight;
+      lines.forEach((line) => {
+        const read = (height * .86 - line.getBoundingClientRect().top) / (height * .4);
+        line.style.setProperty("--read", `${Math.min(1, Math.max(0, read)) * 100}%`);
+      });
+    };
+    paint();
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+    return () => {
+      window.removeEventListener("scroll", paint);
+      window.removeEventListener("resize", paint);
+    };
+  }, []);
+
+  return (
+    <section className="about-lines" ref={ref}>
+      {LINES.map((line) => <p key={line}><span>{line}</span></p>)}
+    </section>
+  );
+}
+
+function PlainBox() {
+  return (
+    <svg className="about-box" viewBox="0 0 420 300" aria-hidden="true">
+      <ellipse cx="212" cy="276" rx="176" ry="16" className="about-box-shadow" />
+      <path className="about-box-side" d="M300 92 376 58v150l-76 62z" />
+      <path className="about-box-top" d="M44 92 128 58h248l-76 34z" />
+      <path className="about-box-front" d="M44 92h256v178H44z" />
+      <path className="about-box-tape" d="M154 92 232 58h34l-78 34v52h-34z" />
+      <g className="about-box-label">
+        <rect x="66" y="180" width="118" height="68" rx="5" />
+        <path d="M80 200h62M80 214h84M80 228h48" />
+      </g>
+    </svg>
+  );
+}
+
+function Promises() {
+  return (
+    <section className="about-promises">
+      <h2>Lo que puedes esperar de nosotros</h2>
+      <div className="about-scenes">
+        <Link className="about-scene about-scene--box" to="/envios-discretos">
+          <PlainBox />
+          <div>
+            <h3>Desde fuera, es solo una caja</h3>
+            <p>Tu pedido va cerrado y sin logos. Nada en el paquete dice qué hay dentro.</p>
+            <span>Ver cómo llega <ArrowRight size={18} /></span>
+          </div>
+        </Link>
+
+        <Link className="about-scene about-scene--data" to="/privacidad-y-seguridad">
+          <div className="about-ticket" aria-hidden="true">
+            <b>Tu compra</b>
+            <i /><i /><i />
+          </div>
+          <div>
+            <h3>Lo que compras queda contigo</h3>
+            <p>Te contamos con claridad qué datos usamos y para qué.</p>
+            <span>Leer la política <ArrowRight size={18} /></span>
+          </div>
+        </Link>
+
+        <Link className="about-scene about-scene--chat" to="/preguntas-frecuentes">
+          <div className="about-chat" aria-hidden="true">
+            <p>Es mi primera vez, ¿por dónde empiezo?</p>
+            <p>Por lo que te dé curiosidad. Lo vemos juntos.</p>
+          </div>
+          <div>
+            <h3>Pregunta lo que sea</h3>
+            <p>Te ayudamos a elegir, sin juicios ni prisa.</p>
+            <span>Resolver dudas <ArrowRight size={18} /></span>
+          </div>
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default function AboutStore() {
   return (
-    <div className="about-store-page">
-      <section className="about-store-hero">
-        <div className="about-store-hero-copy" data-reveal>
-          <span className="about-store-eyebrow">ACERCA DE OSADÍA</span>
-          <h1>Bienestar íntimo,<br /><em>a tu manera.</em></h1>
-          <p>
-            Un espacio pensado para descubrir, disfrutar y conectar contigo,
-            con calma, confianza y total discreción.
-          </p>
-          <Link className="about-store-cta" to="/juguetes">
-            Explorar colecciones <ArrowRight size={17} />
-          </Link>
-        </div>
-
-        <div className="about-store-art" data-reveal aria-hidden="true">
-          <span className="about-store-orbit about-store-orbit-one" />
-          <span className="about-store-orbit about-store-orbit-two" />
-          <span className="about-store-heart"><Heart size={62} strokeWidth={1.1} /></span>
-          <span className="about-store-art-caption">Tu espacio. Tu ritmo.</span>
+    <div className="about">
+      <section className="about-hero">
+        <SilkWaves mobile={silkMobile} desktop={silkDesktop} />
+        <SnakeApple className="about-snake" />
+        <h1>El placer no necesita explicaciones</h1>
+      </section>
+      <Manifesto />
+      <section className="about-film">
+        <LoopVideo className="about-video" video={laceVideo} poster={lacePoster} position="center" />
+        <div>
+          <h2>Eso es tener osadía</h2>
+          <Link to="/categorias">Ver el catálogo</Link>
         </div>
       </section>
-
-      <section className="about-store-story">
-        <div className="about-store-story-heading" data-reveal="left">
-          <span className="about-store-eyebrow">NUESTRA ESENCIA</span>
-          <h2>Un lugar para sentirte bien siendo tú.</h2>
-        </div>
-        <div className="about-store-story-copy" data-reveal="right">
-          <p>
-            Creemos que el bienestar íntimo forma parte de conocerte, cuidarte
-            y compartir. Por eso reunimos colecciones para distintas formas de
-            explorar, desde lencería y cosmética hasta opciones para disfrutar
-            en pareja.
-          </p>
-          <p>
-            Queremos acompañarte con una experiencia cercana, envíos discretos
-            y la libertad de elegir lo que va contigo, sin prisas ni juicios.
-          </p>
-        </div>
-      </section>
-
-      <section className="about-store-values">
-        <div className="about-store-section-heading" data-reveal>
-          <span className="about-store-eyebrow">LO QUE NOS MUEVE</span>
-          <h2>Una experiencia hecha para ti</h2>
-        </div>
-        <div className="about-store-value-grid">
-          {values.map(({ icon: Icon, title, description }) => (
-            <article className="about-store-value-card" data-reveal key={title}>
-              <span className="about-store-value-icon"><Icon size={22} /></span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <Promises />
     </div>
   );
 }

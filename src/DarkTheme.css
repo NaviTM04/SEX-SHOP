@@ -34,7 +34,6 @@
 /* Las fotos de producto necesitan fondo claro, pero no blanco puro. */
 :root[data-theme="dark"] :is(.vitrina-photo, .pd-thumb, .pd-main-photo, .pd-related-photo, .cart-recommendation-image, .cart-product-image, .cd-thumb),
 :root[data-theme="dark"] .store-home :is(.store-product-photo, .store-promo-photo) { filter: brightness(.9); }
-:root[data-theme="dark"] .about-store-heart { background: rgb(74 34 47); box-shadow: none; }
 
 /* Hoja de reclamación: oscura en pantalla; al imprimir sigue siendo papel blanco. */
 @media screen {

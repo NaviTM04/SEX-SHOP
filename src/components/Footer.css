@@ -1,0 +1,64 @@
+/* Pie de página: siempre oscuro, igual en modo claro y en modo oscuro. */
+.foot {
+  --foot-soft: rgb(240 220 225);
+  padding: 60px clamp(24px, 5vw, 80px) 0;
+  background:
+    radial-gradient(ellipse at 84% 100%, rgb(211 0 39 / 55%), transparent 52%),
+    radial-gradient(ellipse at 16% 108%, rgb(168 0 28 / 42%), transparent 50%),
+    linear-gradient(120deg, rgb(32 6 11), rgb(63 8 20) 52%, rgb(113 0 24));
+  color: rgb(255 255 255);
+  font-family: var(--font-body);
+}
+.foot-main, .foot-legal { max-width: 1320px; margin-inline: auto; }
+.foot-main { display: grid; grid-template-columns: 1.35fr 1fr 1.1fr 1.1fr 168px; gap: 40px clamp(24px, 3vw, 56px); align-items: start; }
+
+.foot-brand { display: grid; justify-items: center; justify-self: start; gap: 14px; text-align: center; }
+.foot-brand > a { display: block; border-radius: 8px; }
+.foot-brand > a img { display: block; width: auto; max-width: 220px; height: 164px; object-fit: contain; }
+.foot-brand p { margin: -22px 0 0; color: var(--foot-soft); font-size: 16px; }
+.foot-socials { display: flex; gap: 10px; }
+.foot-socials a { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; color: inherit; }
+.foot-socials a:hover { background: rgb(255 255 255 / 14%); }
+
+.foot nav { display: grid; justify-items: start; }
+.foot h2 { margin: 0 0 10px; color: inherit; font: 700 17px/1.3 var(--font-body); }
+.foot nav > :is(a, button) { display: flex; min-height: 38px; align-items: center; padding: 0; border: 0; background: none; color: var(--foot-soft); font: 400 15px/1.35 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+.foot nav > :is(a, button):hover { color: rgb(255 255 255); text-decoration: underline; text-underline-offset: 4px; }
+
+.foot-claims { display: grid; gap: 10px; color: var(--foot-soft); font-size: 14px; line-height: 1.4; text-decoration: none; }
+.foot-claims img { display: block; width: 100%; height: auto; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255); }
+.foot-claims:hover span { color: rgb(255 255 255); text-decoration: underline; text-underline-offset: 4px; }
+.foot :is(a, button):focus-visible { outline: 3px solid rgb(255 255 255); outline-offset: 3px; }
+
+.foot-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 48px; padding: 22px 0 26px; border-top: 1px solid rgb(255 255 255 / 20%); color: var(--foot-soft); font-size: 13.5px; }
+.foot-legal > :first-child { margin-right: auto; }
+.foot-secure { display: inline-flex; align-items: center; gap: 7px; }
+.foot-cards { display: flex; align-items: center; gap: 12px; color: rgb(255 255 255); font-weight: 800; }
+.foot-visa { font-size: 15px; font-style: italic; }
+.foot-mc { display: inline-flex; }
+.foot-mc i { width: 17px; height: 17px; border-radius: 50%; background: rgb(235 0 27); }
+.foot-mc i + i { margin-left: -7px; background: rgb(247 158 27 / 92%); }
+.foot-amex { padding: 4px 7px; border-radius: 4px; background: rgb(24 98 166); font-size: 11px; }
+
+/* Los botones flotantes ocupan la esquina derecha. */
+@media (min-width: 1001px) { .foot-legal { padding-right: max(0px, calc(110px - (100vw - 1320px) / 2)); } }
+
+@media (max-width: 1180px) {
+  .foot-main { grid-template-columns: repeat(3, 1fr); }
+  .foot-brand { grid-row: 1; grid-column: 1 / 3; }
+  .foot-claims { width: 168px; grid-row: 1; grid-column: 3; }
+}
+
+@media (max-width: 640px) {
+  .foot { padding: 40px 20px 0; }
+  .foot-main { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+  .foot-brand { grid-column: 1 / -1; justify-self: center; }
+  .foot-brand > a img { height: 138px; }
+  .foot nav > :is(a, button) { min-height: 44px; }
+  .foot-catalog { grid-row: 2 / 4; }
+  .foot-claims { width: auto; max-width: 280px; grid-row: auto; grid-column: 1 / -1; grid-template-columns: 124px 1fr; align-items: center; }
+  .foot-legal { flex-direction: column; align-items: flex-start; margin-top: 34px; padding-bottom: 28px; }
+  .foot-legal > :first-child { margin: 0; }
+}
+
+@media (max-width: 1000px) { .app-shell:has(.checkout-page) .foot-legal { padding-bottom: 72px; } }

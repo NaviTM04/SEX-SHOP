@@ -7,12 +7,6 @@
   left: auto;
 }
 
-@media (min-width: 1001px) {
-  .site-footer .footer-legal {
-    padding-right: 110px;
-  }
-}
-
 @media (max-width: 1000px) {
   .app-shell .whatsapp-button {
     right: 14px;
@@ -25,13 +19,8 @@
   }
 }
 
-.site-footer .footer-legal,
 .top-bar {
   font-size: 12px;
-}
-
-.site-footer .footer-column > a {
-  font-size: 13px;
 }
 
 .age-gate {
@@ -153,10 +142,6 @@ html:has(.age-gate[open]) {
 
   .app-shell:has(.checkout-page) .back-to-top {
     bottom: 76px;
-  }
-
-  .app-shell:has(.checkout-page) .footer-legal {
-    padding-bottom: 72px;
   }
 }
 
@@ -1554,25 +1539,6 @@ html.motion-ready .shipping-route li.motion-reveal.is-revealed::after {
 }
 
 /* Libro de Reclamaciones: la hoja es papel blanco también en modo oscuro. */
-.site-footer .footer-column > .footer-complaints-book {
-  display: block;
-  width: 132px;
-  margin-top: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgb(255 255 255);
-}
-
-.footer-complaints-book img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.site-footer .footer-complaints-book:focus-visible {
-  outline: 3px solid rgb(255 255 255);
-  outline-offset: 3px;
-}
 
 .claim-page {
   --claim-ink: light-dark(rgb(27 11 14), rgb(248 244 244));
