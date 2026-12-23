@@ -44,6 +44,15 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
+    WHERE conname = 'products_old_price_nonnegative'
+      AND conrelid = 'public.products'::regclass
+  ) THEN
+    ALTER TABLE public.products
+      ADD CONSTRAINT products_old_price_nonnegative CHECK (old_price >= 0);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
     WHERE conname = 'products_stock_nonnegative'
       AND conrelid = 'public.products'::regclass
   ) THEN
@@ -101,14 +110,22 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 -- ============================================================================
 -- Asigna el rol desde Supabase Dashboard > Authentication > Users > User
 -- Metadata > app_metadata: { "role": "admin" }.
+-- Si esa cuenta activó la verificación en dos pasos, también exige el código del celular.
 CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
-  SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
+  SELECT COALESCE((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
+    AND (
+      COALESCE(auth.jwt() ->> 'aal', '') = 'aal2'
+      OR NOT EXISTS (
+        SELECT 1 FROM auth.mfa_factors
+        WHERE user_id = auth.uid() AND status = 'verified'
+      )
+    );
 $$;
 
 ALTER TABLE public.orders
@@ -231,9 +248,12 @@ DROP POLICY IF EXISTS "Solo admin puede subir imágenes" ON storage.objects;
 DROP POLICY IF EXISTS "Solo admin puede actualizar imágenes" ON storage.objects;
 DROP POLICY IF EXISTS "Solo admin puede eliminar imágenes" ON storage.objects;
 
-CREATE POLICY "Lectura pública de imágenes de productos"
+-- Las fotos se ven por su dirección pública, que no usa esta política.
+-- Sin ella, cualquiera podría pedir la lista completa de archivos.
+DROP POLICY IF EXISTS "Solo admin puede listar imágenes" ON storage.objects;
+CREATE POLICY "Solo admin puede listar imágenes"
   ON storage.objects FOR SELECT
-  USING (bucket_id = 'product-images');
+  USING (bucket_id = 'product-images' AND public.is_admin());
 
 CREATE POLICY "Solo admin puede subir imágenes"
   ON storage.objects FOR INSERT
@@ -247,3 +267,59 @@ CREATE POLICY "Solo admin puede actualizar imágenes"
 CREATE POLICY "Solo admin puede eliminar imágenes"
   ON storage.objects FOR DELETE
   USING (bucket_id = 'product-images' AND public.is_admin());
+
+
+-- ============================================================================
+-- 6. Permisos mínimos: Supabase concede todo por defecto, incluido TRUNCATE,
+--    que las políticas RLS no controlan.
+-- ============================================================================
+REVOKE ALL ON public.products, public.orders FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.products TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.products TO authenticated;
+GRANT SELECT ON public.orders TO authenticated;
+-- El panel solo cambia el estado: nadie puede marcar un pedido como pagado desde el navegador.
+GRANT UPDATE (status) ON public.orders TO authenticated;
+
+REVOKE ALL ON SEQUENCE public.products_id_seq FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SEQUENCE public.products_id_seq TO authenticated;
+
+-- ============================================================================
+-- 7. Límite de intentos por hora
+-- ============================================================================
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+
+-- Guarda una huella de la conexión, no la dirección, y se borra pasada una hora.
+CREATE TABLE IF NOT EXISTS private.rate_events (
+  bucket TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_rate_events ON private.rate_events(bucket, created_at);
+CREATE INDEX IF NOT EXISTS idx_rate_events_created ON private.rate_events(created_at);
+ALTER TABLE private.rate_events ENABLE ROW LEVEL SECURITY;
+
+-- Anota un intento y devuelve false si ya se alcanzó el máximo.
+CREATE OR REPLACE FUNCTION public.hit_rate_limit(p_action TEXT, p_who TEXT, p_max INTEGER)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_bucket TEXT := p_action || ':' || pg_catalog.md5(p_who);
+BEGIN
+  -- Sin este bloqueo, varias solicitudes a la vez pasarían juntas el límite.
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(v_bucket));
+  DELETE FROM private.rate_events WHERE created_at < pg_catalog.now() - INTERVAL '1 hour';
+
+  IF (SELECT COUNT(*) FROM private.rate_events WHERE bucket = v_bucket) >= p_max THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO private.rate_events (bucket) VALUES (v_bucket);
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.hit_rate_limit(TEXT, TEXT, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.hit_rate_limit(TEXT, TEXT, INTEGER) TO service_role;

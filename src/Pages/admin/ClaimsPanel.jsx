@@ -3,6 +3,9 @@ import { BookOpen, RefreshCw } from "lucide-react";
 import { supabase } from "../../utils/supabase";
 import { formatClaimDate, responseDeadline } from "../../utils/claims";
 
+// Lo escribe el público: solo se muestra el texto, para que un dato raro no tumbe el panel.
+const guardianText = (guardian) => ["name", "address", "phone", "email"].map((key) => guardian[key]).filter((value) => typeof value === "string" && value).join(", ");
+
 function ClaimCard({ claim, onSaved }) {
   const [response, setResponse] = useState(claim.provider_response || "");
   const [status, setStatus] = useState("idle");
@@ -32,7 +35,7 @@ function ClaimCard({ claim, onSaved }) {
         <div><dt>Contacto</dt><dd><a href={`mailto:${claim.email}`}>{claim.email}</a>, {claim.phone}</dd></div>
         <div><dt>Documento</dt><dd>{claim.document_type} {claim.document_number}</dd></div>
         <div><dt>Domicilio</dt><dd>{claim.address}</dd></div>
-        {claim.guardian && <div><dt>Representante</dt><dd>{Object.values(claim.guardian).join(", ")}</dd></div>}
+        {claim.guardian && <div><dt>Representante</dt><dd>{guardianText(claim.guardian)}</dd></div>}
         <div><dt>{claim.good_type === "producto" ? "Producto" : "Servicio"}</dt><dd>{claim.good_description}</dd></div>
         <div><dt>Monto</dt><dd>{claim.amount === null ? "No indicado" : `S/ ${Number(claim.amount).toFixed(2)}`}</dd></div>
         <div><dt>Qué pasó</dt><dd>{claim.detail}</dd></div>

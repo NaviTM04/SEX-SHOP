@@ -85,7 +85,7 @@ function ClaimForm({ onRegistered }) {
       onRegistered({ ...sheet, code, created_at });
     } catch (error) {
       console.error("Libro de Reclamaciones:", error);
-      setStatus("error");
+      setStatus(error.code === "PT429" ? "limited" : "error");
     }
   };
 
@@ -154,6 +154,7 @@ function ClaimForm({ onRegistered }) {
       <footer className="claim-submit">
         <p>Al registrar la hoja confirmas que estás conforme con lo que escribiste. Esto reemplaza tu firma.</p>
         <button type="submit" disabled={status === "sending"}>{status === "sending" ? "Registrando…" : `Registrar ${claim.type}`}</button>
+        {status === "limited" && <p className="claim-error" role="alert">Recibimos muchas hojas desde tu conexión. Lo que escribiste sigue aquí: vuelve a intentarlo en una hora.</p>}
         {status === "error" && <p className="claim-error" role="alert">Tu hoja todavía no se registró. Lo que escribiste sigue aquí: revisa tu conexión y vuelve a intentarlo.</p>}
       </footer>
     </form>

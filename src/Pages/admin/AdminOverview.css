@@ -130,6 +130,10 @@
 .admin-password-field input:focus-visible { outline:3px solid var(--red); outline-offset:2px; }
 .admin-password-show { display:flex; align-items:center; gap:10px; min-height:32px; cursor:pointer; }
 .admin-password-show input { width:20px; height:20px; accent-color:var(--red); }
+.admin-mfa-body,.admin-mfa-body form { display:grid; gap:16px; justify-items:start; }
+.panel .admin-mfa-body p { margin:0 !important; }
+.admin-mfa-body img { padding:10px; border-radius:10px; background:#fff; color-scheme:only light; }
+.admin-mfa-body code { padding:8px 12px; border-radius:8px; background:var(--pink); font-size:15px; overflow-wrap:anywhere; }
 .panel .admin-password-error { margin:0 !important; color:var(--red); font-weight:600; }
 
 @media (max-width:900px) {

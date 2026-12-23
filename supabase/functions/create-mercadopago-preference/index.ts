@@ -1,13 +1,16 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 const allowedOrigins = (Deno.env.get("APP_ORIGINS") ||
-  "https://sex-shop-beta.vercel.app,http://localhost:5173")
+  "https://sex-shop-beta.vercel.app")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
 const MERCADOPAGO_API = "https://api.mercadopago.com";
+
+// Pasado este plazo el enlace deja de cobrar: evita pagos con precios o stock antiguos.
+const PAYMENT_LINK_HOURS = 24;
 
 function corsHeaders(origin: string | null) {
   const headers: Record<string, string> = {
@@ -144,20 +147,39 @@ serve(async (request) => {
       );
     }
 
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count: recentOrders, error: rateError } = await adminClient
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userData.user.id)
-      .gte("created_at", oneHourAgo);
-
-    if (rateError) throw rateError;
-    if ((recentOrders || 0) >= 10) {
+    if (
+      existingOrder &&
+      (existingOrder.status !== "pending" ||
+        existingOrder.payment_status === "refunded" ||
+        Date.parse(existingOrder.created_at) + PAYMENT_LINK_HOURS * 3600000 <= Date.now())
+    ) {
       return jsonResponse(
-        { error: "Se alcanzó el límite temporal de pedidos. Inténtalo más tarde." },
-        429,
+        { error: "Este pedido ya no se puede pagar. Recarga la página y vuelve a intentarlo." },
+        409,
         origin,
       );
+    }
+
+    // Abrir sesiones nuevas es gratis, así que también se limita por conexión.
+    const ip = request.headers.get("cf-connecting-ip") ||
+      (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    const limits: [string, number][] = [[userData.user.id, 10]];
+    if (ip) limits.push([ip, 60]);
+
+    for (const [who, max] of limits) {
+      const { data: allowed, error: rateError } = await adminClient.rpc("hit_rate_limit", {
+        p_action: "order",
+        p_who: who,
+        p_max: max,
+      });
+      if (rateError) throw rateError;
+      if (!allowed) {
+        return jsonResponse(
+          { error: "Se alcanzó el límite temporal de pedidos. Inténtalo más tarde." },
+          429,
+          origin,
+        );
+      }
     }
 
     let order = existingOrder;
@@ -282,6 +304,10 @@ serve(async (request) => {
         pending: `${appUrl}/checkout`,
       },
       auto_return: "approved",
+      expires: true,
+      expiration_date_to: new Date(
+        Date.parse(order.created_at) + PAYMENT_LINK_HOURS * 3600000,
+      ).toISOString().replace("Z", "+00:00"),
       statement_descriptor: "OSADIA",
       metadata: {
         order_id: order.id,
@@ -302,7 +328,8 @@ serve(async (request) => {
     const preference = await preferenceResponse.json();
 
     if (!preferenceResponse.ok || !preference?.id) {
-      console.error("Mercado Pago preference error:", preference);
+      // Solo el motivo: la respuesta completa puede traer datos del cliente.
+      console.error("Mercado Pago preference error:", preferenceResponse.status, preference?.error);
 
       if (!existingOrder) {
         await adminClient.from("orders").delete().eq("id", order.id);
@@ -319,8 +346,9 @@ serve(async (request) => {
       .from("orders")
       .update({ payment_reference: preference.id })
       .eq("id", order.id)
+      .neq("payment_status", "paid")
       .select()
-      .single();
+      .maybeSingle();
 
     if (updateOrderError) throw updateOrderError;
 

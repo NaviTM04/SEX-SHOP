@@ -1,3 +1,39 @@
+# Auditoría del 23 de diciembre de 2026
+
+Revisión del código, la base de datos real y la página publicada. Las pruebas en la base se hicieron en
+transacciones que se deshacen. Sustituye al informe del 11 de diciembre, que sigue más abajo como historial.
+
+**Corrección al informe anterior:** S-11 y S-12 figuran como corregidos, pero `supabase-schema.sql` nunca se
+ejecutó en la base real. S-04 (descuento de stock) ya está resuelto en `stock-por-venta.sql`.
+
+| ID | Falla | Riesgo | Dónde se corrige |
+|----|-------|--------|------------------|
+| V-01 | `/checkout?status=approved` mostraba «Pago confirmado» sin comprobar el pedido | Alto | `Checkout.jsx`, `utils/mercadopago.js` |
+| V-02 | El panel solo pedía contraseña | Alto | `is_admin()`, `AdminLogin.jsx`, `MfaPanel.jsx` |
+| V-03 | Un reclamo con datos trucados impedía abrir la sección Reclamos | Alto | `ClaimsPanel.jsx`, `register_claim()` |
+| V-04 | Reclamos sin límite de envíos | Alto | `register_claim()`, `hit_rate_limit()` |
+| V-05 | El enlace de pago no vencía y conservaba el precio antiguo | Medio | `create-mercadopago-preference` |
+| V-06 | El límite de pedidos era por sesión, y las sesiones anónimas son gratis | Medio | `create-mercadopago-preference`, `hit_rate_limit()` |
+| V-07 | Devolver un cobro duplicado marcaba como devuelto el pedido bien pagado | Medio | `apply_payment()` |
+| V-08 | Vite 8.3.5 con una falla crítica (GHSA-p4f5-76q4-ffq7), solo en desarrollo | Medio | `package-lock.json` |
+| V-09 | Permisos de más, fotos listables y sin límites de precio, stock y archivos | Bajo | `supabase-schema.sql` |
+| V-10 | CSP abierta a cualquier proyecto de Supabase, CORS con localhost por defecto y librería sin versión fija | Bajo | `vercel.json`, Edge Functions |
+
+**Orden para aplicarlo:** `supabase-schema.sql`, `libro-reclamaciones.sql`, `stock-por-venta.sql`, las dos Edge
+Functions y, al final, la página.
+
+**Riesgos aceptados**
+
+- El webhook no rechaza avisos por antigüedad: podría perderse un pago real, y cada aviso se vuelve a
+  consultar en Mercado Pago.
+- Un pedido cancelado puede pagarse con el enlace ya emitido hasta que venza, a las 24 horas.
+- Quien use muchas conexiones distintas puede repartir los envíos. Para eso hace falta CAPTCHA.
+
+**Pendiente en paneles:** activar la verificación en dos pasos del administrador, CAPTCHA (Turnstile) y, con
+el plan Pro, la protección contra contraseñas filtradas.
+
+---
+
 # Auditoría de seguridad (SAST) — Osadía
 
 **Fecha:** 11 de diciembre de 2026

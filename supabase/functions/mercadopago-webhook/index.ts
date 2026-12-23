@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 const MERCADOPAGO_API = "https://api.mercadopago.com";
@@ -185,13 +185,19 @@ serve(async (request) => {
       paymentStatusMap[payment.status as string] || "processing";
 
     // La base de datos decide si el cambio procede y descuenta el stock una sola vez.
-    const { error: applyError } = await adminClient.rpc("apply_payment", {
+    const { data: applied, error: applyError } = await adminClient.rpc("apply_payment", {
       p_order_id: order.id,
       p_status: paymentStatus,
       p_reference: String(payment.id),
     });
 
     if (applyError) throw applyError;
+    if (applied === "duplicate") {
+      console.warn("Segundo cobro del mismo pedido; devolver desde Mercado Pago:", {
+        orderId: order.id,
+        paymentId: String(payment.id),
+      });
+    }
 
     return json({ received: true }, 200);
   } catch (error) {

@@ -35,6 +35,21 @@ export function readMercadoPagoReturn() {
   return { status, paymentId, orderId };
 }
 
+// La dirección de retorno la puede escribir cualquiera: quien confirma es el pedido guardado.
+// Devuelve "paid", "processing" o "unverified".
+export async function confirmMercadoPagoReturn(supabase, orderId, { tries = 5, wait = 2000 } = {}) {
+  if (!supabase || !orderId) return "unverified";
+  for (let attempt = 1; ; attempt += 1) {
+    const { data, error } = await supabase.from("orders").select("payment_status").eq("id", orderId).maybeSingle();
+    if (!error && !data) return "unverified";
+    if (data?.payment_status === "paid") return "paid";
+    // El aviso de Mercado Pago tarda unos segundos: mientras, el pedido puede seguir
+    // pendiente o mostrar el rechazo de una tarjeta anterior.
+    if (attempt >= tries) return data ? "processing" : "unverified";
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+}
+
 export function clearMercadoPagoReturn() {
   try {
     sessionStorage.removeItem("osadia-last-order");

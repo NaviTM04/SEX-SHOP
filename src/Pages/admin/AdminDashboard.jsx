@@ -5,6 +5,7 @@ import { isSupabaseConfigured, saveFooterLogo, supabase } from "../../utils/supa
 import { useShop } from "../../context/ShopContext";
 import AdminLogin from "./AdminLogin";
 import ClaimsPanel from "./ClaimsPanel";
+import MfaPanel from "./MfaPanel";
 import OrdersBoard from "./OrdersBoard";
 import PasswordPanel from "./PasswordPanel";
 import ProductsPanel from "./ProductsPanel";
@@ -110,6 +111,7 @@ export default function AdminDashboard() {
         {section === "ajustes" && (
           <>
             <div className="panel-head"><h1>Ajustes</h1></div>
+            <MfaPanel showToast={showToast} />
             <PasswordPanel showToast={showToast} />
             <LogoPanel showToast={showToast} />
             {exits}

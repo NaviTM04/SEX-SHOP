@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { supabase } from "../../utils/supabase";
+import { MFA_ERRORS, verifiedFactor, verifyMfaCode } from "../../utils/mfa";
 
 const MIN_LENGTH = 12;
-const EMPTY = { current: "", next: "", repeat: "" };
+const EMPTY = { current: "", next: "", repeat: "", code: "" };
 
 const ERRORS = {
   invalid_credentials: ["current", "La contraseña actual no es correcta."],
   same_password: ["next", "La contraseña nueva debe ser distinta de la actual."],
   weak_password: ["next", "Elige una contraseña más segura."],
-  over_request_rate_limit: ["form", "Hiciste varios intentos seguidos. Espera unos minutos y vuelve a probar."],
+  over_request_rate_limit: ["form", MFA_ERRORS.over_request_rate_limit],
+  mfa_verification_failed: ["code", MFA_ERRORS.mfa_verification_failed],
+  mfa_challenge_expired: ["code", MFA_ERRORS.mfa_challenge_expired],
 };
 
 export default function PasswordPanel({ showToast }) {
@@ -16,19 +19,21 @@ export default function PasswordPanel({ showToast }) {
   const [error, setError] = useState(null);
   const [visible, setVisible] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [factorId, setFactorId] = useState(null);
 
-  const field = (name, label, autoComplete) => (
+  const field = (name, label, autoComplete, extra) => (
     <label className="admin-password-field">
       <span>{label}</span>
       <input
         name={name}
-        type={visible ? "text" : "password"}
+        type={visible || name === "code" ? "text" : "password"}
         value={values[name]}
         onChange={(event) => { setValues((all) => ({ ...all, [name]: event.target.value })); setError(null); }}
         autoComplete={autoComplete}
         aria-invalid={error?.[0] === name || undefined}
         aria-describedby={error?.[0] === name ? "admin-password-error" : undefined}
         required
+        {...extra}
       />
     </label>
   );
@@ -47,9 +52,19 @@ export default function PasswordPanel({ showToast }) {
       const email = data.session?.user?.email;
       if (!email) throw new Error("Tu sesión terminó. Sal del panel y vuelve a entrar.");
 
+      // Se vuelve a mirar aquí: la verificación en dos pasos pudo activarse con el panel abierto.
+      const factor = await verifiedFactor();
+      if (factor && !/^\d{6}$/.test(values.code)) {
+        setFactorId(factor.id);
+        setError(["code", "Escribe el código de 6 números de tu celular."]);
+        return;
+      }
+
       // Se pide la actual para que nadie la cambie desde un panel que quedó abierto.
       const check = await supabase.auth.signInWithPassword({ email, password: values.current });
       if (check.error) throw check.error;
+      // Volver a entrar deja la sesión con un solo paso: falta el código.
+      if (factor) await verifyMfaCode(factor.id, values.code);
       const update = await supabase.auth.updateUser({ password: values.next });
       if (update.error) throw update.error;
 
@@ -78,6 +93,7 @@ export default function PasswordPanel({ showToast }) {
         {field("current", "Contraseña actual", "current-password")}
         {field("next", "Contraseña nueva", "new-password")}
         {field("repeat", "Repite la contraseña nueva", "new-password")}
+        {factorId && field("code", "Código de tu celular", "one-time-code", { inputMode: "numeric", maxLength: 6 })}
         <label className="admin-password-show">
           <input type="checkbox" checked={visible} onChange={() => setVisible(!visible)} />
           Mostrar contraseñas

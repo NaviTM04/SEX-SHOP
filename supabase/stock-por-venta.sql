@@ -27,6 +27,11 @@ BEGIN
   IF v_order.payment_status = 'refunded' AND p_status <> 'refunded' THEN RETURN 'ignored'; END IF;
   IF v_order.payment_status = 'paid' AND p_status NOT IN ('paid', 'refunded') THEN RETURN 'ignored'; END IF;
 
+  -- Con dos cobros del mismo pedido manda el primero: devolver el segundo no lo anula.
+  IF v_order.payment_status = 'paid' AND v_order.payment_reference IS DISTINCT FROM p_reference THEN
+    RETURN CASE WHEN p_status = 'paid' THEN 'duplicate' ELSE 'ignored' END;
+  END IF;
+
   IF p_status = 'paid' AND v_order.payment_status <> 'paid' AND v_order.stock_deducted_at IS NULL THEN
     FOR v_item IN
       SELECT (item ->> 'id')::bigint AS product_id,

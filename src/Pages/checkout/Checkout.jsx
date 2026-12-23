@@ -9,6 +9,7 @@ import { FREE_SHIPPING_FROM } from "../../utils/shipping";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import {
   clearMercadoPagoReturn,
+  confirmMercadoPagoReturn,
   createMercadoPagoPreference,
   createSimulatedPayment,
   isPaymentSimulation,
@@ -67,20 +68,15 @@ export default function Checkout() {
   const shippingLabel = freeShipping ? "Gratis" : "Por confirmar";
   const [form, setForm] = useState(initialForm);
   const [returnInfo] = useState(() => readMercadoPagoReturn());
-  const [submitted, setSubmitted] = useState(
-    () => returnInfo.status === "approved" || returnInfo.status === "pending" || returnInfo.status === "in_process"
-  );
-  const [orderReference, setOrderReference] = useState(returnInfo.orderId);
-  const [completedPaymentStatus, setCompletedPaymentStatus] = useState(() => {
-    if (returnInfo.status === "approved") return "paid";
-    if (returnInfo.status === "pending" || returnInfo.status === "in_process") return "processing";
-    return "";
-  });
+  const returning = ["approved", "pending", "in_process"].includes(returnInfo.status);
+  const [submitted, setSubmitted] = useState(returning);
+  const [orderReference, setOrderReference] = useState("");
+  const [completedPaymentStatus, setCompletedPaymentStatus] = useState(returning ? "checking" : "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const checkoutAttemptRef = useRef(null);
   const handledReturnRef = useRef(false);
 
-  // Al volver de Mercado Pago, muestra el resultado del pago.
+  // Al volver de Mercado Pago, el resultado sale del pedido guardado y no de la dirección.
   useEffect(() => {
     if (handledReturnRef.current) return;
 
@@ -88,38 +84,26 @@ export default function Checkout() {
     if (!status && !orderId) return;
 
     handledReturnRef.current = true;
+    clearMercadoPagoReturn();
 
-    if (orderId) setOrderReference(orderId);
-
-    if (status === "approved") {
-      setCompletedPaymentStatus("paid");
-      setSubmitted(true);
-      clearCart();
-      clearMercadoPagoReturn();
-      showToast({
-        title: "Pago confirmado",
-        message: "Mercado Pago aprobó tu pago correctamente.",
-        type: "success",
-      });
-    } else if (status === "pending" || status === "in_process") {
-      setCompletedPaymentStatus("processing");
-      setSubmitted(true);
-      clearCart();
-      clearMercadoPagoReturn();
-      showToast({
-        title: "Pago en proceso",
-        message: "Mercado Pago está confirmando el pago. Guarda la referencia de tu pedido.",
-        type: "info",
-      });
-    } else if (status) {
-      clearMercadoPagoReturn();
-      showToast({
-        title: "El pago no se completó",
-        message: "No se realizó ningún cobro. Puedes intentarlo nuevamente.",
-        type: "error",
-      });
+    if (!returning) {
+      if (status) {
+        showToast({
+          title: "El pago no se completó",
+          message: "No se realizó ningún cobro. Puedes intentarlo nuevamente.",
+          type: "error",
+        });
+      }
+      return;
     }
-  }, [clearCart, returnInfo, showToast]);
+
+    confirmMercadoPagoReturn(supabase, orderId).catch(() => "unverified").then((result) => {
+      setCompletedPaymentStatus(result);
+      if (result === "unverified") return;
+      setOrderReference(orderId);
+      clearCart();
+    });
+  }, [clearCart, returnInfo, returning, showToast]);
 
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
@@ -270,16 +254,18 @@ export default function Checkout() {
   }
 
   if (submitted) {
-    const processing = completedPaymentStatus === "processing";
+    const waiting = ["checking", "processing", "unverified"].includes(completedPaymentStatus);
     const [title, message] = {
       paid: ["Pago confirmado", "Tu pago fue confirmado correctamente."],
       processing: ["Pago en proceso", "Mercado Pago está confirmando el pago. Guarda la referencia de tu pedido."],
+      checking: ["Comprobando tu pago", "Espera unos segundos y no cierres esta página."],
+      unverified: ["No pudimos verificar este pago", "Si pagaste, no vuelvas a hacerlo: revisa el comprobante que te envió Mercado Pago y escríbenos."],
       simulated: ["Pedido preparado", "La simulación se completó correctamente. No se realizó ningún cobro."],
     }[completedPaymentStatus] ?? ["Pedido preparado", "Hemos preparado tu pedido."];
 
     return (
-      <section className="checkout-page checkout-done">
-        <i className={processing ? "is-waiting" : ""} aria-hidden="true">{processing ? <Clock size={38} /> : <Check size={40} />}</i>
+      <section className="checkout-page checkout-done" aria-live="polite">
+        <i className={waiting ? "is-waiting" : ""} aria-hidden="true">{waiting ? <Clock size={38} /> : <Check size={40} />}</i>
         <h1>{title}</h1>
         <p>{message}</p>
         {orderReference && <p className="checkout-code">Referencia de tu pedido<b>{orderReference}</b></p>}

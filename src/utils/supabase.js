@@ -46,8 +46,8 @@ export async function uploadProductImage(file) {
     return URL.createObjectURL(file);
   }
 
-  const fileExt = file.name.split(".").pop();
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+  // La extensión sale del tipo de imagen, no del nombre que trae el archivo.
+  const fileName = `${Date.now()}-${crypto.randomUUID()}.${file.type.split("/")[1]}`;
   const filePath = `products/${fileName}`;
 
   const { error: uploadError } = await supabase.storage
