@@ -55,9 +55,10 @@ export default function AdminDashboard() {
   const requested = params.get("seccion");
   const section = SECTIONS.some(([id]) => id === requested) ? requested : "pedidos";
   const orderId = params.get("pedido");
+  const editing = params.get("editar");
 
   useEffect(() => { if (isAuthenticated) refreshOrders(); }, [isAuthenticated, refreshOrders]);
-  useEffect(() => { window.scrollTo(0, 0); }, [section, orderId]);
+  useEffect(() => { window.scrollTo(0, 0); }, [section, orderId, editing]);
 
   useEffect(() => {
     if (!isAuthenticated || !supabase) return;
@@ -66,6 +67,8 @@ export default function AdminDashboard() {
   }, [isAuthenticated]);
 
   const selectOrder = useCallback((id) => setParams(id ? { seccion: "pedidos", pedido: id } : { seccion: "pedidos" }), [setParams]);
+
+  const editProduct = (id) => setParams(id ? { seccion: "productos", editar: id } : { seccion: "productos" });
 
   const logout = () => {
     supabase?.auth.signOut();
@@ -102,7 +105,7 @@ export default function AdminDashboard() {
       <div className="panel-body">
         {!isSupabaseConfigured && <p className="panel-note">La tienda no está conectada a Supabase: los cambios solo se guardan en este navegador.</p>}
         {section === "pedidos" && <OrdersBoard orders={paidOrders} unconfirmedCount={orders.length - paidOrders.length} selectedId={orderId} onSelect={selectOrder} />}
-        {section === "productos" && <ProductsPanel />}
+        {section === "productos" && <ProductsPanel editing={editing} onEdit={editProduct} />}
         {section === "reclamos" && <ClaimsPanel onPending={setPendingClaims} />}
         {section === "ajustes" && (
           <>

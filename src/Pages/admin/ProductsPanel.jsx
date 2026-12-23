@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { CATALOG_CATEGORIES, isSupabaseConfigured } from "../../utils/supabase";
 import { useShop } from "../../context/ShopContext";
-import ProductFormModal from "./ProductFormModal";
+import ProductEditor from "./ProductEditor";
 
 const soles = (amount) => `S/ ${Number(amount).toFixed(2)}`;
 const LOW_STOCK = 5;
@@ -12,30 +12,24 @@ function Stock({ amount }) {
   return <span className={`panel-stock${count <= 0 ? " is-out" : count <= LOW_STOCK ? " is-low" : ""}`}>{count <= 0 ? "Agotado" : count <= LOW_STOCK ? `Quedan ${count}` : `${count} en stock`}</span>;
 }
 
-export default function ProductsPanel() {
-  const { showToast, customProducts, addCustomProduct, updateCustomProduct, deleteCustomProduct, refreshProducts, isProductsLoading } = useShop();
+export default function ProductsPanel({ editing, onEdit }) {
+  const { showToast, customProducts, deleteCustomProduct, refreshProducts, isProductsLoading } = useShop();
   const [term, setTerm] = useState("");
   const [category, setCategory] = useState("all");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
-
-  const openModal = (product) => { setEditing(product); setIsModalOpen(true); };
-
-  const save = async (productData, id) => {
-    if (id) {
-      await updateCustomProduct(id, productData);
-      showToast({ title: "Producto actualizado", message: `Se guardaron los cambios de "${productData.name}".`, type: "success" });
-    } else {
-      await addCustomProduct(productData);
-      showToast({ title: "Producto publicado", message: `"${productData.name}" ya está visible en su categoría.`, type: "success" });
-    }
-  };
 
   const remove = async (product) => {
     if (!window.confirm(`¿Eliminar "${product.name}"? No podrás recuperarlo.`)) return;
-    await deleteCustomProduct(product.id);
+    try {
+      await deleteCustomProduct(product.id);
+    } catch {
+      showToast({ title: "No se pudo eliminar", message: "Revisa tu conexión e inténtalo de nuevo.", type: "error" });
+      return;
+    }
     showToast({ title: "Producto eliminado", message: `"${product.name}" ya no está en el catálogo.`, type: "info" });
   };
+
+  const product = editing && customProducts.find((item) => String(item.id) === editing);
+  if (editing === "nuevo" || product) return <ProductEditor key={editing} product={product || null} onClose={() => onEdit(null)} />;
 
   const query = term.trim().toLowerCase();
   const list = customProducts.filter((product) =>
@@ -49,7 +43,7 @@ export default function ProductsPanel() {
           <h1>Productos</h1>
           <p>{list.length} {list.length === 1 ? "producto" : "productos"}</p>
         </div>
-        <button type="button" className="panel-btn" onClick={() => openModal(null)}><Plus size={18} /> Nuevo producto</button>
+        <button type="button" className="panel-btn" onClick={() => onEdit("nuevo")}><Plus size={18} /> Nuevo producto</button>
       </div>
       <div className="panel-tools">
         <label className="panel-search"><Search size={18} />
@@ -82,13 +76,12 @@ export default function ProductsPanel() {
               <Stock amount={product.stock} />
             </p>
             <div>
-              <button type="button" className="panel-btn is-quiet" aria-label={`Editar ${product.name}`} onClick={() => openModal(product)}><Pencil size={16} /> Editar</button>
+              <button type="button" className="panel-btn is-quiet" aria-label={`Editar ${product.name}`} onClick={() => onEdit(product.id)}><Pencil size={16} /> Editar</button>
               <button type="button" className="panel-icon" aria-label={`Eliminar ${product.name}`} title="Eliminar" onClick={() => remove(product)}><Trash2 size={18} /></button>
             </div>
           </li>
         ))}
       </ul>
-      <ProductFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={save} editingProduct={editing} />
     </>
   );
 }

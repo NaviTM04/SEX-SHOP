@@ -169,10 +169,10 @@ export function ShopProvider({ children }) {
 
   // Función para editar producto
   const updateCustomProduct = async (id, updatedData) => {
-    const payload = {
-      ...updatedData,
-      images: normalizeProductImages(updatedData.images),
-    };
+    // Admite cambios parciales: sin fotos nuevas, no se toca la galería.
+    const payload = updatedData.images
+      ? { ...updatedData, images: normalizeProductImages(updatedData.images) }
+      : updatedData;
 
     if (isSupabaseConfigured && supabase && typeof id === "number") {
       try {
