@@ -500,13 +500,6 @@ html:has(.age-gate[open]) {
   }
 }
 
-.account-decoration .cat-hero-pause {
-  position: absolute;
-  top: 14px;
-  bottom: auto;
-  z-index: 3;
-}
-
 /* Políticas de privacidad y de cookies: índice fijo y texto continuo. */
 .policy-page {
   --policy-accent: light-dark(rgb(165 0 28), rgb(255 133 154));
@@ -694,43 +687,6 @@ html:has(.age-gate[open]) {
   color: rgb(74 48 0);
   font-size: .9em;
   font-weight: 700;
-}
-
-.account-privacy-note {
-  margin-top: 10px;
-  color: #71636b;
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.account-page .account-form .account-consent {
-  letter-spacing: normal;
-  text-transform: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 16px 0 4px;
-  color: #71636b;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.account-consent input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  accent-color: rgb(181 18 47);
-}
-
-.account-privacy-note a,
-.account-consent a {
-  color: light-dark(rgb(165 0 28), rgb(255 133 154));
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 @media (max-width: 860px) {
@@ -1223,7 +1179,7 @@ html.motion-ready .shipping-route li.motion-reveal.is-revealed::after {
   --pay-border: light-dark(rgb(234 221 224), rgb(66 55 59));
   padding: 56px 24px 88px;
   overflow: hidden;
-  background: light-dark(rgb(255 255 255), rgb(32 25 29));
+  background: light-dark(rgb(255 255 255), rgb(20 13 16));
   color: var(--pay-ink);
 }
 
@@ -1623,7 +1579,7 @@ html.motion-ready .shipping-route li.motion-reveal.is-revealed::after {
   --claim-muted: light-dark(rgb(105 91 96), rgb(200 191 194));
   --claim-accent: light-dark(rgb(165 0 28), rgb(255 133 154));
   padding: 48px 24px 88px;
-  background: light-dark(rgb(247 238 240), rgb(32 25 29));
+  background: light-dark(rgb(247 238 240), rgb(20 13 16));
   color: var(--claim-ink);
 }
 

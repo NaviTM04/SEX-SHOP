@@ -1,0 +1,59 @@
+/* Modo oscuro: ajustes que la conversión automática (storefrontTheme.js) no puede deducir. */
+
+/* Cambio de modo: círculo que se abre desde el botón. */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-switching::view-transition-old(root) { animation: none; }
+.theme-switching::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: theme-reveal 520ms cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+  to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); }
+}
+
+/* Cabecera: el buscador y el botón de modo vuelven a distinguirse del fondo. */
+:root[data-theme="dark"] .header--storefront { border-bottom: 1px solid rgb(54 38 45); }
+:root[data-theme="dark"] .header--storefront .search-box { background: rgb(39 27 32); box-shadow: inset 0 0 0 1px rgb(84 62 71); }
+:root[data-theme="dark"] .header--storefront .search-box:focus-within { box-shadow: 0 0 0 2px rgb(255 133 158); }
+:root[data-theme="dark"] .header--storefront .search-box input { background: transparent; color: rgb(255 244 246); }
+:root[data-theme="dark"] .header--storefront .search-box input::placeholder { color: rgb(190 167 175); }
+:root[data-theme="dark"] .header--storefront .logo__image { filter: brightness(1.35) saturate(1.1); }
+@media (min-width: 1001px) {
+  :root[data-theme="dark"] .desktop-theme-control .theme-toggle { border-color: rgb(118 80 92); background: rgb(45 32 37); color: rgb(255 214 222); }
+  :root[data-theme="dark"] .store-home .store-hero-copy--desktop .store-hero-button { background: rgb(255 255 255); color: rgb(43 6 20); }
+}
+
+/* Banners rosados: de noche pasan a vino, sin deslumbrar. */
+:root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) { --hero-bg: 46 12 24 !important; background: rgb(var(--hero-bg)); }
+:root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) :is(h1, .cat-hero-subtitle) { color: rgb(255 244 246); }
+:root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) :is(h1 .cat-hero-title-text span, .cat-hero-eyebrow) { color: rgb(255 150 171); }
+:root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) .cat-hero-eyebrow span { background: rgb(255 150 171); }
+:root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) .cat-hero-video { filter: brightness(.76) saturate(1.05); }
+
+/* Las fotos de producto necesitan fondo claro, pero no blanco puro. */
+:root[data-theme="dark"] :is(.vitrina-photo, .pd-thumb, .pd-main-photo, .pd-related-photo, .cart-recommendation-image, .cart-product-image, .cd-thumb),
+:root[data-theme="dark"] .store-home :is(.store-product-photo, .store-promo-photo) { filter: brightness(.9); }
+:root[data-theme="dark"] .about-store-heart { background: rgb(74 34 47); box-shadow: none; }
+
+/* Hoja de reclamación: oscura en pantalla; al imprimir sigue siendo papel blanco. */
+@media screen {
+  :root[data-theme="dark"] .claim-sheet {
+    --sheet-ink: rgb(255 244 246);
+    --sheet-muted: rgb(205 184 191);
+    --sheet-line: rgb(68 50 58);
+    background: rgb(33 23 27);
+    box-shadow: 0 0 0 1px rgb(54 38 45);
+    color-scheme: dark;
+  }
+  :root[data-theme="dark"] .claim-field :is(input, select, textarea) { border-color: rgb(140 112 122); background: rgb(20 13 16); }
+  :root[data-theme="dark"] .claim-choices label { border-color: rgb(140 112 122); }
+  :root[data-theme="dark"] .claim-choices label:has(:checked) { border-color: rgb(255 133 158); background: rgb(64 26 38); box-shadow: inset 0 0 0 1px rgb(255 133 158); }
+  :root[data-theme="dark"] .claim-choices input { accent-color: rgb(255 133 158); }
+  :root[data-theme="dark"] .claim-submit .claim-error { color: rgb(255 133 158); }
+}
+
+/* Campos con borde visible y precios legibles. */
+:root[data-theme="dark"] .checkout-reference :is(input:not([type="radio"], [type="checkbox"]), select, textarea) { border-color: rgb(112 86 96); }
+:root[data-theme="dark"] .saved-price strong { color: rgb(255 133 158); }
+:root[data-theme="dark"] .category-sheet-tile { filter: brightness(.86); }

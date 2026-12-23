@@ -1,5 +1,5 @@
 .help {
-  --help-bg: light-dark(rgb(255 255 255), rgb(33 24 28));
+  --help-bg: light-dark(rgb(255 255 255), rgb(20 13 16));
   --help-ink: light-dark(rgb(31 16 20), rgb(247 238 241));
   --help-soft: light-dark(rgb(100 70 78), rgb(205 184 191));
   --help-line: light-dark(rgb(236 222 226), rgb(72 52 59));

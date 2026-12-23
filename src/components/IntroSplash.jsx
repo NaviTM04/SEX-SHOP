@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Heart } from "lucide-react";
 import SilkWaves from "./SilkWaves";
+import SnakeApple from "./SnakeApple";
+import { LINES, STAR, WORDMARK } from "../data/snakeLogo";
 import silkMobile from "../assets/loading-silk-mobile.jpg";
 import silkDesktop from "../assets/loading-silk.jpg";
-import heartLogo from "../assets/CorazonDiabolico.webp";
 
-const SPLASH_DURATION = 2000;
+const SPLASH_DURATION = 3000;
 const SPLASH_FADE = 320;
-const LOADING_HEARTS = [0, 1, 2, 3, 4];
 
 export default function IntroSplash({ onFinish }) {
   const [isVisible, setIsVisible] = useState(true);
@@ -43,24 +42,18 @@ export default function IntroSplash({ onFinish }) {
     >
       <SilkWaves mobile={silkMobile} desktop={silkDesktop} />
       <div className="intro-splash__stage">
-        <img
-          className="intro-splash__logo"
-          src={heartLogo}
-          alt=""
-          aria-hidden="true"
-        />
+        <SnakeApple className="intro-splash__logo" />
 
-        <p className="intro-splash__wordmark">Osadía</p>
+        <svg className="intro-splash__wordmark" viewBox="674 122 874 180" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+          <path d={WORDMARK} />
+        </svg>
         <p className="intro-splash__slogan">Explora tu lado más audaz</p>
 
-        <div className="intro-splash__loader" aria-hidden="true">
-          {LOADING_HEARTS.map((heart) => (
-            <span key={heart} className="intro-splash__heart" style={{ "--heart": heart }}>
-              <Heart />
-              <Heart className="intro-splash__heart-fill" />
-            </span>
-          ))}
-        </div>
+        <svg className="intro-splash__loader" viewBox="704 300 806 106" fill="currentColor" aria-hidden="true">
+          <path className="intro-splash__track" d={LINES.join("")} />
+          <path className="intro-splash__lines" d={LINES.join("")} />
+          <path className="intro-splash__star" d={STAR} />
+        </svg>
       </div>
     </div>
   );

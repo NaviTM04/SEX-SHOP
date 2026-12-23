@@ -1,0 +1,95 @@
+/* Mi cuenta: el formulario y el video son dos puertas que se cruzan al crear una cuenta. */
+.access {
+  --ink: light-dark(rgb(31 16 20), rgb(255 244 246));
+  --soft: light-dark(rgb(100 70 78), rgb(205 184 191));
+  --line: light-dark(rgb(168 142 150), rgb(140 112 122));
+  --field: light-dark(rgb(255 255 255), rgb(20 13 16));
+  --accent: light-dark(rgb(184 0 32), rgb(255 133 158));
+  display: grid;
+  min-height: calc(100vh - 170px);
+  place-items: center;
+  padding: 28px 24px 40px;
+  background: light-dark(rgb(250 243 245), rgb(20 13 16));
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+.access-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(1040px, 100%);
+  min-height: 600px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: light-dark(rgb(255 255 255), rgb(33 23 27));
+  box-shadow: 0 24px 60px rgb(60 0 14 / 14%);
+}
+.access-main, .access-door { transition: transform 620ms cubic-bezier(.6, 0, .2, 1); }
+.access-main { display: grid; align-content: center; padding: 34px clamp(24px, 4vw, 56px); }
+.access :is(h1, h2) { margin: 0; color: inherit; font: 700 32px/1.1 var(--font-body); letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.access-form, .access-profile { display: grid; gap: 14px; }
+.access-form h1 { margin-bottom: 4px; }
+.access-lead { margin: -6px 0 6px; color: var(--soft); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.access-field { display: grid; gap: 6px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.access-field > span:first-child { display: flex; justify-content: space-between; gap: 12px; }
+.access-field small { color: var(--soft); font-size: 13px; font-weight: 500; }
+.access-box { display: flex; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+.access-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.access-box input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px; outline: 0; background: transparent; color: var(--ink); font: 500 16px var(--font-body); }
+.access-box button { display: grid; width: 48px; flex: none; place-items: center; color: var(--soft); }
+
+.access-submit, .access-secondary { display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; font: 700 16px var(--font-body); }
+.access-submit { background: rgb(184 0 32); color: rgb(255 255 255); }
+.access-submit:hover { background: rgb(150 0 26); }
+.access-secondary { border-color: var(--line); background: var(--field); color: var(--ink); font-size: 15px; font-weight: 600; }
+.access-secondary:hover { border-color: var(--accent); }
+.access button:disabled { cursor: progress; opacity: .65; }
+.access :is(button, a):focus-visible, .access-consent input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.access-forgot { justify-self: end; min-height: 30px; color: var(--accent); font: 600 14px var(--font-body); text-decoration: underline; text-underline-offset: 3px; }
+.access-note { margin: -4px 0 0; color: var(--soft); font-size: 13px; line-height: 1.5; text-align: center; }
+.access :is(.access-note, .access-consent) a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.access-divider { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 13px; }
+.access-divider::before, .access-divider::after { height: 1px; flex: 1; background: var(--line); opacity: .5; content: ""; }
+.access-consent { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.45; }
+.access-consent input { width: 20px; height: 20px; flex: none; accent-color: rgb(184 0 32); }
+.access-switch { display: none; }
+
+.access-avatar { display: grid; width: 84px; height: 84px; place-items: center; overflow: hidden; border-radius: 50%; background: light-dark(rgb(251 232 236), rgb(70 34 45)); color: var(--accent); }
+.access-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.access-signout { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; color: var(--soft); font: 600 14px var(--font-body); }
+
+.access-door { --accent: rgb(255 255 255); position: relative; display: flex; align-items: flex-end; isolation: isolate; overflow: hidden; background: rgb(80 0 14); color: rgb(255 255 255); }
+.access-video { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.access-door::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, rgb(38 0 8 / 94%) 12%, rgb(38 0 8 / 60%) 46%, transparent 74%); content: ""; }
+.access-door .cat-hero-pause { top: 14px; bottom: auto; }
+.access-copy { width: 100%; padding: 40px; animation: access-in 420ms ease-out .2s both; }
+.access-copy h2 { font-size: 34px; }
+.access-copy p { margin: 14px 0 24px; font-size: 16px; line-height: 1.5; }
+.access-copy .access-slogan { display: none; }
+.access-copy ul { display: grid; gap: 12px; margin: 20px 0 26px; padding: 0; list-style: none; font-size: 16px; }
+.access-copy li { display: flex; align-items: center; gap: 11px; }
+.access-copy li svg { flex: none; }
+.access-copy button { min-height: 50px; padding: 0 26px; border: 1.5px solid rgb(255 255 255); border-radius: 10px; color: rgb(255 255 255); font: 700 15px var(--font-body); }
+.access-copy button:hover { background: rgb(255 255 255); color: rgb(110 0 22); }
+@keyframes access-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 801px) {
+  .access-card[data-register="true"] .access-main { transform: translateX(100%); }
+  .access-card[data-register="true"] .access-door { transform: translateX(-100%); }
+}
+
+@media (max-width: 800px) {
+  .access { min-height: 0; padding: 14px 14px 28px; }
+  .access-card { display: flex; min-height: 0; flex-direction: column-reverse; }
+  .access-main { padding: 24px 20px 28px; }
+  .access-door { min-height: 124px; }
+  .access-copy { padding: 18px 20px; }
+  .access-copy h2, .access-copy .access-slogan { display: block; margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .access-copy :is(ul, p:not(.access-slogan), button), .access-copy .access-slogan ~ h2 { display: none; }
+  .access-switch { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .access-main, .access-door { transition: none; }
+  .access-copy { animation: none; }
+}

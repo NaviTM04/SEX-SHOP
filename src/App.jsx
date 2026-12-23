@@ -47,6 +47,7 @@ import "./App.css";
 import "./HomeReference.css";
 import "./Storefront.css";
 import "./StorefrontRefinements.css";
+import "./DarkTheme.css";
 
 function App() {
   const { pathname } = useLocation();

@@ -1,6 +1,7 @@
 import CategoriesMenu, { MobileCategoriesSheet } from "./CategoriesMenu";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Moon, Sun,
   Search,
@@ -93,11 +94,31 @@ function Header() {
     return () => window.removeEventListener("scroll", update);
   }, []);
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
-  function toggleTheme() {
+  function toggleTheme(event) {
     const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    const apply = () => {
+      root.dataset.theme = theme;
+      flushSync(() => setDark(!dark));
+    };
     try { localStorage.setItem("osadia-theme", theme); } catch { /* Private browsing */ }
-    setDark(!dark);
+
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+
+    // El nuevo modo se abre en círculo desde el botón que se pulsó.
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    root.style.setProperty("--theme-x", `${x}px`);
+    root.style.setProperty("--theme-y", `${y}px`);
+    root.style.setProperty("--theme-r", `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`);
+    root.classList.add("theme-switching");
+    const transition = document.startViewTransition(apply);
+    transition.ready.catch(() => { /* El navegador omitió la animación; el modo ya cambió. */ });
+    transition.finished.finally(() => root.classList.remove("theme-switching"));
   }
   const { favorites, cartCount, customProducts, openCartDrawer, openFavoritesDrawer } = useShop();
   const { pathname } = useLocation();
@@ -169,7 +190,7 @@ function Header() {
   ];
 
   const themeButton = (
-    <button className="theme-toggle" type="button" aria-label="Modo oscuro" title={dark ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={dark} onClick={toggleTheme}>{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span className="theme-toggle-label">Modo oscuro</span></button>
+    <button className="theme-toggle" type="button" aria-label={dark ? "Modo claro" : "Modo oscuro"} title={dark ? "Activar modo claro" : "Activar modo oscuro"} onClick={toggleTheme}>{dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span className="theme-toggle-label">{dark ? "Modo claro" : "Modo oscuro"}</span></button>
   );
   return (
     <header data-compact={scrollingDown} className={`header${isAdmin ? "" : " header--storefront"}${isCatalogPage || isSearchPage ? " header--catalog-sticky" : ""}${isCheckout ? " header--checkout" : ""}${isCartPage ? " header--cart-page" : ""}`}>

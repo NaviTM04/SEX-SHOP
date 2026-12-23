@@ -214,8 +214,3 @@
     max-width: 62%;
   }
 }
-
-/* El banner con producto conserva su fondo rosado también en modo oscuro. */
-:root[data-theme="dark"] .cat-hero--product {
-  color-scheme: light;
-}

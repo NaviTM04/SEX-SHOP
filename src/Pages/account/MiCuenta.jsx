@@ -1,20 +1,46 @@
-import { useEffect, useState } from "react";
-import {
-  UserRound,
-  LockKeyhole,
-  Mail,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-  ArrowRight,
-  LogOut,
-} from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { Eye, EyeOff, Heart, LogOut, Mail, Package, ShieldCheck, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import accountPoster from "../../assets/cuenta-video.webp";
 import accountVideo from "../../assets/cuenta-video.mp4";
 import LoopVideo from "../../components/LoopVideo";
+import "./MiCuenta.css";
+
+// Supabase responde en inglés: se traducen los avisos más frecuentes.
+const AUTH_MESSAGES = {
+  invalid_credentials: "El correo o la contraseña no son correctos.",
+  email_not_confirmed: "Confirma tu cuenta con el enlace que enviamos a tu correo.",
+  user_already_exists: "Ya existe una cuenta con ese correo. Entra o recupera tu contraseña.",
+  weak_password: "Elige una contraseña más segura.",
+  over_email_send_rate_limit: "Hiciste varios intentos seguidos. Espera unos minutos y vuelve a probar.",
+};
+const authMessage = (error, fallback) => AUTH_MESSAGES[error.code] || error.message || fallback;
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.500H24v8.500h11.800a10 10 0 0 1-4.400 6.600v5.500h7.100C42.700 36.800 45 31.200 45 24.500z" />
+      <path fill="#34A853" d="M24 46c6 0 11-2 14.500-5.400l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.500-3.800-12.200-9H4.500v5.700A22 22 0 0 0 24 46z" />
+      <path fill="#FBBC05" d="M11.800 28.200a13 13 0 0 1 0-8.400v-5.700H4.500a22 22 0 0 0 0 19.800z" />
+      <path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.500 14.100l7.300 5.700c1.700-5.200 6.500-9 12.200-9z" />
+    </svg>
+  );
+}
+
+function AccessField({ label, hint, children, ...input }) {
+  const id = useId();
+  return (
+    <div className="access-field">
+      <span><label htmlFor={id}>{label}</label>{hint && <small id={`${id}-hint`}>{hint}</small>}</span>
+      <span className="access-box">
+        <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
+        {children}
+      </span>
+    </div>
+  );
+}
 
 function MiCuenta() {
   const [mostrarPassword, setMostrarPassword] = useState(false);
@@ -206,7 +232,7 @@ function MiCuenta() {
       console.error("Error en autenticación por correo:", error);
       showToast({
         title: isRegistering ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión",
-        message: error.message || "Verifica tus datos e inténtalo nuevamente.",
+        message: authMessage(error, "Verifica tus datos e inténtalo nuevamente."),
         type: "error",
       });
     } finally {
@@ -249,7 +275,7 @@ function MiCuenta() {
     } catch (error) {
       showToast({
         title: "No se pudo enviar el enlace",
-        message: error.message || "Inténtalo nuevamente.",
+        message: authMessage(error, "Inténtalo nuevamente."),
         type: "error",
       });
     } finally {
@@ -305,6 +331,8 @@ function MiCuenta() {
     }
   };
 
+  // Al comprar sin cuenta se crea una sesión anónima: no cuenta como haber entrado.
+  const account = session?.user?.is_anonymous ? null : session;
   const profileName =
     session?.user?.user_metadata?.full_name ||
     session?.user?.user_metadata?.name ||
@@ -315,248 +343,169 @@ function MiCuenta() {
     session?.user?.user_metadata?.picture ||
     "";
 
+  const isAccountOpen = Boolean(account) && !isRecoveryMode;
+  const showsAccess = !account && !isRecoveryMode;
+  const switchMode = () => setIsRegistering((current) => !current);
+  const passwordType = mostrarPassword ? "text" : "password";
+  const passwordToggle = (
+    <button
+      type="button"
+      onClick={() => setMostrarPassword(!mostrarPassword)}
+      aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+    >
+      {mostrarPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+    </button>
+  );
+  const privacyLink = <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>;
+
   return (
-    <section className="account-page">
-      <div className="account-container">
-        <div className="account-decoration">
-          <div className="account-decoration-overlay" />
-          <LoopVideo className="account-decoration-image" video={accountVideo} poster={accountPoster} position="center bottom" />
-          <div className="account-decoration-content">
-            <h2>Tu placer, <span>sin límites.</span></h2>
-          </div>
-        </div>
-
-        <div className="account-form-container">
-          <div className="account-heading">
-            <div className="account-icon">
-              <UserRound size={27} />
-            </div>
-
-            <span className="account-eyebrow">TU ESPACIO PERSONAL</span>
-             <h1>
-               {isRecoveryMode ? "Restablece tu contraseña" : isRegistering ? "Crea tu cuenta" : "Bienvenido de nuevo"}
-             </h1>
-             <p>
-               {isRecoveryMode
-                 ? "Elige una nueva contraseña segura para recuperar el acceso."
-                 : isRegistering
-                 ? "Regístrate para consultar tus pedidos, favoritos y beneficios."
-                 : "Accede a tu cuenta para consultar tus pedidos, favoritos y beneficios."}
-             </p>
-          </div>
-
-           {isRecoveryMode ? (
-             <form className="account-form account-recovery-form" onSubmit={handleUpdatePassword}>
-               <div className="account-recovery-message">
-                 <ShieldCheck size={22} />
-                 <p>El enlace es válido. Define una nueva contraseña para continuar.</p>
-               </div>
-
-               <label htmlFor="recovery-password">Nueva contraseña</label>
-               <div className="account-input">
-                 <LockKeyhole size={19} />
-                 <input
-                   id="recovery-password"
-                   type={mostrarPassword ? "text" : "password"}
-                   placeholder="Ingresa tu nueva contraseña"
-                   value={recoveryPassword}
-                   onChange={(event) => setRecoveryPassword(event.target.value)}
-                   autoComplete="new-password"
-                   required
-                 />
-               </div>
-
-               <label htmlFor="recovery-confirmation">Confirmar contraseña</label>
-               <div className="account-input">
-                 <LockKeyhole size={19} />
-                 <input
-                   id="recovery-confirmation"
-                   type={mostrarPassword ? "text" : "password"}
-                   placeholder="Repite tu nueva contraseña"
-                   value={recoveryConfirmation}
-                   onChange={(event) => setRecoveryConfirmation(event.target.value)}
-                   autoComplete="new-password"
-                   required
-                 />
-               </div>
-
-               <button type="submit" className="account-submit" disabled={isRecoverySaving}>
-                 {isRecoverySaving ? "Guardando..." : "Guardar nueva contraseña"}
-                 {!isRecoverySaving && <ArrowRight size={17} />}
-               </button>
-             </form>
-           ) : session ? (
-            <div className="account-signed-in">
-              <div className="account-profile-avatar">
-                {profileAvatar ? (
-                  <img src={profileAvatar} alt={`Foto de perfil de ${profileName}`} />
-                ) : (
-                  <UserRound size={28} />
-                )}
-                <span className="account-profile-online" aria-label="Cuenta activa" />
-              </div>
-              <span className="account-signed-in-badge">CUENTA CONECTADA</span>
-              <h2>
-                Hola, <span>{profileName}</span>
-              </h2>
-              <p className="account-profile-email">{session.user.email}</p>
-              <div className="account-profile-divider" />
-              <div className="account-signed-in-status">
-                <ShieldCheck size={15} />
-                <span>Tu cuenta está protegida y lista para disfrutar.</span>
-              </div>
-              <button
-                type="button"
-                className="account-signout-button"
-                onClick={handleSignOut}
-                disabled={isSigningOut}
+    <section className="access">
+      <div className="access-card" data-register={showsAccess && isRegistering}>
+        <div className="access-main">
+          {isRecoveryMode ? (
+            <form className="access-form" onSubmit={handleUpdatePassword}>
+              <h1>Restablece tu contraseña</h1>
+              <p className="access-lead">El enlace es válido. Elige una contraseña nueva de al menos 12 caracteres.</p>
+              <AccessField
+                label="Nueva contraseña"
+                type={passwordType}
+                value={recoveryPassword}
+                onChange={(event) => setRecoveryPassword(event.target.value)}
+                autoComplete="new-password"
+                required
               >
-                <LogOut size={16} />
+                {passwordToggle}
+              </AccessField>
+              <AccessField
+                label="Repite la contraseña"
+                type={passwordType}
+                value={recoveryConfirmation}
+                onChange={(event) => setRecoveryConfirmation(event.target.value)}
+                autoComplete="new-password"
+                required
+              />
+              <button type="submit" className="access-submit" disabled={isRecoverySaving}>
+                {isRecoverySaving ? "Guardando..." : "Guardar nueva contraseña"}
+              </button>
+            </form>
+          ) : isAccountOpen ? (
+            <div className="access-profile">
+              <div className="access-avatar">
+                {profileAvatar ? <img src={profileAvatar} alt="" /> : <UserRound size={34} />}
+              </div>
+              <h1>Hola, {profileName}</h1>
+              <p className="access-lead">{account.user.email}</p>
+              <Link className="access-submit" to="/categorias">Seguir comprando</Link>
+              <Link className="access-secondary" to="/favoritos"><Heart size={18} /> Ver mis favoritos</Link>
+              <button type="button" className="access-signout" onClick={handleSignOut} disabled={isSigningOut}>
+                <LogOut size={17} />
                 {isSigningOut ? "Cerrando sesión..." : "Cerrar sesión"}
               </button>
             </div>
           ) : (
-            <>
+            <form className="access-form" onSubmit={handleEmailAuth}>
+              <h1>{isRegistering ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h1>
               <button
                 type="button"
-                className="account-google-button"
+                className="access-secondary"
                 onClick={handleGoogleLogin}
                 disabled={isGoogleLoading}
                 aria-busy={isGoogleLoading}
               >
-                <span className="account-google-mark">G</span>
+                <GoogleMark />
                 {isGoogleLoading ? "Conectando con Google..." : "Continuar con Google"}
               </button>
-              <p className="account-privacy-note">
-                Al continuar con Google aceptas nuestra <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>.
-              </p>
+              <p className="access-note">Al continuar con Google aceptas nuestra {privacyLink}.</p>
+              <div className="access-divider">o con tu correo</div>
 
-              <div className="account-divider"><span>o continúa con tu correo</span></div>
+              {isRegistering && (
+                <AccessField
+                  label="Nombre completo"
+                  type="text"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              )}
+              <AccessField
+                label="Correo electrónico"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                required
+              />
+              <AccessField
+                label="Contraseña"
+                hint={isRegistering ? "Mínimo 12 caracteres" : undefined}
+                type={passwordType}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={isRegistering ? "new-password" : "current-password"}
+                required
+              >
+                {passwordToggle}
+              </AccessField>
 
-              <form className="account-form" onSubmit={handleEmailAuth}>
-                {isRegistering && (
-                  <>
-                    <label htmlFor="full-name">Nombre completo</label>
-
-                    <div className="account-input">
-                      <UserRound size={19} />
-                      <input
-                        id="full-name"
-                        type="text"
-                        placeholder="Tu nombre"
-                        value={fullName}
-                        onChange={(event) => setFullName(event.target.value)}
-                        autoComplete="name"
-                        required
-                      />
-                    </div>
-                  </>
-                )}
-
-                <label htmlFor="email">Correo electrónico</label>
-
-                <div className="account-input">
-                  <Mail size={19} />
-                  <input
-                    id="email"
-                    type="email"
-                    placeholder="tucorreo@ejemplo.com"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    autoComplete="email"
+              {isRegistering ? (
+                <>
+                  <AccessField
+                    label="Repite la contraseña"
+                    type={passwordType}
+                    value={passwordConfirmation}
+                    onChange={(event) => setPasswordConfirmation(event.target.value)}
+                    autoComplete="new-password"
                     required
                   />
-                </div>
-
-                <label htmlFor="password">Contraseña</label>
-
-                <div className="account-input">
-                  <LockKeyhole size={19} />
-                  <input
-                    id="password"
-                    type={mostrarPassword ? "text" : "password"}
-                    placeholder="Ingresa tu contraseña"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    autoComplete={isRegistering ? "new-password" : "current-password"}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setMostrarPassword(!mostrarPassword)}
-                    aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  >
-                    {mostrarPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                  </button>
-                </div>
-
-                {isRegistering ? (
-                  <>
-                    <label htmlFor="password-confirmation">Confirmar contraseña</label>
-
-                    <div className="account-input">
-                      <LockKeyhole size={19} />
-                      <input
-                        id="password-confirmation"
-                        type={mostrarPassword ? "text" : "password"}
-                        placeholder="Repite tu contraseña"
-                        value={passwordConfirmation}
-                        onChange={(event) => setPasswordConfirmation(event.target.value)}
-                        autoComplete="new-password"
-                        required
-                      />
-                    </div>
-
-                    <label className="account-consent">
-                      <input type="checkbox" required />
-                      <span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>.</span>
-                    </label>
-                  </>
-                ) : (
-                  <div className="account-options">
-                    <label className="remember-option">
-                      <input type="checkbox" />
-                      Recordarme
-                    </label>
-
-                    <button
-                      type="button"
-                      className="forgot-password"
-                      onClick={handleForgotPassword}
-                      disabled={isResetLoading}
-                    >
-                      {isResetLoading ? "Enviando enlace..." : "¿Olvidaste tu contraseña?"}
-                    </button>
-                  </div>
-                )}
-
-                <button type="submit" className="account-submit" disabled={isEmailLoading}>
-                  {isEmailLoading
-                    ? (isRegistering ? "Creando cuenta..." : "Ingresando...")
-                    : (isRegistering ? "Crear mi cuenta" : "Entrar a mi cuenta")}
-                  {!isEmailLoading && <ArrowRight size={17} />}
+                  <label className="access-consent">
+                    <input type="checkbox" required />
+                    <span>He leído y acepto la {privacyLink}.</span>
+                  </label>
+                </>
+              ) : (
+                <button type="button" className="access-forgot" onClick={handleForgotPassword} disabled={isResetLoading}>
+                  {isResetLoading ? "Enviando enlace..." : "¿Olvidaste tu contraseña?"}
                 </button>
-              </form>
+              )}
 
-              <div className="account-register">
-                <p>¿Es tu primera visita?</p>
-                <button
-                  type="button"
-                  onClick={() => setIsRegistering((current) => !current)}
-                >
-                  {isRegistering ? "Volver a iniciar sesión" : "Crear una cuenta"}
-                </button>
-              </div>
-            </>
+              <button type="submit" className="access-submit" disabled={isEmailLoading}>
+                {isEmailLoading
+                  ? (isRegistering ? "Creando cuenta..." : "Ingresando...")
+                  : (isRegistering ? "Crear mi cuenta" : "Entrar a mi cuenta")}
+              </button>
+              <button type="button" className="access-secondary access-switch" onClick={switchMode}>
+                {isRegistering ? "Ya tengo cuenta" : "Crear una cuenta"}
+              </button>
+            </form>
           )}
-
-          <div className="account-footer">
-            <ShieldCheck size={16} />
-            <span>Compra segura · Envíos discretos · Privacidad protegida</span>
-          </div>
         </div>
+
+        <aside className="access-door">
+          <LoopVideo className="access-video" video={accountVideo} poster={accountPoster} position="center bottom" />
+          <div className="access-copy" key={showsAccess ? String(isRegistering) : "marca"}>
+            {showsAccess && <p className="access-slogan">Tu placer, sin límites.</p>}
+            {!showsAccess ? (
+              <h2>Tu placer, sin límites.</h2>
+            ) : isRegistering ? (
+              <>
+                <h2>¿Ya tienes cuenta?</h2>
+                <p>Entra con Google o con el correo que registraste.</p>
+                <button type="button" onClick={switchMode}>Entrar</button>
+              </>
+            ) : (
+              <>
+                <h2>¿Primera vez aquí?</h2>
+                <ul>
+                  <li><Package size={19} /> Tus compras quedan vinculadas a tu cuenta</li>
+                  <li><Mail size={19} /> Entra con Google o con tu correo</li>
+                  <li><ShieldCheck size={19} /> Tus datos, con total discreción</li>
+                </ul>
+                <button type="button" onClick={switchMode}>Crear una cuenta</button>
+              </>
+            )}
+          </div>
+        </aside>
       </div>
     </section>
   );
