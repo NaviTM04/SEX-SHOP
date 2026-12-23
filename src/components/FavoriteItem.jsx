@@ -1,28 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Heart, ShoppingBag } from "lucide-react";
 import { useShop } from "../context/ShopContext";
-import productSprite from "../assets/home-product-sprite.webp";
-import desktopSprite from "../assets/home-desktop-products.webp";
 import ProductPhotoCarousel from "./ProductPhotoCarousel";
+import ReferencePhoto from "./ReferencePhoto";
 import "./Favorites.css";
 
 const money = (amount) => `S/ ${amount.toFixed(2)}`;
-
-function ReferencePhoto({ cell }) {
-  if (!Number.isInteger(cell)) return <Heart size={34} aria-hidden="true" />;
-  const desktop = cell >= 6;
-  return (
-    <span
-      className="fav-sprite"
-      aria-hidden="true"
-      style={{
-        backgroundImage: `url(${desktop ? desktopSprite : productSprite})`,
-        backgroundPosition: `${(cell % 3) * 50}% ${desktop || cell < 3 ? 0 : 100}%`,
-        backgroundSize: desktop ? "300% 100%" : "300% 200%",
-      }}
-    />
-  );
-}
 
 // Producto guardado. Lo usan el panel lateral (en fila) y la página (en tarjeta).
 export default function FavoriteItem({ product, onNavigate }) {

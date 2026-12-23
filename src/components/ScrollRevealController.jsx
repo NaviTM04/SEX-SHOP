@@ -5,7 +5,6 @@ const REVEAL_SELECTOR = [
   "[data-reveal]",
   ".catalog-page .products-grid > .product-card",
   ".favorites-page .favorite-card",
-  ".cart-page .cart-product",
 ].join(",");
 
 export default function ScrollRevealController() {

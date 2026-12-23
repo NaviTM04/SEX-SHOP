@@ -2,12 +2,12 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Check, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { useShop } from "../context/ShopContext";
+import { FREE_SHIPPING_FROM } from "../utils/shipping";
 import EmptyBag from "./EmptyBag";
 import categorySprite from "../assets/home-product-sprite.webp";
 import desktopSprite from "../assets/home-desktop-products.webp";
 import "../CartDrawerStorefront.css";
 
-const FREE_SHIPPING_FROM = 150;
 const money = (amount) => `S/ ${amount.toFixed(2)}`;
 
 function DrawerThumb({ item }) {

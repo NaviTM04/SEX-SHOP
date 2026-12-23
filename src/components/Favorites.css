@@ -8,7 +8,6 @@
 .fav-item { position: relative; }
 .fav-photo { overflow: hidden; border-radius: 12px; background: rgb(253 240 242); color: rgb(184 0 32); }
 .fav-photo img { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; object-fit: contain; }
-.fav-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; mix-blend-mode: multiply; }
 .fav-info { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
 .fav-info h3 { font-size: 15.5px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .fav-info h3 a { color: inherit; }

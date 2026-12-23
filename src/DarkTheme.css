@@ -32,7 +32,7 @@
 :root[data-theme="dark"] .cat-page .cat-hero:is(.cat-hero--video-pink, .cat-hero--product) .cat-hero-video { filter: brightness(.76) saturate(1.05); }
 
 /* Las fotos de producto necesitan fondo claro, pero no blanco puro. */
-:root[data-theme="dark"] :is(.vitrina-photo, .pd-thumb, .pd-main-photo, .pd-related-photo, .cart-recommendation-image, .cart-product-image, .cd-thumb),
+:root[data-theme="dark"] :is(.vitrina-photo, .pd-thumb, .pd-main-photo, .pd-related-photo, .cd-thumb),
 :root[data-theme="dark"] .store-home :is(.store-product-photo, .store-promo-photo) { filter: brightness(.9); }
 
 /* Hoja de reclamación: oscura en pantalla; al imprimir sigue siendo papel blanco. */
