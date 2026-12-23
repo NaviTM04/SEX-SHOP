@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Header from "./components/Header";
+import PageErrorBoundary from "./components/PageErrorBoundary";
 import WhatsAppButton from "./components/WhatsAppButton";
 import Footer from "./components/Footer";
 import ScrollRevealController from "./components/ScrollRevealController";
@@ -73,6 +74,7 @@ function App() {
       )}
 
       <main>
+        <PageErrorBoundary path={pathname}>
         <Suspense fallback={<div className="route-loading" role="status">Cargando experiencia…</div>}>
           <Routes>
           {/* Página principal */}
@@ -109,6 +111,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </PageErrorBoundary>
       </main>
 
       {isStore && (

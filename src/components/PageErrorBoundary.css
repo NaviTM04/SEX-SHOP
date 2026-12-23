@@ -1,0 +1,30 @@
+.page-error {
+  display: grid;
+  min-height: 60vh;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+  background: light-dark(rgb(255 255 255), rgb(20 13 16));
+  color: light-dark(rgb(31 16 20), rgb(247 238 241));
+  text-align: center;
+}
+
+.page-error h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; text-wrap: balance; }
+.page-error p { max-width: 46ch; color: light-dark(rgb(100 70 78), rgb(205 184 191)); font-size: 16px; }
+
+.page-error button {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(184 0 32);
+  color: rgb(255 255 255);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-error button:hover { background: rgb(150 0 26); }
+.page-error button:focus-visible { outline: 3px solid light-dark(rgb(184 0 32), rgb(255 133 158)); outline-offset: 3px; }
