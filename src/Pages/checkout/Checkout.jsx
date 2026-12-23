@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, CreditCard, LockKeyhole, Truck, ArrowLeft, ArrowRight, MapPin, ShieldCheck, ShoppingBag, Package, Headphones } from "lucide-react";
+import { ArrowLeft, Check, Clock, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
+import EmptyBag from "../../components/EmptyBag";
+import ReferencePhoto from "../../components/ReferencePhoto";
 import { useShop } from "../../context/ShopContext";
+import { FREE_SHIPPING_FROM } from "../../utils/shipping";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import {
   clearMercadoPagoReturn,
@@ -12,6 +15,7 @@ import {
   readMercadoPagoReturn,
 } from "../../utils/mercadopago";
 
+import yapeLogo from "../../assets/yape-logo.png";
 import "./Checkout.css";
 
 const initialForm = {
@@ -23,31 +27,45 @@ const initialForm = {
   district: "",
   address: "",
   delivery: "delivery",
-  payment: "mercadopago",
 };
 
-const paymentMethods = [
-  {
-    id: "mercadopago",
-    label: "Mercado Pago",
-    detail: "Tarjeta, Yape y más",
-    icon: CreditCard,
-  },
-];
+const byName = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name, "es"));
+const departments = byName(regions.all());
+const money = (amount) => `S/ ${amount.toFixed(2)}`;
 
-const departments = regions.all().sort((a, b) => a.name.localeCompare(b.name, "es"));
+// La lista oficial viene en mayúsculas; se muestra "San Martin de Porres" y se guarda el valor original.
+const placeName = (name) => name
+  .toLocaleLowerCase("es")
+  .replace(/(^|[\s-])(\p{L})/gu, (match) => match.toLocaleUpperCase("es"))
+  .replace(/ (De|Del|La|Las|Los|El|Y)(?= )/g, (match) => match.toLowerCase());
+
+function Field({ label, hint, wide, ...input }) {
+  return (
+    <label className={`checkout-field ${wide ? "is-wide" : ""}`}>
+      <span>{label}</span>
+      <input required {...input} />
+      {hint && <small>{hint}</small>}
+    </label>
+  );
+}
+
+function PlaceSelect({ label, places, ...select }) {
+  return (
+    <label className="checkout-field">
+      <span>{label}</span>
+      <select required {...select}>
+        <option value="">Elige</option>
+        {places.map((place) => <option key={place.id} value={place.name}>{placeName(place.name)}</option>)}
+      </select>
+    </label>
+  );
+}
 
 export default function Checkout() {
   const { cart, cartTotal, showToast, createOrder, clearCart } = useShop();
-  const freeShipping = cartTotal >= 150;
+  const freeShipping = cartTotal >= FREE_SHIPPING_FROM;
   const shippingLabel = freeShipping ? "Gratis" : "Por confirmar";
   const [form, setForm] = useState(initialForm);
-  const [editingAddress, setEditingAddress] = useState(true);
-  const addressFieldsRef = useRef(null);
-  const saveAddress = () => {
-    const fields = [...addressFieldsRef.current.querySelectorAll("input, select")];
-    if (fields.every((field) => field.reportValidity())) setEditingAddress(false);
-  };
   const [returnInfo] = useState(() => readMercadoPagoReturn());
   const [submitted, setSubmitted] = useState(
     () => returnInfo.status === "approved" || returnInfo.status === "pending" || returnInfo.status === "in_process"
@@ -105,11 +123,11 @@ export default function Checkout() {
 
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
-    ? [...provinces.byRegionId(selectedDepartment.id)].sort((a, b) => a.name.localeCompare(b.name, "es"))
+    ? byName(provinces.byRegionId(selectedDepartment.id))
     : [];
   const selectedCity = cities.find((item) => item.name === form.city);
   const availableDistricts = selectedCity
-    ? [...districts.byProvinceId(selectedCity.id)].sort((a, b) => a.name.localeCompare(b.name, "es"))
+    ? byName(districts.byProvinceId(selectedCity.id))
     : [];
 
   const updateField = (event) => {
@@ -248,120 +266,98 @@ export default function Checkout() {
   };
 
   if (!cart.length && !submitted) {
-    return (
-      <main className="checkout-page checkout-empty">
-        <div className="checkout-empty-icon"><CreditCard size={36} /></div>
-        <span className="checkout-eyebrow">PROCESO DE COMPRA</span>
-        <h1>Tu carrito está vacío</h1>
-        <p>Agrega productos antes de iniciar el proceso de pago.</p>
-        <Link to="/" className="checkout-primary-button">Explorar productos</Link>
-      </main>
-    );
+    return <section className="checkout-page"><EmptyBag open /></section>;
   }
 
   if (submitted) {
+    const processing = completedPaymentStatus === "processing";
+    const [title, message] = {
+      paid: ["Pago confirmado", "Tu pago fue confirmado correctamente."],
+      processing: ["Pago en proceso", "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite."],
+      simulated: ["Pedido preparado", "La simulación se completó correctamente. No se realizó ningún cobro."],
+    }[completedPaymentStatus] ?? ["Pedido preparado", "Hemos preparado tu pedido."];
+
     return (
-      <main className="checkout-page checkout-success">
-        <div className="checkout-success-icon"><Check size={38} /></div>
-        <span className="checkout-eyebrow">TODO LISTO</span>
-           <h1>{completedPaymentStatus === "paid" ? "Pago confirmado" : completedPaymentStatus === "processing" ? "Pago en proceso" : "Pedido preparado"}</h1>
-           <p>
-           {completedPaymentStatus === "simulated"
-             ? "La simulación se completó correctamente. No se realizó ningún cobro."
-            : completedPaymentStatus === "paid"
-              ? "Tu pago fue confirmado correctamente."
-            : completedPaymentStatus === "processing"
-              ? "Mercado Pago está confirmando el pago. Te avisaremos cuando se acredite."
-              : "Hemos preparado tu pedido. El siguiente paso será completar el pago mediante el método seleccionado."}
-           </p>
-        <div className="checkout-success-reference">
-          <span>Referencia de pedido</span>
-           <strong>{orderReference}</strong>
-        </div>
-        <Link to="/" className="checkout-primary-button">Volver a la tienda</Link>
-      </main>
+      <section className="checkout-page checkout-done">
+        <i className={processing ? "is-waiting" : ""} aria-hidden="true">{processing ? <Clock size={38} /> : <Check size={40} />}</i>
+        <h1>{title}</h1>
+        <p>{message}</p>
+        {orderReference && <p className="checkout-code">Referencia de tu pedido<b>{orderReference}</b></p>}
+        <Link to="/" className="checkout-go">Volver a la tienda</Link>
+      </section>
     );
   }
 
+  const field = (name) => ({ name, value: form[name], onChange: updateField });
+
   return (
-    <main className="checkout-page checkout-reference">
-      <div className="checkout-header"><div><h1>Finaliza tu compra</h1><p>Completa tus datos y elige tu método de pago</p></div></div>
-      <form className="checkout-layout" onSubmit={handleSubmit}>
+    <section className="checkout-page">
+      <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} aria-hidden="true" />Volver al carrito</Link>
+      <h1>Finaliza tu compra</h1>
+
+      <form className="checkout-columns" onSubmit={handleSubmit}>
         <div className="checkout-form">
-          <ol className="checkout-steps" aria-label="Progreso de compra">
-            {["Envío", "Pago", "Confirmación"].map((step, index) => <li key={step} className={index === (editingAddress ? 0 : 1) ? "is-current" : ""} aria-current={index === (editingAddress ? 0 : 1) ? "step" : undefined}><span>{index + 1}</span><strong>{step}</strong></li>)}
-          </ol>
-          <section className="checkout-card">
-            <div className="checkout-section-heading"><Truck size={32} /><h2>Datos de envío</h2>{!editingAddress && <button type="button" className="checkout-edit" onClick={() => setEditingAddress(true)}>Cambiar dirección</button>}</div>
-            {editingAddress ? <div className="checkout-address-editor" ref={addressFieldsRef}>
-            <div className="checkout-fields checkout-fields--two">
-              <label>
-                Departamento
-                <select name="department" value={form.department} onChange={updateField} required>
-                  <option value="">Selecciona un departamento</option>
-                  {departments.map((department) => <option key={department.id} value={department.name}>{department.name}</option>)}
-                </select>
-              </label>
-              <label>
-                Ciudad / provincia
-                <select name="city" value={form.city} onChange={updateField} required disabled={!form.department}>
-                  <option value="">Selecciona una ciudad</option>
-                  {cities.map((city) => <option key={city.id} value={city.name}>{city.name}</option>)}
-                </select>
-              </label>
-              <label>
-                Distrito
-                <select name="district" value={form.district} onChange={updateField} required disabled={!form.city}>
-                  <option value="">Selecciona un distrito</option>
-                  {availableDistricts.map((district) => <option key={district.id} value={district.name}>{district.name}</option>)}
-                </select>
-              </label>
-              <label className="checkout-field--wide">Dirección<input name="address" value={form.address} onChange={updateField} required autoComplete="street-address" /></label>
+          <section>
+            <h2>Tus datos</h2>
+            <div className="checkout-fields">
+              <Field label="Nombre completo" autoComplete="name" {...field("name")} />
+              <Field label="Celular" hint="Para coordinar la entrega" type="tel" inputMode="tel" autoComplete="tel" {...field("phone")} />
+              <Field label="Correo electrónico" hint="Aquí te confirmamos el pedido" wide type="email" autoComplete="email" {...field("email")} />
             </div>
-              <h3>Datos de contacto</h3>
-            <div className="checkout-fields checkout-fields--two">
-              <label>Nombre completo<input name="name" value={form.name} onChange={updateField} required autoComplete="name" /></label>
-              <label>Teléfono<input name="phone" value={form.phone} onChange={updateField} required inputMode="tel" autoComplete="tel" /></label>
-              <label className="checkout-field--wide">Correo electrónico<input name="email" type="email" value={form.email} onChange={updateField} required autoComplete="email" /></label>
-            </div>
-              <button type="button" className="checkout-save" onClick={saveAddress}>Guardar datos <Check size={16} /></button>
-            </div> : <div className="checkout-address-preview"><MapPin size={28} /><div><strong>{form.address}</strong><span>{form.district}, {form.city}, {form.department}</span><small>{form.name} · {form.phone}</small></div></div>}
-            <h3 className="checkout-delivery-title">Método de envío</h3>
-            <div className="checkout-delivery-options"><label className="checkout-choice is-selected"><input type="radio" name="delivery" value="delivery" checked={form.delivery === "delivery"} onChange={updateField} /><Truck size={23} /><span><strong>Envío estándar</strong><small>Entrega discreta a todo el Perú</small></span><b>{shippingLabel}</b></label></div>
           </section>
-          <section className="checkout-card checkout-payment-card">
-            <div className="checkout-section-heading"><CreditCard size={32} /><h2>Método de pago</h2></div>
-            <div className="checkout-payment-options" role="group" aria-label="Método de pago">
-              {paymentMethods.map(({ id, label, detail, icon: Icon }) => (
-                <label className={"checkout-payment " + (form.payment === id ? "is-selected" : "")} key={id}>
-                  <input type="radio" name="payment" value={id} checked={form.payment === id} onChange={updateField} />
-                  <Icon size={32} strokeWidth={1.9} />
-                  <span className="checkout-payment-copy"><strong>{label}</strong><small>{detail}</small></span>
-                </label>
-              ))}
+
+          <section>
+            <h2>¿A dónde lo enviamos?</h2>
+            <div className="checkout-fields checkout-fields--places">
+              <PlaceSelect label="Departamento" places={departments} {...field("department")} />
+              <PlaceSelect label="Provincia" places={cities} disabled={!form.department} {...field("city")} />
+              <PlaceSelect label="Distrito" places={availableDistricts} disabled={!form.city} {...field("district")} />
+              <Field label="Dirección" hint="Calle, número y, si tienes, piso o departamento" wide autoComplete="street-address" {...field("address")} />
             </div>
-            <p className="checkout-payment-note" aria-live="polite"><LockKeyhole size={19} />{isPaymentSimulation ? "Simulación activa: no se realizará ningún cobro real." : "Serás redirigido a Mercado Pago para completar el pago de forma segura."}</p>
-            <label className="checkout-terms"><input type="checkbox" required /><span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span></label>
+          </section>
+
+          <section>
+            <h2>Pago</h2>
+            <div className="checkout-method">
+              <img src={yapeLogo} alt="" />
+              <p>
+                <b>Tarjeta, Yape o cuenta de Mercado Pago</b>
+                <span>{isPaymentSimulation ? "Simulación activa: no se realizará ningún cobro real." : "Eliges cómo pagar en la página segura de Mercado Pago."}</span>
+              </p>
+            </div>
           </section>
         </div>
-        <aside className="checkout-sidebar">
-          <section className="checkout-summary">
-            <h2><ShoppingBag size={30} />Resumen de tu compra</h2>
-            <div className="checkout-summary-products">{cart.map((product) => <div className="checkout-summary-product" key={product.cartKey ?? product.id}><div className="checkout-product-image">{product.image ? <img src={product.image} alt={product.name} /> : <ShoppingBag size={32} />}</div><div className="checkout-product-copy"><span>{product.name}</span><small>Cantidad: {product.quantity}{product.selectedSize && ` · Talla ${product.selectedSize}`}</small></div><strong>S/ {(product.price * product.quantity).toFixed(2)}</strong></div>)}</div>
-            <div className="checkout-summary-line"><span>Envío</span><strong>{shippingLabel}</strong></div>
-            <div className="checkout-summary-total"><span>{freeShipping ? "Total" : "Subtotal de productos"}</span><strong>S/ {cartTotal.toFixed(2)}</strong></div>
-            <p className="checkout-shipping-note">{freeShipping ? "Envío gratis en compras desde S/ 150." : "El costo de envío se confirmará según tu ubicación."}</p>
-            <div className="checkout-security"><ShieldCheck size={35} /><div><strong>Compra segura y discreta</strong><span>Tus datos están protegidos</span></div></div>
-          </section>
-          <div className="checkout-package"><div className="checkout-package-art" aria-hidden="true"><Package size={78} strokeWidth={1.2} /><span>✦</span></div><div><h2>Empaque discreto</h2><p>Tu pedido llega en una caja sin etiquetas</p></div></div>
+
+        <aside className="checkout-order" aria-labelledby="checkout-order-title">
+          <h2 id="checkout-order-title">Tu pedido</h2>
+          <ul data-lenis-prevent>
+            {cart.map((product) => (
+              <li key={product.cartKey ?? product.id}>
+                <span className="checkout-photo">{product.image ? <img src={product.image} alt="" /> : <ReferencePhoto cell={product.cell} />}</span>
+                <span>
+                  {product.name}
+                  <small>Cantidad: {product.quantity}</small>
+                  {product.selectedColor && <small>Color: {product.selectedColor}</small>}
+                  {product.selectedSize && <small>Talla: {product.selectedSize}</small>}
+                </span>
+                <b>{money(product.price * product.quantity)}</b>
+              </li>
+            ))}
+          </ul>
+          <dl>
+            <div><dt>Envío</dt><dd>{shippingLabel}</dd></div>
+            <div className="checkout-total"><dt>Total</dt><dd>{money(cartTotal)}</dd></div>
+          </dl>
+          {!freeShipping && <p className="checkout-note">Sin contar el envío, que se confirma por separado según tu ubicación.</p>}
+          <label className="checkout-terms">
+            <input type="checkbox" required />
+            <span>He leído y acepto la <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de Privacidad</Link> y las <Link to="/metodos-de-pago" target="_blank" rel="noreferrer">condiciones de pago</Link>.</span>
+          </label>
+          <button className="checkout-go" type="submit" disabled={isSubmitting}>
+            <LockKeyhole size={19} aria-hidden="true" />{isSubmitting ? "Procesando…" : `Ir a pagar ${money(cartTotal)}`}
+          </button>
         </aside>
-        <div className="checkout-actions">
-          {!freeShipping && <p className="checkout-before-payment">Importe de productos: <strong>S/ {cartTotal.toFixed(2)}</strong>. El envío se confirma por separado según tu ubicación.</p>}
-          <button className="checkout-primary-button checkout-submit" type="submit" disabled={isSubmitting}><LockKeyhole size={25} />{isSubmitting ? "Procesando..." : "Continuar con el pago"}{!isSubmitting && <ArrowRight size={23} />}</button>
-          <Link className="checkout-back" to="/carrito"><ArrowLeft size={18} />Volver al carrito</Link>
-        </div>
       </form>
-      <div className="checkout-trust"><span><Truck />Envíos a todo el Perú</span><span><ShieldCheck />Compra segura y discreta</span><span><Headphones />Atención personalizada</span><span className="checkout-payment-brands"><b>VISA</b><i aria-label="Mastercard">●●</i><b>yape</b></span></div>
-    </main>
+    </section>
   );
 }

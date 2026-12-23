@@ -137,7 +137,7 @@ export default function Carrito() {
           <dl>
             <div><dt>Productos</dt><dd>{money(beforeDiscount)}</dd></div>
             {saved > 0 && <div className="cart-saved"><dt>Tu ahorro</dt><dd>−{money(saved)}</dd></div>}
-            <div><dt>Envío</dt><dd>{missing ? "Se calcula al pagar" : "Gratis"}</dd></div>
+            <div><dt>Envío</dt><dd>{missing ? "Por confirmar" : "Gratis"}</dd></div>
             <div className="cart-sum"><dt>Total{missing > 0 && <small>Sin contar el envío</small>}</dt><dd>{money(cartTotal)}</dd></div>
           </dl>
           <Link className="cart-pay" to="/checkout">Continuar con la compra</Link>

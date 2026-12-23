@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { APPLE, LEAF, SNAKE_BAND, SNAKE_TOP, TONGUE } from "../data/snakeLogo";
 import { openWhatsApp, whatsappUrl } from "../utils/whatsapp";
 import "./WhatsAppButton.css";
 
 const GREETING_MS = 10000;
+// Al pagar no saluda: abierto taparía el resumen del pedido.
+const QUIET_PATHS = ["/carrito", "/checkout"];
 
 function WhatsAppButton() {
   // Saluda al entrar y se encoge al bajar o pasados unos segundos.
   const [greeting, setGreeting] = useState(true);
+  const { pathname } = useLocation();
+  const open = greeting && !QUIET_PATHS.includes(pathname);
 
   useEffect(() => {
     if (!greeting) return undefined;
@@ -23,7 +28,7 @@ function WhatsAppButton() {
 
   return (
     <a
-      className={`whatsapp-button${greeting ? " is-open" : ""}`}
+      className={`whatsapp-button${open ? " is-open" : ""}`}
       href={whatsappUrl || "#"}
       target={whatsappUrl ? "_blank" : undefined}
       rel="noreferrer"
