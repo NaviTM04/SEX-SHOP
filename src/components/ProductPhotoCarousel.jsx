@@ -20,6 +20,7 @@ export default function ProductPhotoCarousel({
   loading = "lazy",
   decoding = "async",
   previewOnHover = false,
+  swipe = true,
   ...rest
 }) {
   const touchStart = useRef(null);
@@ -50,7 +51,7 @@ export default function ProductPhotoCarousel({
   };
 
   const handleTouchEnd = (event) => {
-    if (!touchStart.current || !hasMultiple) return;
+    if (!swipe || !touchStart.current || !hasMultiple) return;
     const { clientX, clientY } = event.changedTouches[0];
     const deltaX = clientX - touchStart.current.x;
     const deltaY = clientY - touchStart.current.y;

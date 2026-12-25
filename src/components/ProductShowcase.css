@@ -1,9 +1,13 @@
 /* Vitrina: listado de productos de cada categoría. */
-.vitrina {
+.vitrina,
+.home-picks,
+.pd-page {
   --vitrina-ink: light-dark(rgb(31 16 20), rgb(247 238 241));
   --vitrina-soft: light-dark(rgb(100 70 78), rgb(205 184 191));
   --vitrina-line: light-dark(rgb(236 222 226), rgb(72 52 59));
   --vitrina-accent: light-dark(rgb(184 0 32), rgb(255 133 158));
+}
+.vitrina {
   max-width: 1440px;
   margin: 0 auto;
   padding: 26px 48px 64px;

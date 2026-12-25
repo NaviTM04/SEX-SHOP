@@ -9,7 +9,7 @@ import ScrollRevealController from "./components/ScrollRevealController";
 import CartDrawer from "./components/CartDrawer";
 import FavoritesDrawer from "./components/FavoritesDrawer";
 import SmoothScroll from "./components/SmoothScroll";
-import LuxuryToast from "./components/LuxuryToast";
+import Notice from "./components/Notice";
 import BackToTop from "./components/BackToTop";
 import IntroSplash from "./components/IntroSplash";
 import AgeGate from "./components/AgeGate";
@@ -124,7 +124,7 @@ function App() {
           <FavoritesDrawer />
         </>
       )}
-      <LuxuryToast />
+      <Notice />
     </div>
   );
 }

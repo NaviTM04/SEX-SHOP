@@ -222,14 +222,10 @@ export function ShopProvider({ children }) {
     });
   };
 
-  const showToast = ({ title, message, type = "info", action = null, duration = 3600 }) => {
+  // Solo se muestra el aviso más reciente; Notice.jsx decide cuánto dura.
+  const showToast = ({ type = "info", ...toast }) => {
     const id = Date.now() + Math.random().toString(36).substring(2, 7);
-    setToasts((prev) => [...prev, { id, title, message, type, action }]);
-    if (duration > 0) {
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, duration);
-    }
+    setToasts([{ ...toast, id, type }]);
     return id;
   };
 
@@ -364,8 +360,20 @@ export function ShopProvider({ children }) {
     return () => window.removeEventListener("storage", handleOrdersStorage);
   }, []);
 
+  // Devuelve a su lugar lo que se quitó, sin tocar lo que cambió después.
+  const undoRemoval = (setList, before, removed) => () => setList((current) => {
+    const keyOf = (item) => item.cartKey ?? item.id;
+    const now = new Map(current.map((item) => [keyOf(item), item]));
+    const back = new Set(removed.map(keyOf));
+    const known = new Set(before.map(keyOf));
+    return [
+      ...before.filter((item) => now.has(keyOf(item)) || back.has(keyOf(item))).map((item) => now.get(keyOf(item)) ?? item),
+      ...current.filter((item) => !known.has(keyOf(item))),
+    ];
+  });
+
   const notifyFavoriteRemoved = (product) => {
-    showToast({ title: "Removido de favoritos", message: product.name, type: "favorite-removed" });
+    showToast({ title: "Quitado de favoritos", message: product.name, type: "favorite-removed", product, undo: undoRemoval(setFavorites, favorites, [product]) });
   };
 
   // Agregar o quitar favoritos
@@ -374,9 +382,10 @@ export function ShopProvider({ children }) {
     if (!isAlreadyFavorite) {
       animateFavoriteArrival();
       showToast({
-        title: "¡Añadido a tus favoritos!",
+        title: "Guardado en favoritos",
         message: product.name,
         type: "favorite",
+        product,
       });
     } else {
       notifyFavoriteRemoved(product);
@@ -405,13 +414,14 @@ export function ShopProvider({ children }) {
 
   const clearFavorites = () => {
     setFavorites([]);
+    return undoRemoval(setFavorites, favorites, favorites);
   };
 
   // Agregar productos al carrito
   const addToCart = (product, options = {}) => {
     const listed = customProducts.find((item) => String(item.id) === String(product.id));
     if (listed?.stock != null && Number(listed.stock) <= 0) {
-      showToast({ title: "Producto agotado", message: `${product.name} no está disponible por ahora.`, type: "error" });
+      showToast({ title: "Producto agotado", message: `${product.name} no está disponible por ahora.`, type: "error", topic: "cart", product });
       return;
     }
     animateCartArrival();
@@ -440,7 +450,7 @@ export function ShopProvider({ children }) {
         title: "Agregado al carrito",
         message: product.name,
         type: "cart",
-        action: "cart",
+        product,
       });
     }
   };
@@ -463,10 +473,12 @@ export function ShopProvider({ children }) {
     setCart((current) =>
       current.filter((item) => (item.cartKey ?? item.id) !== productId)
     );
+    return undoRemoval(setCart, cart, cart.filter((item) => (item.cartKey ?? item.id) === productId));
   };
 
   const clearCart = () => {
     setCart([]);
+    return undoRemoval(setCart, cart, cart);
   };
 
   const createOrder = async (orderData) => {

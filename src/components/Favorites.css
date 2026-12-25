@@ -65,8 +65,6 @@
 
 @media (max-width: 1000px) {
   .fav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Los avisos taparían el panel; el propio botón ya confirma "En el carrito". */
-  body.favorites-drawer-open .toast-viewport { display: none; }
 }
 @media (max-width: 760px) { .app-shell:has(.fav-page) .whatsapp-button { display: none; } }
 @media (max-width: 700px) {

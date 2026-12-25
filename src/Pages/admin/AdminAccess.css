@@ -1,31 +1,93 @@
-.admin-login-screen.admin-access {
-  color-scheme: light; display:grid; grid-template-columns:1.15fr 1fr; gap:5vw; align-items:center;
-  min-height:100vh; padding:clamp(24px,5vw,88px);
-  background:linear-gradient(96deg,transparent 52%,#fce4ec 52.2%,#fff7fa 75%,#f7c9db),linear-gradient(90deg,#34001588,#64062633),url('../../assets/loading-silk.jpg') center/cover;
+/* Acceso del administrador: una tarjeta de vidrio sobre la seda de la introducción. */
+.glass-login {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color-scheme: dark;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 16px;
+  background: url("../../assets/loading-silk.jpg") center / cover;
+  color: rgb(255 255 255);
+  font-family: var(--font-body);
 }
-.access-welcome { color:white; }
-.access-badge,.access-welcome li { display:flex; align-items:center; gap:12px; }
-.access-badge { width:fit-content; padding:9px 16px; border:1px solid #ffffff66; border-radius:30px; background:#73082e; }
-.access-welcome h1 { font:600 clamp(32px,4vw,68px)/1.1 var(--font-display); margin:24px 0 12px; color:white; }
-.admin-access sup { color:#ff3883; font-size:.45em; }
-.access-welcome p { font-size:clamp(16px,1.6vw,24px); }
-.access-welcome ul { list-style:none; margin:clamp(28px,6vw,90px) 0 0; display:grid; gap:16px; }
-.access-welcome li svg { box-sizing:content-box; padding:10px; background:#570420; border:1px solid #bd4166; border-radius:50%; }
-.admin-access .admin-login-card { width:100%; max-width:520px; margin:auto; padding:clamp(24px,3.6vw,56px); background:#fffafb; color:#35192b; border:1px solid #edbed1; border-radius:28px; box-shadow:0 15px 45px #63123428; }
-.access-brand { display:block; width:min(76%, 260px); height:auto; margin-inline:auto; }
-.access-divider { display:flex; align-items:center; gap:12px; margin:22px 0 12px; color:#c01654; }
-.access-divider::after,.access-divider::before { content:''; height:1px; flex:1; background:#edc1d1; }
-.admin-access .admin-login-title { color:#331528; text-align:center; }
-.admin-access .admin-login-subtitle,.admin-access .admin-login-hint { color:#6d5364; text-align:center; }
-.admin-access .admin-input-group label { color:#50283d; }
-.admin-access .admin-input-wrapper input { background:#fff5f8; border:1px solid #e5bdcd; border-radius:24px; color:#321627; padding-inline:42px; }
-.admin-access .admin-input-icon { color:#7d3655; }
-.access-eye { position:absolute; right:10px; top:50%; transform:translateY(-50%); padding:5px; display:grid; background:transparent; color:#68233f; border:0; cursor:pointer; }
-.admin-access .admin-btn--primary { background:linear-gradient(110deg,#760328,#b00c48); border-radius:30px; color:white; }
-@media(max-width:740px){
-  .admin-login-screen.admin-access { grid-template-columns:minmax(0,1fr); gap:20px; padding:24px 16px; background:linear-gradient(170deg,#49031d 28%,#f9deea 28.2%); }
-  .access-welcome { width:min(100%,520px); margin:auto; }
-  .access-welcome ul { display:none; }
-  .access-welcome h1 { margin:12px 0 4px; }
+/* La luz va encima de la tela en movimiento y debajo de la tarjeta. */
+.glass-login::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(90% 80% at 28% 0%, rgb(255 70 60 / 34%), transparent 62%),
+    linear-gradient(rgb(60 0 14 / 10%) 20%, rgb(24 0 10 / 86%));
+  content: "";
 }
-.access-store { display:block; padding:0; border:0; background:none; font:inherit; cursor:pointer; width:fit-content; margin:18px auto 0; color:#8f0038; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+.glass-login canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.glass-login section {
+  position: relative;
+  z-index: 1;
+  width: min(430px, 100%);
+  padding: 44px 32px 30px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 28px;
+  background: linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 4%));
+  box-shadow: 0 30px 80px rgb(20 0 6 / 50%), inset 0 1px 0 rgb(255 255 255 / 20%);
+  text-align: center;
+  -webkit-backdrop-filter: blur(22px) saturate(1.25) brightness(.8);
+  backdrop-filter: blur(22px) saturate(1.25) brightness(.8);
+}
+.glass-login-brand { display: block; width: 150px; margin: 0 auto 28px; fill: currentColor; }
+.glass-login h1 { color: inherit; font: 800 27px/1.2 var(--font-body); letter-spacing: -.025em; }
+.glass-login section > p { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+.glass-login form { display: grid; gap: 16px; margin-top: 28px; }
+
+/* El nombre del campo va dentro y sube al escribir. */
+.glass-login-field { position: relative; display: block; text-align: left; }
+.glass-login-field input {
+  width: 100%;
+  height: 58px;
+  padding: 20px 16px 4px;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 13px;
+  background: rgb(255 255 255 / 15%);
+  color: rgb(255 255 255);
+  font: 600 16px var(--font-body);
+  transition: background-color 150ms, border-color 150ms;
+}
+.glass-login-field.has-eye input { padding-right: 58px; }
+.glass-login-field input:hover { background: rgb(255 255 255 / 20%); }
+.glass-login-field input:focus { border-color: rgb(255 255 255); background: rgb(255 255 255 / 20%); outline: 2px solid rgb(255 255 255); outline-offset: 0; }
+.glass-login-field input[aria-invalid] { border-color: rgb(255 176 188); }
+/* Sin esto el navegador pinta un fondo opaco al rellenar la contraseña guardada. */
+.glass-login-field input:autofill { -webkit-text-fill-color: rgb(255 255 255); transition: background-color 99999s; }
+.glass-login-field span { position: absolute; top: 18px; left: 17px; font-size: 16px; font-weight: 600; line-height: 22px; transform-origin: 0 0; transition: transform 150ms; pointer-events: none; }
+.glass-login-field input:is(:focus, :not(:placeholder-shown)) + span { transform: translateY(-11px) scale(.8); }
+.glass-login-field input:autofill + span { transform: translateY(-11px) scale(.8); }
+.glass-login-field button { position: absolute; top: 7px; right: 7px; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 9px; background: none; color: inherit; cursor: pointer; }
+.glass-login-code input { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: .3em; }
+
+.glass-login-error { padding: 12px 14px; border-radius: 12px; background: rgb(255 232 236); color: rgb(118 0 22); font-size: 15px; font-weight: 600; line-height: 1.4; text-align: left; }
+.glass-login-enter {
+  justify-self: center;
+  min-width: 170px;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 0 34px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 24%);
+  color: rgb(255 255 255);
+  font: 700 16px var(--font-body);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.glass-login-enter:hover:not(:disabled) { background: rgb(255 255 255); color: rgb(130 0 24); }
+.glass-login-enter:disabled { cursor: default; opacity: .7; }
+.glass-login-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: 12px; padding: 0 6px; border: 0; background: none; color: inherit; font: 600 15px var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.glass-login :is(a, button):focus-visible { outline: 3px solid rgb(255 255 255); outline-offset: 2px; }
+
+@media (max-width: 720px) { .glass-login { background-image: url("../../assets/loading-silk-mobile.jpg"); } }
+@media (max-width: 480px) { .glass-login section { padding: 36px 20px 22px; border-radius: 24px; } }
+@media (prefers-reduced-transparency: reduce) { .glass-login section { background: rgb(74 4 22); } }
+@media (prefers-reduced-motion: reduce) { .glass-login * { transition: none !important; } }

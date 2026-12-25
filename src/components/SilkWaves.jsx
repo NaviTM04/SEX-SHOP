@@ -42,7 +42,7 @@ function createProgram(gl) {
 }
 
 // Si el equipo no puede dibujarla, no pinta nada y queda la foto fija del fondo.
-export default function SilkWaves({ mobile, desktop }) {
+export default function SilkWaves({ mobile, desktop, speed = 1 }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function SilkWaves({ mobile, desktop }) {
         const progress = Math.min(time / 0.7, 1);
         gl.uniform2f(uniforms.cover, Math.min(aspect / imageAspect, 1), Math.min(imageAspect / aspect, 1));
         gl.uniform1f(uniforms.aspect, aspect);
-        gl.uniform1f(uniforms.time, time);
+        gl.uniform1f(uniforms.time, time * speed);
         gl.uniform1f(uniforms.strength, progress * progress * (3 - 2 * progress));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         frame = requestAnimationFrame(draw);
@@ -98,7 +98,7 @@ export default function SilkWaves({ mobile, desktop }) {
       image.onload = null;
       cancelAnimationFrame(frame);
     };
-  }, [mobile, desktop]);
+  }, [mobile, desktop, speed]);
 
   return <canvas ref={canvasRef} className="intro-splash__silk" aria-hidden="true" />;
 }

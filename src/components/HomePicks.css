@@ -1,0 +1,70 @@
+/* Portada: destacados que se deslizan, ofertas en lista y dudas antes de comprar. */
+.home-picks { --edge: max(36px, calc((100vw - 1500px) / 2)); margin: 46px var(--edge) 0; color: var(--vitrina-ink); }
+.home-picks > section { position: relative; margin-bottom: 58px; }
+.home-picks :is(h2, h3) { color: inherit; }
+.home-picks h2 { font-size: 24px; font-weight: 800; letter-spacing: -.8px; line-height: 1.2; }
+.home-picks .store-section-heading { margin-bottom: 8px; }
+.home-picks .store-section-heading > a { font-size: 14px; }
+.home-picks button { cursor: pointer; }
+
+.picks-tabs { display: flex; gap: 26px; margin-bottom: 16px; padding-right: 116px; overflow: auto hidden; scrollbar-width: none; }
+.picks-tabs::-webkit-scrollbar, .picks-row::-webkit-scrollbar { display: none; }
+.home-picks .picks-tabs button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; color: var(--vitrina-soft); font-size: 15px; font-weight: 500; }
+.home-picks .picks-tabs button:hover { color: var(--vitrina-ink); }
+.home-picks .picks-tabs button[aria-pressed="true"] { color: var(--vitrina-ink); font-weight: 700; background: linear-gradient(var(--vitrina-accent), var(--vitrina-accent)) bottom / 100% 2px no-repeat; }
+.home-picks .picks-tabs button:focus-visible { outline-offset: -3px; }
+
+.picks-arrows { position: absolute; top: 37px; right: 0; display: flex; gap: 8px; }
+.picks-arrows button { display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid var(--vitrina-line); border-radius: 50%; background: none; color: var(--vitrina-ink); }
+.picks-arrows button:hover:not(:disabled) { border-color: var(--vitrina-accent); color: var(--vitrina-accent); }
+.picks-arrows button:disabled { opacity: .35; cursor: default; }
+
+/* La fila llega hasta el borde de la pantalla para que se note que continúa. */
+.picks-row { display: flex; gap: 16px; margin-inline: calc(-1 * var(--edge)); padding: 4px var(--edge); overflow-x: auto; scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: none; }
+.picks-row .vitrina-card { flex: 0 0 clamp(250px, 24vw, 350px); scroll-snap-align: start; }
+.picks-row .vitrina-photo { aspect-ratio: .82; border-radius: 14px; touch-action: auto; }
+.picks-row .vitrina-card:nth-child(3n + 1) .vitrina-photo { background: rgb(249 228 231); }
+.picks-row .vitrina-card:nth-child(3n) .vitrina-photo { background: rgb(240 233 226); }
+.picks-row .vitrina-card h3 { margin: 13px 0 4px; font: 600 16px/1.3 var(--font-body); }
+.picks-row .vitrina-card .vitrina-details { display: none; }
+.home-picks .vitrina-add { font-size: 14px; font-weight: 600; }
+
+.picks-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 0; padding: 0; list-style: none; }
+.picks-offers li { border-bottom: 1px solid var(--vitrina-line); }
+.picks-offers a { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 0; }
+.picks-offer-photo { overflow: hidden; aspect-ratio: 1; border-radius: 10px; background: rgb(248 241 242); color-scheme: light; isolation: isolate; }
+.picks-offer-photo img { display: block; width: 100%; height: 100%; padding: 6%; object-fit: contain; mix-blend-mode: multiply; }
+:root[data-theme="dark"] .picks-offer-photo { filter: brightness(.9); }
+.picks-offer-name strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.picks-offers a:hover .picks-offer-name strong { color: var(--vitrina-accent); }
+.picks-offer-name small { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; color: var(--vitrina-soft); font-size: 14px; }
+.picks-offer-name b { color: var(--vitrina-accent); font-weight: 600; }
+.picks-offer-price { text-align: right; white-space: nowrap; }
+.picks-offer-price strong { display: block; font-size: 19px; font-weight: 700; }
+.picks-offer-price del { color: var(--vitrina-soft); font-size: 14px; }
+
+.picks-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px 60px; }
+.home-picks .picks-faq a { display: inline-flex; min-height: 44px; align-items: center; color: var(--vitrina-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.picks-faq dl { margin: 0; border-top: 1px solid var(--vitrina-line); }
+.picks-faq dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 26px; padding: 18px 0; border-bottom: 1px solid var(--vitrina-line); }
+.picks-faq dt { font-weight: 700; }
+.picks-faq dd { margin: 0; color: var(--vitrina-soft); line-height: 1.55; }
+
+/* Con el dedo se desliza la fila, así que la foto no cambia ni muestra puntos. */
+@media (hover: none) { .picks-row .product-photo-dots { display: none; } }
+@media (max-width: 1000px) {
+  .home-picks { --edge: 14px; margin: 30px 9px 0; }
+  .home-picks > section { margin-bottom: 40px; }
+  .picks-tabs { gap: 22px; margin: 0 -14px 12px; padding-inline: 14px; }
+  .picks-arrows { display: none; }
+  .picks-row { gap: 12px; }
+  .picks-offers { grid-template-columns: minmax(0, 1fr); }
+  .picks-faq { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 560px) {
+  .picks-row .vitrina-card { flex-basis: 66vw; }
+  .picks-offers a { grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; }
+  .picks-offer-name strong { font-size: 15px; }
+  .picks-offer-price strong { font-size: 16px; }
+  .picks-faq dl > div { grid-template-columns: minmax(0, 1fr); padding: 15px 0; }
+}

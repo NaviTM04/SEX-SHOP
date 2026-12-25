@@ -29,11 +29,13 @@ export default function CookieNotice() {
 
   return (
     <aside className="cookie-notice" aria-labelledby="cookie-notice-title">
-      <h2 id="cookie-notice-title">Cookies en Osadía</h2>
-      <p>
-        Usamos solo cookies y datos necesarios para que la tienda funcione, como
-        tu carrito y tus favoritos. No usamos cookies de publicidad ni de seguimiento.
-      </p>
+      <div>
+        <h2 id="cookie-notice-title">Cookies en Osadía</h2>
+        <p>
+          Usamos solo cookies y datos necesarios para que la tienda funcione, como
+          tu carrito y tus favoritos. No usamos cookies de publicidad ni de seguimiento.
+        </p>
+      </div>
       <div className="cookie-notice-actions">
         <button type="button" onClick={dismiss}>Entendido</button>
         <Link to="/cookies">Más información</Link>

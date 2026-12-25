@@ -74,8 +74,7 @@ html:has(.age-gate[open]) {
   margin-top: 24px;
 }
 
-.age-gate-confirm,
-.not-found-primary {
+.age-gate-confirm {
   min-height: 48px;
   padding: 13px 24px;
   border: 0;
@@ -86,52 +85,20 @@ html:has(.age-gate[open]) {
   cursor: pointer;
 }
 
-.age-gate-confirm:hover,
-.not-found-primary:hover {
+.age-gate-confirm:hover {
   background: rgb(168 0 32);
 }
 
-.age-gate-exit,
-.not-found-secondary {
+.age-gate-exit {
   padding: 13px;
   color: #5c5356;
   font-size: 14px;
   font-weight: 600;
 }
 
-.age-gate :is(a, button):focus-visible,
-.not-found a:focus-visible {
+.age-gate :is(a, button):focus-visible {
   outline: 3px solid rgb(232 93 117);
   outline-offset: 3px;
-}
-
-.not-found {
-  display: grid;
-  min-height: 52vh;
-  place-content: center;
-  padding: 60px 20px;
-  background: #fff;
-  color: #1b1215;
-  text-align: center;
-}
-
-.not-found h1 {
-  font: 800 clamp(26px, 4vw, 40px)/1.15 var(--font-body);
-  letter-spacing: -1px;
-  text-wrap: balance;
-}
-
-.not-found p {
-  margin-top: 12px;
-  color: #5c5356;
-}
-
-.not-found-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 26px;
 }
 
 /* El pago no muestra la barra inferior: WhatsApp baja a la esquina. */
@@ -145,87 +112,53 @@ html:has(.age-gate[open]) {
   }
 }
 
-/* Aviso de cookies: no bloquea la compra y deja libre WhatsApp a la derecha. */
+/* Aviso de cookies: una franja abajo que no bloquea la compra. */
 .cookie-notice {
+  --accent: light-dark(rgb(184 0 32), rgb(255 133 158));
   position: fixed;
-  bottom: 24px;
-  left: 24px;
   z-index: 95;
-  width: min(400px, calc(100vw - 32px));
-  padding: 20px 22px;
-  border: 1px solid #efdfe3;
-  border-radius: 18px;
-  background: #fff;
-  color: #1b1215;
-  box-shadow: 0 12px 36px rgb(38 3 11 / 22%);
-}
-
-.cookie-notice h2 {
-  color: inherit;
-  font: 800 17px/1.3 var(--font-body);
-}
-
-.cookie-notice p {
-  margin-top: 6px;
-  color: #5c5356;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.cookie-notice-actions {
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 14px;
+  gap: 28px;
+  padding: 16px max(32px, calc((100vw - 1280px) / 2));
+  background: light-dark(rgb(255 255 255), rgb(44 27 34));
+  box-shadow: 0 -14px 40px rgb(60 0 14 / 18%), 0 -1px 0 light-dark(rgb(236 218 223), rgb(84 58 68));
+  color: light-dark(rgb(31 16 20), rgb(255 244 246));
+  font-family: var(--font-body);
+  animation: cookie-notice-in 450ms cubic-bezier(.2, .9, .3, 1);
 }
+@keyframes cookie-notice-in { from { opacity: 0; transform: translateY(24px); } }
+.cookie-notice > div:first-child { flex: 1; }
+.cookie-notice h2 { color: inherit; font: 700 17px/1.3 var(--font-body); letter-spacing: -.01em; }
+.cookie-notice p { max-width: 90ch; margin-top: 2px; color: light-dark(rgb(100 70 78), rgb(215 195 202)); font-size: 15px; line-height: 1.5; }
+.cookie-notice-actions { display: flex; flex: none; align-items: center; gap: 22px; }
+.cookie-notice button { min-height: 46px; padding: 0 24px; border: 0; border-radius: 11px; background: rgb(184 0 32); color: rgb(255 255 255); font: 700 15.5px var(--font-body); cursor: pointer; }
+.cookie-notice button:hover { background: rgb(145 0 27); }
+.cookie-notice a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); font-size: 15.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.cookie-notice :is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.cookie-notice button {
-  min-height: 44px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 99px;
-  background: rgb(208 0 38);
-  color: #fff;
-  font: 700 14px var(--font-body);
-  cursor: pointer;
-}
-
-.cookie-notice button:hover {
-  background: rgb(168 0 32);
-}
-
-.cookie-notice a {
-  padding: 12px 0;
-  color: #a5001c;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cookie-notice :is(a, button):focus-visible {
-  outline: 3px solid rgb(232 93 117);
-  outline-offset: 3px;
-}
+/* Mientras está la franja, los botones flotantes suben para no quedar debajo. */
+.app-shell:has(.cookie-notice) :is(.whatsapp-button, .back-to-top) { margin-bottom: 96px; }
+/* En la ficha taparía el botón de compra. */
+.app-shell:has(.cookie-notice):has(.pd-buy-bar) .whatsapp-button { display: none; }
 
 @media (max-width: 1000px) {
-  .cookie-notice {
-    right: 16px;
-    bottom: calc(77px + env(safe-area-inset-bottom));
-    left: 16px;
-    width: auto;
-    max-width: 460px;
-    padding: 16px 18px;
-  }
-
-  .app-shell:has(.checkout-page) .cookie-notice {
-    bottom: 16px;
-  }
-
-  .app-shell:has(.cookie-notice) :is(.whatsapp-button, .back-to-top) {
-    display: none;
-  }
+  .cookie-notice { bottom: calc(65px + env(safe-area-inset-bottom)); padding: 16px 24px; }
+  .app-shell:has(.checkout-page) .cookie-notice { bottom: 0; }
+  /* En la ficha y el carrito deja libre la barra de compra. */
+  .app-shell:has(:is(.pd-buy-bar, .cart-bar)) .cookie-notice { bottom: calc(140px + env(safe-area-inset-bottom)); }
+  .app-shell:has(.cart-bar) .cookie-notice { bottom: calc(145px + env(safe-area-inset-bottom)); }
+  .app-shell:has(.cookie-notice) :is(.whatsapp-button, .back-to-top) { display: none; }
 }
+@media (max-width: 700px) {
+  .cookie-notice { display: block; padding: 14px 16px 10px; }
+  .cookie-notice p { font-size: 14.5px; line-height: 1.45; }
+  .cookie-notice-actions { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .cookie-notice { animation: none; } }
 
 /* Portada con video: cada diapositiva lleva su fondo en movimiento. */
 .store-hero {

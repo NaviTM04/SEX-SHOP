@@ -8,8 +8,8 @@ export default function Favoritos() {
   const { favorites, clearFavorites, showToast } = useShop();
 
   const clearList = () => {
-    clearFavorites();
-    showToast({ title: "Favoritos vaciados", message: "Se eliminaron todos tus productos guardados.", type: "info" });
+    const undo = clearFavorites();
+    showToast({ title: "Favoritos vaciados", message: "Quitamos todos los productos guardados.", undo });
   };
 
   if (!favorites.length) {

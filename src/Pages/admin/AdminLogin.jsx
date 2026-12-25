@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { Lock, ArrowRight, ShieldCheck, UserRound, Eye, EyeOff, Package, ClipboardList, Layers } from "lucide-react";
-import menuLogo from "../../assets/logo-menu.png";
+import { Eye, EyeOff } from "lucide-react";
 import "./AdminAccess.css";
-import { motion } from "framer-motion";
+import SilkWaves from "../../components/SilkWaves";
+import silkMobile from "../../assets/loading-silk-mobile.jpg";
+import silkDesktop from "../../assets/loading-silk.jpg";
+import { WORDMARK } from "../../data/snakeLogo";
 import { Link } from "react-router-dom";
 import { isSupabaseConfigured, isAdminUser, supabase } from "../../utils/supabase";
 import { MFA_ERRORS, needsMfaCode, verifiedFactor, verifyMfaCode } from "../../utils/mfa";
+
+const SIGN_IN_ERRORS = {
+  invalid_credentials: "El correo o la contraseña no son correctos.",
+  over_request_rate_limit: MFA_ERRORS.over_request_rate_limit,
+};
 
 export default function AdminLogin({ onLogin }) {
   const [visible, setVisible] = useState(false);
@@ -53,7 +60,7 @@ export default function AdminLogin({ onLogin }) {
     });
 
     if (signInError) {
-      setError(signInError.message || "No se pudo iniciar sesión.");
+      setError(SIGN_IN_ERRORS[signInError.code] || "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.");
     } else if (!isAdminUser(data.user)) {
       await supabase.auth.signOut();
       setError("Este usuario no tiene permisos de administrador.");
@@ -94,100 +101,75 @@ export default function AdminLogin({ onLogin }) {
     setError("");
   };
 
+  const errorMessage = error && <p id="admin-login-error" className="glass-login-error" role="alert">{error}</p>;
+  const errorProps = error ? { "aria-invalid": true, "aria-describedby": "admin-login-error" } : {};
+
   return (
-    <div className="admin-login-screen admin-access">
-      <section className="access-welcome">
-        <span className="access-badge"><ShieldCheck /> Portal administrativo</span>
-        <h1>Bienvenido de vuelta <sup>♥</sup></h1>
-        <p>Gestiona tu tienda Osadía.</p>
-        <ul><li><Layers /> Consulta tu catálogo</li><li><Package /> Administra productos</li><li><ClipboardList /> Gestiona pedidos</li></ul>
-      </section>
-      <motion.div 
-        className="admin-login-card"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <img className="access-brand" src={menuLogo} alt="Osadía" />
-        <div className="access-divider" aria-hidden="true">♥</div>
-        <h2 className="admin-login-title">{askCode ? "Escribe tu código" : "Iniciar sesión"}</h2>
-        <p className="admin-login-subtitle">{askCode ? "Abre la app de códigos de tu celular" : "Accede a tu panel administrativo"}</p>
-        {askCode ? <form onSubmit={handleCode} className="admin-login-form">
-          <div className="admin-input-group">
-            <label htmlFor="admin-code">Código de 6 números</label>
-            <div className="admin-input-wrapper">
-              <Lock size={18} className="admin-input-icon" />
+    <div className="glass-login">
+      <SilkWaves mobile={silkMobile} desktop={silkDesktop} speed={0.4} />
+      <section>
+        <svg className="glass-login-brand" viewBox="674 122 874 180" fillRule="evenodd" role="img" aria-label="Osadía"><path d={WORDMARK} /></svg>
+        <h1>{askCode ? "Escribe tu código" : "Entra a tu panel"}</h1>
+        <p>{askCode ? "Abre la app de códigos de tu celular." : "Acceso solo para administradores."}</p>
+        {askCode ? (
+          <form onSubmit={handleCode}>
+            <label className="glass-login-field glass-login-code">
               <input
-                id="admin-code"
+                key="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]{6}"
                 maxLength={6}
+                placeholder=" "
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 autoFocus
                 required
+                {...errorProps}
               />
-            </div>
-          </div>
-          {error && <div className="admin-login-error" role="alert">{error}</div>}
-          <button type="submit" className="admin-btn admin-btn--primary admin-btn--full" disabled={loading}>{loading ? "Verificando..." : "Entrar"}</button>
-          <button type="button" className="access-store" onClick={leaveCode}>Usar otra cuenta</button>
-        </form> : <form onSubmit={handleSubmit} className="admin-login-form">
-           <div className="admin-input-group">
-             <label htmlFor="admin-email">Correo administrativo</label>
-             <div className="admin-input-wrapper">
-               <UserRound size={18} className="admin-input-icon" />
-               <input
-                 id="admin-email"
-                 type="email"
-                 placeholder="admin@tudominio.com"
-                 value={email}
-                 onChange={(e) => setEmail(e.target.value)}
-                 autoComplete="email"
-                 required
-               />
-             </div>
-           </div>
-
-           <div className="admin-input-group">
-             <label htmlFor="admin-pass">Contraseña</label>
-             <div className="admin-input-wrapper">
-              <Lock size={18} className="admin-input-icon" />
+              <span>Código de 6 números</span>
+            </label>
+            {errorMessage}
+            <button type="submit" className="glass-login-enter" disabled={loading}>{loading ? "Verificando…" : "Entrar"}</button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <label className="glass-login-field">
               <input
-                id="admin-pass"
+                type="email"
+                autoComplete="email"
+                placeholder=" "
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                {...errorProps}
+              />
+              <span>Correo</span>
+            </label>
+            <div className="glass-login-field has-eye">
+              <input
                 type={visible ? "text" : "password"}
-                placeholder="Ingresa la contraseña..."
+                autoComplete="current-password"
+                aria-label="Contraseña"
+                placeholder=" "
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
                 required
-              /><button className="access-eye" type="button" aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+                {...errorProps}
+              />
+              <span aria-hidden="true">Contraseña</span>
+              <button type="button" aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"} onClick={() => setVisible(!visible)}>
+                {visible ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
             </div>
-          </div>
-
-          {error && <div className="admin-login-error">{error}</div>}
-
-          <button 
-            type="submit" 
-            className="admin-btn admin-btn--primary admin-btn--full"
-            disabled={loading}
-          >
-            {loading ? "Verificando..." : (
-              <>
-                Iniciar sesión
-                <ArrowRight size={18} />
-              </>
-            )}
-          </button>
-        </form>}
-
-         <div className="admin-login-hint">
-           <ShieldCheck size={18} />
-           <span>Acceso exclusivo para administradores</span>
-        </div>
-        <Link className="access-store" to="/">Volver a la tienda</Link>
-      </motion.div>
+            {errorMessage}
+            <button type="submit" className="glass-login-enter" disabled={loading}>{loading ? "Verificando…" : "Entrar"}</button>
+          </form>
+        )}
+        {askCode
+          ? <button type="button" className="glass-login-link" onClick={leaveCode}>Usar otra cuenta</button>
+          : <Link className="glass-login-link" to="/">Volver a la tienda</Link>}
+      </section>
     </div>
   );
 }

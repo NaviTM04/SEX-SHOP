@@ -78,7 +78,6 @@
   .app-shell:has(.cart-page) .whatsapp-button { display: none; }
   /* Espacio para la barra fija del total. */
   .app-shell:has(.cart-bar) footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  body:has(.cart-bar) .toast-viewport { bottom: calc(150px + env(safe-area-inset-bottom)); }
   .cart-columns { grid-template-columns: minmax(0, 1fr); }
   .cart-resume { position: static; }
   .cart-resume .cart-pay { display: none; }

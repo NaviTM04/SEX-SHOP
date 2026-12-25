@@ -41,8 +41,8 @@ function CartRow({ product }) {
       updateQuantity(key, quantity - 1);
       return;
     }
-    removeFromCart(key);
-    showToast({ title: "Producto quitado", message: `${product.name} ya no está en tu carrito.`, type: "info" });
+    const undo = removeFromCart(key);
+    showToast({ title: "Producto quitado", message: `${product.name} ya no está en tu carrito.`, product, undo });
   };
 
   return (
@@ -74,7 +74,7 @@ function Suggestion({ product }) {
   const { addToCart, showToast } = useShop();
   const add = () => {
     addToCart(product, { silent: true });
-    showToast({ title: "Agregado a tu carrito", message: product.name, type: "info" });
+    showToast({ title: "Agregado al carrito", message: product.name, type: "cart", product });
   };
   const needsOptions = product.preview || product.sizes?.length > 0;
   return (
@@ -107,8 +107,8 @@ export default function Carrito() {
   const suggestions = source.filter((product) => !names.has(cleanName(product)) && !ids.has(String(product.id))).slice(0, 4);
 
   const emptyCart = () => {
-    clearCart();
-    showToast({ title: "Carrito vaciado", message: "Se eliminaron todos los productos de tu carrito.", type: "info" });
+    const undo = clearCart();
+    showToast({ title: "Carrito vaciado", message: "Quitamos todos los productos.", undo });
   };
 
   return (

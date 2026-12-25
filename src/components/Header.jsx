@@ -304,12 +304,12 @@ function Header() {
         <div className="header-actions">
           {themeButton}
           {isHome && <button className="store-search-trigger" type="button" aria-label="Ir a buscar productos" onClick={() => document.querySelector(".header--storefront .search-box input")?.focus()}><Search /></button>}
-          <Link to="/mi-cuenta" aria-label="Mi cuenta">
+          <Link to="/mi-cuenta" aria-label="Mi cuenta" data-notice="account">
             <UserRound />
             <span className="header-action-label">Mi cuenta</span>
           </Link>
 
-          <button className="header-favorites-trigger" type="button" aria-label={`Abrir favoritos, ${favorites.length} ${favorites.length === 1 ? "producto" : "productos"}`} onClick={openFavoritesDrawer}>
+          <button className="header-favorites-trigger" data-notice="favorites" type="button" aria-label={`Abrir favoritos, ${favorites.length} ${favorites.length === 1 ? "producto" : "productos"}`} onClick={openFavoritesDrawer}>
             <Heart />
             <span className="header-action-label">Favoritos</span>
             <i className="header-count" key={favorites.length}>
@@ -317,7 +317,7 @@ function Header() {
             </i>
           </button>
 
-          <button className="header-cart-trigger" aria-label="Abrir carrito" type="button" onClick={openCartDrawer}>
+          <button className="header-cart-trigger" data-notice="cart" aria-label="Abrir carrito" type="button" onClick={openCartDrawer}>
             <ShoppingBag />
             <span className="header-action-label">Mi carrito</span>
             <i className="header-count" key={cartCount}>
@@ -359,16 +359,16 @@ function Header() {
           <span>Inicio</span>
         </Link>
         <button type="button" aria-current={isCatalogPage || isCategoryDirectory ? "true" : undefined} aria-haspopup="dialog" aria-controls="mobile-category-sheet" aria-expanded={isCategorySheetOpen} onClick={() => setIsCategorySheetOpen(true)}><LayoutGrid /><span>Categorías</span></button>
-        <button type="button" onClick={openFavoritesDrawer} aria-label="Abrir favoritos">
+        <button type="button" data-notice="favorites" onClick={openFavoritesDrawer} aria-label="Abrir favoritos">
           <Heart />
           <span>Favoritos</span>
         </button>
-        <button type="button" onClick={isCartPage ? undefined : openCartDrawer} aria-label={isCartPage ? "Carrito actual" : "Abrir carrito"} aria-current={isCartPage ? "page" : undefined}>
+        <button type="button" data-notice="cart" onClick={isCartPage ? undefined : openCartDrawer} aria-label={isCartPage ? "Carrito actual" : "Abrir carrito"} aria-current={isCartPage ? "page" : undefined}>
           <ShoppingBag />
           <span>Carrito</span>
           {cartCount > 0 && <i>{cartCount}</i>}
         </button>
-        <Link to="/mi-cuenta" aria-label="Mi cuenta" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}><UserRound /><span>Mi cuenta</span></Link>
+        <Link to="/mi-cuenta" aria-label="Mi cuenta" data-notice="account" aria-current={pathname === "/mi-cuenta" ? "page" : undefined}><UserRound /><span>Mi cuenta</span></Link>
       </nav>
       {!isCheckout && <MobileCategoriesSheet open={isCategorySheetOpen} onClose={() => setIsCategorySheetOpen(false)} />}
     </header>

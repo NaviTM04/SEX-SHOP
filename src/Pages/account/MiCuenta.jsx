@@ -1,11 +1,12 @@
-import { useEffect, useId, useState } from "react";
-import { Eye, EyeOff, Heart, LogOut, Mail, Package, ShieldCheck, UserRound } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Eye, EyeOff, Mail, Package, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 import { isSupabaseConfigured, supabase } from "../../utils/supabase";
 import accountPoster from "../../assets/cuenta-video.webp";
 import accountVideo from "../../assets/cuenta-video.mp4";
 import LoopVideo from "../../components/LoopVideo";
+import AccountPanel from "./AccountPanel";
 import "./MiCuenta.css";
 
 // Supabase responde en inglés: se traducen los avisos más frecuentes.
@@ -57,8 +58,10 @@ function MiCuenta() {
   const [recoveryConfirmation, setRecoveryConfirmation] = useState("");
   const [isRecoverySaving, setIsRecoverySaving] = useState(false);
   const [session, setSession] = useState(null);
+  const [isSessionReady, setIsSessionReady] = useState(!supabase);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const { showToast } = useShop();
+  const knownUserRef = useRef(null);
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -67,6 +70,8 @@ function MiCuenta() {
 
     supabase.auth.getSession().then(({ data }) => {
       if (isMounted) setSession(data.session);
+    }).finally(() => {
+      if (isMounted) setIsSessionReady(true);
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
@@ -78,7 +83,11 @@ function MiCuenta() {
          setIsRecoveryMode(true);
        }
 
-       if (event === "SIGNED_IN") {
+       // Supabase repite este evento al volver a la pestaña: solo se avisa al entrar.
+       const isNewUser = nextSession?.user?.id !== knownUserRef.current;
+       knownUserRef.current = nextSession?.user?.id ?? null;
+
+       if (event === "SIGNED_IN" && isNewUser) {
          showToast({
            title: "Inicio de sesión exitoso",
            message: "Tu cuenta se vinculó correctamente.",
@@ -218,6 +227,7 @@ function MiCuenta() {
             title: "Revisa tu correo",
             message: "Te enviamos un enlace para confirmar tu cuenta antes de ingresar.",
             type: "info",
+            icon: "mail",
           });
         }
       } else {
@@ -240,8 +250,8 @@ function MiCuenta() {
     }
   };
 
-  const handleForgotPassword = async () => {
-    if (!email.trim()) {
+  const handleForgotPassword = async (address) => {
+    if (!address) {
       showToast({
         title: "Ingresa tu correo",
         message: "Escribe tu correo electrónico para enviarte el enlace de recuperación.",
@@ -261,7 +271,7 @@ function MiCuenta() {
 
     try {
       setIsResetLoading(true);
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
         redirectTo: `${window.location.origin}/mi-cuenta`,
       });
 
@@ -271,6 +281,7 @@ function MiCuenta() {
         title: "Revisa tu correo",
         message: "Te enviamos un enlace para crear una nueva contraseña.",
         type: "success",
+        icon: "mail",
       });
     } catch (error) {
       showToast({
@@ -338,10 +349,6 @@ function MiCuenta() {
     session?.user?.user_metadata?.name ||
     session?.user?.email?.split("@")[0] ||
     "bienvenido";
-  const profileAvatar =
-    session?.user?.user_metadata?.avatar_url ||
-    session?.user?.user_metadata?.picture ||
-    "";
 
   const isAccountOpen = Boolean(account) && !isRecoveryMode;
   const showsAccess = !account && !isRecoveryMode;
@@ -357,6 +364,22 @@ function MiCuenta() {
     </button>
   );
   const privacyLink = <Link to="/privacidad-y-seguridad" target="_blank" rel="noreferrer">Política de privacidad</Link>;
+
+  if (!isSessionReady && !isRecoveryMode) return <section className="acc acc-waiting" aria-busy="true" />;
+
+  if (isAccountOpen) {
+    return (
+      <AccountPanel
+        key={account.user.id}
+        user={account.user}
+        name={profileName}
+        onSignOut={handleSignOut}
+        isSigningOut={isSigningOut}
+        onSendPasswordLink={() => handleForgotPassword(account.user.email)}
+        isSendingLink={isResetLoading}
+      />
+    );
+  }
 
   return (
     <section className="access">
@@ -388,20 +411,6 @@ function MiCuenta() {
                 {isRecoverySaving ? "Guardando..." : "Guardar nueva contraseña"}
               </button>
             </form>
-          ) : isAccountOpen ? (
-            <div className="access-profile">
-              <div className="access-avatar">
-                {profileAvatar ? <img src={profileAvatar} alt="" /> : <UserRound size={34} />}
-              </div>
-              <h1>Hola, {profileName}</h1>
-              <p className="access-lead">{account.user.email}</p>
-              <Link className="access-submit" to="/categorias">Seguir comprando</Link>
-              <Link className="access-secondary" to="/favoritos"><Heart size={18} /> Ver mis favoritos</Link>
-              <button type="button" className="access-signout" onClick={handleSignOut} disabled={isSigningOut}>
-                <LogOut size={17} />
-                {isSigningOut ? "Cerrando sesión..." : "Cerrar sesión"}
-              </button>
-            </div>
           ) : (
             <form className="access-form" onSubmit={handleEmailAuth}>
               <h1>{isRegistering ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h1>
@@ -464,7 +473,7 @@ function MiCuenta() {
                   </label>
                 </>
               ) : (
-                <button type="button" className="access-forgot" onClick={handleForgotPassword} disabled={isResetLoading}>
+                <button type="button" className="access-forgot" onClick={() => handleForgotPassword(email.trim())} disabled={isResetLoading}>
                   {isResetLoading ? "Enviando enlace..." : "¿Olvidaste tu contraseña?"}
                 </button>
               )}

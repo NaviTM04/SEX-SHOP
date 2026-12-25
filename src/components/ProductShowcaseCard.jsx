@@ -12,6 +12,7 @@ export default function ProductShowcaseCard({
   favorite,
   fallback,
   needsSize = false,
+  swipePhotos = true,
   onOpen,
   onAdd,
   onToggleFavorite,
@@ -31,7 +32,7 @@ export default function ProductShowcaseCard({
         if (!event.target.closest("button, a")) onOpen(product);
       }}
     >
-      <ProductPhotoCarousel product={product} className="vitrina-photo" fallback={fallback} previewOnHover>
+      <ProductPhotoCarousel product={product} className="vitrina-photo" fallback={fallback} previewOnHover swipe={swipePhotos}>
         <button
           type="button"
           className={favorite ? "vitrina-fav is-active" : "vitrina-fav"}
