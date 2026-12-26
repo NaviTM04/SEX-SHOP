@@ -30,6 +30,7 @@ const Ofertas = lazy(() => import("./Pages/catalog/Ofertas"));
 const CookiesPage = lazy(() => import("./components/CookiesPage"));
 const NotFound = lazy(() => import("./components/NotFound"));
 const MiCuenta = lazy(() => import("./Pages/account/MiCuenta"));
+const TrackOrder = lazy(() => import("./Pages/account/TrackOrder"));
 const Favoritos = lazy(() => import("./Pages/favorites/Favoritos"));
 const Carrito = lazy(() => import("./Pages/cart/Carrito"));
 const Checkout = lazy(() => import("./Pages/checkout/Checkout"));
@@ -93,6 +94,7 @@ function App() {
 
           {/* Cuenta, favoritos y carrito */}
           <Route path="/mi-cuenta" element={<MiCuenta />} />
+          <Route path="/seguir-pedido" element={<TrackOrder />} />
           <Route path="/favoritos" element={<Favoritos />} />
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/checkout" element={<Checkout />} />

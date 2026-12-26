@@ -14,6 +14,7 @@ const TITLES = {
   "/ofertas": "Ofertas",
   "/buscar": "Buscar productos",
   "/mi-cuenta": "Mi cuenta",
+  "/seguir-pedido": "Seguir mi pedido",
   "/favoritos": "Favoritos",
   "/carrito": "Tu carrito",
   "/checkout": "Finaliza tu compra",

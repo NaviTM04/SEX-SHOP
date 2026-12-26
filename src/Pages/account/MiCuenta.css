@@ -47,6 +47,8 @@
 .access :is(button, a):focus-visible, .access-consent input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .access-forgot { justify-self: end; min-height: 30px; color: var(--accent); font: 600 14px var(--font-body); text-decoration: underline; text-underline-offset: 3px; }
 .access-note { margin: -4px 0 0; color: var(--soft); font-size: 13px; line-height: 1.5; text-align: center; }
+.access .access-track { margin: 0; font-size: 15px; }
+.access-track a { display: inline-block; padding: 10px 0; font-weight: 700; }
 .access :is(.access-note, .access-consent) a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .access-divider { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 13px; }
 .access-divider::before, .access-divider::after { height: 1px; flex: 1; background: var(--line); opacity: .5; content: ""; }

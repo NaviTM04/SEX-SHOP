@@ -1,0 +1,9 @@
+/* Usa los colores de la página que lo contiene. */
+.acc-route { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0 26px; padding: 0; list-style: none; }
+.acc-route li { position: relative; padding: 26px 8px 0 0; color: var(--soft); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.acc-route li::before { position: absolute; top: 7px; right: 0; left: 0; height: 4px; background: var(--line); content: ""; }
+.acc-route li::after { position: absolute; top: 0; left: 0; width: 18px; height: 18px; border: 4px solid var(--line); border-radius: 50%; background: var(--page); content: ""; }
+.acc-route li:last-child::before { display: none; }
+.acc-route .is-on { color: var(--ink); }
+.acc-route .is-on::after, .acc-route .is-on:has(+ .is-on)::before { border-color: rgb(190 0 32); background: rgb(190 0 32); }
+@media (max-width: 600px) { .acc-route li { font-size: 13.5px; } }

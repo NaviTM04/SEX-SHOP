@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Clock, LockKeyhole } from "lucide-react";
+import { ArrowLeft, Check, Clock, Copy, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import { districts, provinces, regions } from "@perucode/ubigeo-peru";
 import EmptyBag from "../../components/EmptyBag";
@@ -105,6 +105,8 @@ export default function Checkout() {
   const [completedPaymentStatus, setCompletedPaymentStatus] = useState(returning ? "checking" : "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [usedSavedPlace, setUsedSavedPlace] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
   const formRef = useRef(initialForm);
   const checkoutAttemptRef = useRef(null);
   const handledReturnRef = useRef(false);
@@ -142,7 +144,9 @@ export default function Checkout() {
     if (returning || !supabase) return undefined;
     let active = true;
     loadSavedDetails().then((saved) => {
-      if (!active || !saved) return;
+      if (!active) return;
+      setIsGuest(!saved);
+      if (!saved) return;
       // Nunca se pisa lo que el cliente ya empezó a escribir.
       const place = PLACE_FIELDS.some((name) => formRef.current[name]) ? null : saved.place;
       setUsedSavedPlace(Boolean(place));
@@ -178,6 +182,15 @@ export default function Checkout() {
       ...(name === "department" ? { city: "", district: "" } : {}),
       ...(name === "city" ? { district: "" } : {}),
     }));
+  };
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(orderReference);
+      setCodeCopied(true);
+    } catch {
+      showToast({ title: "No se pudo copiar", message: "Anota el código o toma una captura.", type: "error" });
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -324,8 +337,20 @@ export default function Checkout() {
         <i className={waiting ? "is-waiting" : ""} aria-hidden="true">{waiting ? <Clock size={38} /> : <Check size={40} />}</i>
         <h1>{title}</h1>
         <p>{message}</p>
-        {orderReference && <p className="checkout-code">Referencia de tu pedido<b>{orderReference}</b></p>}
-        <Link to="/" className="checkout-go">Volver a la tienda</Link>
+        {orderReference ? (
+          <>
+            <div className="checkout-code">
+              <span>Código de tu pedido</span>
+              <b>{orderReference}</b>
+              <button type="button" onClick={copyCode} aria-live="polite">
+                {codeCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}{codeCopied ? "Código copiado" : "Copiar código"}
+              </button>
+            </div>
+            <p className="checkout-keep">Guárdalo o toma una captura: con tu código y tu correo ves cómo va el pedido.</p>
+            <Link to="/seguir-pedido" className="checkout-go">Seguir mi pedido</Link>
+            <Link to="/" className="checkout-home">Volver a la tienda</Link>
+          </>
+        ) : <Link to="/" className="checkout-go">Volver a la tienda</Link>}
       </section>
     );
   }
@@ -341,6 +366,7 @@ export default function Checkout() {
         <div className="checkout-form">
           <section>
             <h2>Tus datos</h2>
+            {isGuest && <p className="checkout-guest"><Link to="/mi-cuenta">Inicia sesión</Link> para guardar tu pedido en tu cuenta, o sigue sin ella.</p>}
             <div className="checkout-fields">
               <Field label="Nombre completo" autoComplete="name" {...field("name")} />
               <Field label="Celular" hint="Para coordinar la entrega" type="tel" inputMode="tel" autoComplete="tel" {...field("phone")} />

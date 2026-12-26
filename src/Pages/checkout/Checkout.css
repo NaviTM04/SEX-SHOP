@@ -59,6 +59,11 @@
 .checkout-done > p { max-width: 46ch; color: var(--soft); font-size: 17px; line-height: 1.5; text-wrap: balance; }
 .checkout-done .checkout-code { margin: 26px 0 0; padding: 16px 26px; border-radius: 14px; background: var(--pink); font-size: 14.5px; }
 .checkout-code b { display: block; color: var(--ink); font-size: 19px; overflow-wrap: anywhere; }
+.checkout-code button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; margin-top: 6px; padding: 0 12px; border: 0; background: none; color: var(--accent); font: 700 15px var(--font-body); cursor: pointer; }
+.checkout-done .checkout-keep { margin-top: 16px; font-size: 15.5px; }
+.checkout-home { display: inline-flex; min-height: 44px; align-items: center; margin-top: 10px; color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+.checkout-guest { margin: 8px 0 20px !important; color: var(--soft) !important; font-size: 15px; line-height: 1.5; }
+.checkout-guest a { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
 .checkout-done .checkout-go { max-width: 340px; margin-top: 28px; }
 
 @media (max-width: 1000px) {

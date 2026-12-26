@@ -28,9 +28,9 @@ const topics = [
       },
       {
         question: "¿Cómo puedo consultar sobre un pedido?",
-        answer: "Contáctanos por WhatsApp con los datos de coordinación de tu compra. Te ayudaremos a revisar el estado y los siguientes pasos.",
-        link: "/envios-discretos#atencion-personalizada",
-        linkLabel: "Escribir a atención al cliente",
+        answer: "Míralo en «Seguir mi pedido» con el correo de tu compra y tu código. Si perdiste el código, sirve el número de operación que te envió Mercado Pago. También puedes entrar con Google usando el mismo correo.",
+        link: "/seguir-pedido",
+        linkLabel: "Seguir mi pedido",
       },
     ],
   },

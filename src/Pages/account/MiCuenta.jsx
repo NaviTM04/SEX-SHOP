@@ -486,6 +486,7 @@ function MiCuenta() {
               <button type="button" className="access-secondary access-switch" onClick={switchMode}>
                 {isRegistering ? "Ya tengo cuenta" : "Crear una cuenta"}
               </button>
+              <p className="access-note access-track">¿Compraste sin cuenta? <Link to="/seguir-pedido">Sigue tu pedido</Link></p>
             </form>
           )}
         </div>

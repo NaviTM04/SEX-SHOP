@@ -5,34 +5,14 @@ import { useShop } from "../../context/ShopContext";
 import { supabase } from "../../utils/supabase";
 import { getProductImages } from "../../utils/productImages";
 import { openWhatsApp } from "../../utils/whatsapp";
+import { isVisibleOrder, orderDate, orderProgress } from "../../utils/orderProgress";
 import FavoriteItem from "../../components/FavoriteItem";
+import OrderRoute from "../../components/OrderRoute";
 import "../../components/Favorites.css";
 import "./AccountPanel.css";
 
-const DAY = 24 * 60 * 60 * 1000;
-const STEPS = ["Pago confirmado", "Coordinamos la entrega", "Entregado"];
 const money = (amount) => `S/ ${(Number(amount) || 0).toFixed(2)}`;
 const plural = (count) => (count === 1 ? "1 producto" : `${count} productos`);
-
-const orderDate = (value) => {
-  const date = new Date(value);
-  const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString("es-PE", { day: "numeric", month: "long", ...(sameYear ? {} : { year: "numeric" }) });
-};
-
-// El avance sale del pago y del estado que se marca en el panel de administración.
-function orderProgress({ status, payment_status: payment }) {
-  if (payment === "refunded") return { label: "Pago devuelto", tone: "muted", text: "El pago de este pedido fue devuelto." };
-  if (status === "cancelled") return { label: "Cancelado", tone: "muted", text: "Este pedido fue cancelado. Si tienes dudas, escríbenos." };
-  if (payment !== "paid") return { label: "Pago pendiente", text: "Todavía no recibimos el pago. Si ya pagaste, la confirmación puede tardar unos minutos." };
-  if (status === "completed") return { label: "Entregado", tone: "done", step: 3 };
-  if (status === "contacted") return { label: "Coordinando la entrega", step: 2, text: "Te escribiremos para acordar cómo y cuándo llega." };
-  return { label: "Pago confirmado", step: 1, text: "Estamos preparando tu pedido." };
-}
-
-// Los intentos de pago que no terminaron no son compras: solo se muestran los recientes.
-const isVisible = ({ payment_status: payment, created_at: created }) =>
-  ["paid", "refunded", "processing"].includes(payment) || (payment === "pending" && Date.now() - new Date(created) < DAY);
 
 function OrderPhoto({ item, products }) {
   const image = getProductImages(products.get(String(item.id)))[0];
@@ -56,13 +36,7 @@ function Order({ order, products, defaultOpen }) {
       </summary>
       <div className="acc-order-body">
         {progress.text && <p>{progress.text}</p>}
-        {progress.step < 3 && (
-          <ol className="acc-route" aria-label="Avance del pedido">
-            {STEPS.map((step, index) => (
-              <li key={step} className={index < progress.step ? "is-on" : undefined} aria-current={index === progress.step - 1 ? "step" : undefined}>{step}</li>
-            ))}
-          </ol>
-        )}
+        {progress.step < 3 && <OrderRoute step={progress.step} />}
         <ul className="acc-items">
           {items.map((item, index) => {
             const options = [item.selectedSize && `Talla ${item.selectedSize}`, item.selectedColor].filter(Boolean).join(", ");
@@ -101,6 +75,7 @@ function Orders({ orders, status, onRetry, products }) {
       <div className="acc-empty">
         <h3>Todavía no tienes pedidos</h3>
         <p>Cuando compres con tu cuenta, aquí verás cada pedido y su avance.</p>
+        <p>¿Compraste sin iniciar sesión? <Link to="/seguir-pedido">Sigue tu pedido</Link></p>
         <Link className="acc-button" to="/categorias">Ver productos</Link>
       </div>
     );
@@ -171,17 +146,20 @@ export default function AccountPanel({ user, name, onSignOut, isSigningOut, onSe
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState("loading");
   const userId = user.id;
+  const usesGoogle = Boolean(user.app_metadata?.providers?.includes("google"));
 
   const loadOrders = useCallback(async () => {
+    // Trae a la cuenta lo que compró sin iniciar sesión con este mismo correo.
+    if (usesGoogle) await supabase.rpc("claim_my_orders");
     // El filtro por usuario importa: una cuenta administradora puede leer los pedidos de todos.
     const { data, error } = await supabase
       .from("orders")
       .select("id, items, total, status, payment_status, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
-    setOrders((data || []).filter(isVisible));
+    setOrders((data || []).filter(isVisibleOrder));
     setStatus(error ? "error" : "ready");
-  }, [userId]);
+  }, [userId, usesGoogle]);
 
   useEffect(() => { loadOrders(); }, [loadOrders]);
 

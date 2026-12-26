@@ -51,13 +51,6 @@
 .acc-order-total { font-size: 17px; white-space: nowrap; }
 .acc-order-body { padding: 2px 0 28px; }
 .acc-order-body > p:first-child { color: var(--soft); }
-.acc-route { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0 26px; padding: 0; list-style: none; }
-.acc-route li { position: relative; padding: 26px 8px 0 0; color: var(--soft); font-size: 15px; font-weight: 600; line-height: 1.35; }
-.acc-route li::before { position: absolute; top: 7px; right: 0; left: 0; height: 4px; background: var(--line); content: ""; }
-.acc-route li::after { position: absolute; top: 0; left: 0; width: 18px; height: 18px; border: 4px solid var(--line); border-radius: 50%; background: var(--page); content: ""; }
-.acc-route li:last-child::before { display: none; }
-.acc-route .is-on { color: var(--ink); }
-.acc-route .is-on::after, .acc-route .is-on:has(+ .is-on)::before { border-color: rgb(190 0 32); background: rgb(190 0 32); }
 .acc-items { display: grid; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
 .acc-items li { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
 .acc-items li > span:nth-child(2) { display: grid; }
@@ -107,7 +100,6 @@
   .acc-order summary::after { grid-row: 1 / 3; grid-column: 3; }
   .acc-order-main small { display: inline-block; }
   .acc-order-total { grid-column: 2; }
-  .acc-route li { font-size: 13.5px; }
   .acc-favorites .fav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
   .acc-fields > div { grid-template-columns: minmax(0, 1fr) auto; }
   .acc-fields dt, .acc-fields .is-editing { grid-column: 1 / -1; }

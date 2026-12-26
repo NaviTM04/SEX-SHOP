@@ -91,6 +91,7 @@ function Footer() {
 
         <nav data-reveal aria-labelledby="foot-help">
           <h2 id="foot-help">Ayuda</h2>
+          <Link to="/seguir-pedido">Seguir mi pedido</Link>
           <Link to="/preguntas-frecuentes">Preguntas frecuentes</Link>
           <Link to="/envios-discretos">Envíos discretos</Link>
           <Link to="/metodos-de-pago">Métodos de pago</Link>
