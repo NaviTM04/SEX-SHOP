@@ -104,15 +104,15 @@ serve(async (request) => {
       body = {};
     }
 
+    // Mercado Pago avisa cada pago dos veces: con firma (type y data.id) y por la vía
+    // antigua sin firma válida (topic e id). La antigua se recibe y se ignora.
     const eventType =
       (typeof body.type === "string" && body.type) ||
       url.searchParams.get("type") ||
-      url.searchParams.get("topic") ||
       "";
     const rawDataId =
       (body.data as Record<string, unknown> | undefined)?.id ??
-      url.searchParams.get("data.id") ??
-      url.searchParams.get("id");
+      url.searchParams.get("data.id");
     const dataId = rawDataId == null ? "" : String(rawDataId);
 
     // Solo se procesan pagos; otros eventos se ignoran.
