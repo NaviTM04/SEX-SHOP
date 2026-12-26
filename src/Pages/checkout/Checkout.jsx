@@ -40,6 +40,37 @@ const placeName = (name) => name
   .replace(/(^|[\s-])(\p{L})/gu, (match) => match.toLocaleUpperCase("es"))
   .replace(/ (De|Del|La|Las|Los|El|Y)(?= )/g, (match) => match.toLowerCase());
 
+const PLACE_FIELDS = ["department", "city", "district", "address"];
+
+// Datos de quien inició sesión: los de su última compra o, si no tiene, los de su cuenta.
+async function loadSavedDetails() {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user || user.is_anonymous) return null;
+
+  const { data: last } = await supabase
+    .from("orders")
+    .select("customer, shipping")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { customer = {}, shipping = {} } = last || {};
+  const region = departments.find((place) => place.name === shipping.department);
+  const city = region && provinces.byRegionId(region.id).find((place) => place.name === shipping.city);
+  const district = city && districts.byProvinceId(city.id).find((place) => place.name === shipping.district);
+
+  return {
+    name: customer.name || user.user_metadata?.full_name || user.user_metadata?.name || "",
+    email: customer.email || user.email || "",
+    phone: customer.phone || "",
+    place: district && shipping.address
+      ? { department: region.name, city: city.name, district: district.name, address: shipping.address }
+      : null,
+  };
+}
+
 function Field({ label, hint, wide, ...input }) {
   return (
     <label className={`checkout-field ${wide ? "is-wide" : ""}`}>
@@ -73,6 +104,8 @@ export default function Checkout() {
   const [orderReference, setOrderReference] = useState("");
   const [completedPaymentStatus, setCompletedPaymentStatus] = useState(returning ? "checking" : "");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [usedSavedPlace, setUsedSavedPlace] = useState(false);
+  const formRef = useRef(initialForm);
   const checkoutAttemptRef = useRef(null);
   const handledReturnRef = useRef(false);
 
@@ -104,6 +137,29 @@ export default function Checkout() {
       clearCart();
     });
   }, [clearCart, returnInfo, returning, showToast]);
+
+  useEffect(() => {
+    if (returning || !supabase) return undefined;
+    let active = true;
+    loadSavedDetails().then((saved) => {
+      if (!active || !saved) return;
+      // Nunca se pisa lo que el cliente ya empezó a escribir.
+      const place = PLACE_FIELDS.some((name) => formRef.current[name]) ? null : saved.place;
+      setUsedSavedPlace(Boolean(place));
+      setForm((current) => ({
+        ...current,
+        name: current.name || saved.name,
+        email: current.email || saved.email,
+        phone: current.phone || saved.phone,
+        ...place,
+      }));
+    }).catch(() => {
+      // Sin conexión el formulario se llena a mano.
+    });
+    return () => { active = false; };
+  }, [returning]);
+
+  useEffect(() => { formRef.current = form; }, [form]);
 
   const selectedDepartment = departments.find((item) => item.name === form.department);
   const cities = selectedDepartment
@@ -294,6 +350,7 @@ export default function Checkout() {
 
           <section>
             <h2>¿A dónde lo enviamos?</h2>
+            {usedSavedPlace && <p className="checkout-saved">Pusimos la dirección de tu última compra. Cámbiala si este pedido va a otro lugar.</p>}
             <div className="checkout-fields checkout-fields--places">
               <PlaceSelect label="Departamento" places={departments} {...field("department")} />
               <PlaceSelect label="Provincia" places={cities} disabled={!form.department} {...field("city")} />

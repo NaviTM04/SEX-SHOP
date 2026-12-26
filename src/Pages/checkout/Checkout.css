@@ -16,6 +16,7 @@
 .checkout-form h2 { margin-bottom: 18px; }
 .checkout-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .checkout-fields--places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.checkout-page .checkout-saved { margin: -8px 0 18px; color: var(--soft); font-size: 15px; line-height: 1.5; }
 .checkout-field { display: grid; min-width: 0; align-content: start; gap: 7px; }
 .checkout-field.is-wide { grid-column: 1 / -1; }
 .checkout-field > span { font-size: 15px; font-weight: 600; }
