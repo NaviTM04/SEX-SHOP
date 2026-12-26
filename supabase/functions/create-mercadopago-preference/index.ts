@@ -44,6 +44,37 @@ function cleanText(value: unknown, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
+// Más datos del comprador ayudan a Mercado Pago a no confundir una venta real con un fraude.
+function buyerDetails(order: {
+  customer?: Record<string, string>;
+  shipping?: Record<string, string>;
+}) {
+  const words = (order.customer?.name || "").split(/\s+/).filter(Boolean);
+  const surnames = words.length > 2 ? 2 : words.length - 1;
+  const phone = (order.customer?.phone || "").replace(/\D/g, "").replace(/^51(?=\d{9}$)/, "");
+  const { address = "", district = "", city = "", department = "" } = order.shipping || {};
+  const street = [address, district].filter(Boolean).join(", ");
+
+  return {
+    payer: {
+      name: words.slice(0, words.length - Math.max(surnames, 0)).join(" "),
+      ...(surnames > 0 ? { surname: words.slice(-surnames).join(" ") } : {}),
+      email: order.customer?.email,
+      ...(phone ? { phone: { area_code: "51", number: phone } } : {}),
+      address: { street_name: street },
+    },
+    shipments: {
+      mode: "not_specified",
+      receiver_address: {
+        street_name: street,
+        city_name: city,
+        state_name: department,
+        country_name: "Perú",
+      },
+    },
+  };
+}
+
 serve(async (request) => {
   const origin = request.headers.get("origin");
 
@@ -288,6 +319,8 @@ serve(async (request) => {
       }) => ({
         id: String(item.id),
         title: item.name,
+        description: "Producto de la tienda Osadía",
+        category_id: "others",
         quantity: item.quantity,
         unit_price: Number(item.price),
         currency_id: "PEN",
@@ -315,15 +348,28 @@ serve(async (request) => {
       },
     };
 
-    const preferenceResponse = await fetch(`${MERCADOPAGO_API}/checkout/preferences`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-        "X-Idempotency-Key": order.id,
-      },
-      body: JSON.stringify(preferenceBody),
-    });
+    const createPreference = (body: Record<string, unknown>, key: string) =>
+      fetch(`${MERCADOPAGO_API}/checkout/preferences`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": key,
+        },
+        body: JSON.stringify(body),
+      });
+
+    let preferenceResponse = await createPreference(
+      { ...preferenceBody, ...buyerDetails(order) },
+      `${order.id}-full`,
+    );
+
+    // Los datos extra son opcionales: si Mercado Pago no los acepta, la venta sigue sin ellos.
+    if (preferenceResponse.status === 400) {
+      console.warn("Mercado Pago no aceptó los datos extra del comprador; se reintenta sin ellos.");
+      await preferenceResponse.body?.cancel();
+      preferenceResponse = await createPreference(preferenceBody, order.id);
+    }
 
     const preference = await preferenceResponse.json();
 

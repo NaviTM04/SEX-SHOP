@@ -91,7 +91,7 @@ export default function PrivacySecurity() {
       <PolicySection id="terceros" title="Con quién los compartimos">
         <p>Compartimos solo lo que cada empresa necesita para hacer su parte:</p>
         <dl className="policy-facts">
-          <div><dt>Mercado Pago</dt><dd>Recibe tu nombre, tu correo, los productos y el total para procesar el pago.</dd></div>
+          <div><dt>Mercado Pago</dt><dd>Recibe tu nombre, tu correo, tu celular, tu dirección de entrega, los productos y el total para procesar el pago y prevenir fraudes.</dd></div>
           <div><dt>Supabase</dt><dd>Aloja la base de datos donde se guardan las cuentas y los pedidos.</dd></div>
           <div><dt>Entrega</dt><dd><Field value={businessInfo.courier} label="courier o repartidor" />. Recibe tu nombre, tu teléfono y tu dirección.</dd></div>
           <div><dt>Google</dt><dd>Confirma tu identidad si entras con su cuenta y entrega el tipo de letra de la tienda, para lo cual recibe tu dirección IP.</dd></div>

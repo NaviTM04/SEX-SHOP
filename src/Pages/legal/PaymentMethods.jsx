@@ -4,7 +4,7 @@ import PaymentPicker from "../../components/PaymentPicker";
 
 const visibility = [
   { data: "Número de tarjeta o código de Yape", store: false, gateway: true },
-  { data: "Dirección y teléfono", store: true, gateway: false },
+  { data: "Dirección y teléfono", store: true, gateway: true },
   { data: "Nombre y correo", store: true, gateway: true },
   { data: "Productos y total", store: true, gateway: true },
   { data: "Si el pago fue aprobado", store: true, gateway: true },
