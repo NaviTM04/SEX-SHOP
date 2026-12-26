@@ -24,7 +24,7 @@ const orderDate = (value) => {
 function orderProgress({ status, payment_status: payment }) {
   if (payment === "refunded") return { label: "Pago devuelto", tone: "muted", text: "El pago de este pedido fue devuelto." };
   if (status === "cancelled") return { label: "Cancelado", tone: "muted", text: "Este pedido fue cancelado. Si tienes dudas, escríbenos." };
-  if (payment !== "paid") return { label: "Confirmando el pago", text: "Si ya pagaste, la confirmación puede tardar unos minutos." };
+  if (payment !== "paid") return { label: "Pago pendiente", text: "Todavía no recibimos el pago. Si ya pagaste, la confirmación puede tardar unos minutos." };
   if (status === "completed") return { label: "Entregado", tone: "done", step: 3 };
   if (status === "contacted") return { label: "Coordinando la entrega", step: 2, text: "Te escribiremos para acordar cómo y cuándo llega." };
   return { label: "Pago confirmado", step: 1, text: "Estamos preparando tu pedido." };
