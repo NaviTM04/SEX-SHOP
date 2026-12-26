@@ -4,12 +4,14 @@ import ProductShowcaseCard from "../../components/ProductShowcaseCard";
 import { useShop } from "../../context/ShopContext";
 import { getProductSpecs } from "../../utils/productDetails";
 import { getProductImages } from "../../utils/productImages";
+import { shrinkPhoto } from "../../utils/shrinkPhoto";
 import { CATALOG_CATEGORIES, uploadProductImage } from "../../utils/supabase";
 import "../../components/ProductShowcase.css";
 import "./ProductEditor.css";
 
 const MAX_PHOTOS = 9;
-const MAX_SIZE = 5 * 1024 * 1024;
+// Tamaño del archivo original: antes de subirse se achica.
+const MAX_MB = 25;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const TAGS = ["NUEVO", "OFERTA", "MÁS VENDIDO"];
 const FIELDS = ["name", "category", "price", "old_price", "stock", "material", "tag", "description"];
@@ -103,9 +105,9 @@ export default function ProductEditor({ product: current, onClose }) {
 
   const addFiles = (list) => {
     const files = [...list];
-    const valid = files.filter((file) => TYPES.includes(file.type) && file.size <= MAX_SIZE);
+    const valid = files.filter((file) => TYPES.includes(file.type) && file.size <= MAX_MB * 1024 * 1024);
     const room = MAX_PHOTOS - photos.length;
-    if (valid.length < files.length) setPhotoError("Algunas fotos no se agregaron: deben ser JPG, PNG o WebP de hasta 5 MB.");
+    if (valid.length < files.length) setPhotoError(`Algunas fotos no se agregaron: deben ser JPG, PNG o WebP de hasta ${MAX_MB} MB.`);
     else if (valid.length > room) setPhotoError(`Solo caben ${MAX_PHOTOS} fotos por producto.`);
     else setPhotoError("");
     const added = valid.slice(0, room).map((file) => ({ file, src: URL.createObjectURL(file) }));
@@ -148,14 +150,16 @@ export default function ProductEditor({ product: current, onClose }) {
       return;
     }
 
+    let photoNumber = 0;
     try {
       const pending = photos.filter((photo) => photo.file).length;
       const ready = [];
       let step = 0;
       for (const [index, photo] of photos.entries()) {
         if (!photo.file) { ready.push(photo.src); continue; }
+        photoNumber = index + 1;
         setProgress(`Subiendo foto ${++step} de ${pending}…`);
-        const src = await uploadProductImage(photo.file);
+        const src = await uploadProductImage(await shrinkPhoto(photo.file));
         ready.push(src);
         // Queda como subida: si algo falla después, al reintentar no se sube otra vez.
         setPhotos((current) => current.map((item, position) => (position === index ? { src } : item)));
@@ -170,7 +174,9 @@ export default function ProductEditor({ product: current, onClose }) {
       onClose();
     } catch (error) {
       console.error("No se pudo guardar el producto:", error);
-      setSaveError("No se pudo guardar. Revisa tu conexión e inténtalo de nuevo; tus cambios siguen aquí.");
+      setSaveError(error.code === "unreadable-photo"
+        ? `La foto ${photoNumber} está dañada o no se puede leer. Quítala, agrega otra y guarda de nuevo.`
+        : "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo; tus cambios siguen aquí.");
       setProgress("");
     }
   };
@@ -235,7 +241,7 @@ export default function ProductEditor({ product: current, onClose }) {
               )}
             </ul>
             <small id="editor-photos-hint" className={photoError || shown("photos") ? "is-error" : undefined} aria-live="polite">
-              {photoError || shown("photos") || `JPG, PNG o WebP de hasta 5 MB. Hasta ${MAX_PHOTOS} fotos.`}
+              {photoError || shown("photos") || `JPG, PNG o WebP de hasta ${MAX_MB} MB; las achicamos al guardar. Hasta ${MAX_PHOTOS} fotos.`}
             </small>
             {photos.length < MAX_PHOTOS && (
               <details>
